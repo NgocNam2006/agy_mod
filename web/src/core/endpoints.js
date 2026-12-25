@@ -74,14 +74,14 @@ function baseOrigin() {
   if (ENDPOINTS.core_https) return String(ENDPOINTS.core_https).replace(/\/$/, '');
   if (CONFIG.apiPrefix) return String(CONFIG.apiPrefix).replace(/\/$/, '');
   if (ENDPOINTS.core_http) return String(ENDPOINTS.core_http).replace(/\/$/, '');
-  if (CONFIG.enginePort) return 'http://127.0.0.1:' + CONFIG.enginePort;
-  if (ENDPOINTS.enginePort) return 'http://127.0.0.1:' + ENDPOINTS.enginePort;
+  if (CONFIG.enginePort) return 'https://127.0.0.1:' + CONFIG.enginePort;
+  if (ENDPOINTS.enginePort) return 'https://127.0.0.1:' + ENDPOINTS.enginePort;
   return '';
 }
 
 function coreBase() {
   var p = (CONFIG.enginePort || ENDPOINTS.enginePort || (global.__APP_CONFIG__ && global.__APP_CONFIG__.enginePort) || (global.__AG_ENDPOINTS__ && global.__AG_ENDPOINTS__.enginePort) || 45167);
-  return (baseOrigin() || ('http://127.0.0.1:' + p)).replace(/\/$/, '');
+  return (baseOrigin() || ('https://127.0.0.1:' + p)).replace(/\/$/, '');
 }
 
 function ensureCsrf(headers) {
