@@ -1,24 +1,22 @@
 <div align="center">
 
   <p>
-    <b>English</b> &nbsp;&bull;&nbsp; <a href="README.ru.md">Русский</a>
+    <b>Tiếng Việt</b> &nbsp;&bull;&nbsp; <a href="README.ru.md">Русский (Gốc)</a>
   </p>
 
   <br/>
 
-  <img src="docs/assets/logo.png" alt="Antigravity" width="88" height="88" style="border-radius: 20px;" />
+  <img src="docs/assets/logo.png" alt="Antigravity Mod" width="88" height="88" style="border-radius: 20px;" />
 
-  # Antigravity for Android
+  # Antigravity Mod for Android (`com.agy.mod`)
 
-> [!WARNING]
-> **Проект временно приостановлен на несколько месяцев из-за занятости разработчика.**  
-> *(Project is temporarily on hold for several months due to developer workload).*
-
-**Autonomous AI development environment running natively on Android & ARM64.**
+  **Môi trường lập trình AI tự trị chạy native trên Android ARM64 — nâng cấp lên lõi & giao diện Antigravity PC `2.43.1`.**
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Release](https://img.shields.io/badge/Version-2.4.1-blueviolet?style=flat-square)](https://github.com/werdio325-png/antigravity-android/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.0-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
+  [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
 
   <br/>
@@ -26,94 +24,170 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero_dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero_light.png">
-    <img alt="Antigravity Interface" src="docs/assets/hero_dark.png" width="100%" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
+    <img alt="Antigravity Mod Interface" src="docs/assets/hero_dark.png" width="100%" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
   </picture>
 
 </div>
 
----
-
-### Overview
-
-**Antigravity for Android** brings autonomous agentic coding directly to mobile hardware.
-
-No PRoot, chroot, or virtualization overhead. Antigravity runs **bare-metal inside native Android userspace (Bionic)**, unleashing the full read/write speed of UFS storage and physical CPU cores. Driven by Gemini models, the agent inspects repositories, authors code across multiple files, compiles binaries, and runs tests completely on-device.
+> [!IMPORTANT]
+> **Ghi công & Nguồn gốc (Attribution):**  
+> - **Tác giả gốc (Original Author & Upstream Port):** [werdio325-png](https://github.com/werdio325-png) — dự án gốc [werdio325-png/antigravity-android](https://github.com/werdio325-png/antigravity-android) (v2.4.1, giấy phép **Apache 2.0**).  
+> - **Tác giả bản Mod (Mod Author & Maintainer):** [NgocNam2006](https://github.com/NgocNam2006) — repo [NgocNam2006/agy_mod](https://github.com/NgocNam2006/agy_mod) (nâng cấp lõi/UI lên **2.43.1**, sửa TLS/HTTP2/i18n/UI và tự động hóa build qua GitHub Actions).
 
 ---
 
-### Highlights in v2.4
+## 1. Tổng quan (Overview)
 
-* **Modular Core:** Clean separation into 6 standalone subsystems (`modules/*`) with independent test suites.
-* **Native Splash:** Canvas-based dot animation saving ~40 MB RAM with instant startup.
-* **Desktop Mode:** Instant toggle in Appearance settings for tablets, external keyboards, and Samsung DeX.
-* **Universal ARMv8.0-A Support:** Built-in transparent atomic & SIMD emulation (`liblse_compat.so`) for older CPUs.
-* **Background Micro-Daemon:** Ultra-lightweight `agy-daemon` (<10 MB RAM) with cron scheduler, file watcher, and AI task queue.
+**Antigravity Mod for Android** là bản nâng cấp và duy trì tiếp nối từ [antigravity-android](https://github.com/werdio325-png/antigravity-android), đưa toàn bộ trải nghiệm lập trình AI tự trị của **Antigravity PC mới nhất (`2.43.1` ARM64)** lên thiết bị Android.
 
----
-
-### Key Features
-
-* **Autonomous Agent:** Plans tasks, edits code across project trees, executes shell tools, and fixes build errors.
-* **Elevated Control (Shizuku):** Direct ADB-level operations (`uid=2000`) without root for package installs and system diagnostics.
-* **Built-in `pkg` Manager:** Fast package manager installing development runtimes (`git`, `python`, `node`, `clang`) from Termux repos.
-* **Adaptive Viewports:** Seamless touch-first mobile UI with optional desktop layout.
-* **In-Place Upgrades:** Consistent keystore guarantees updating APKs without losing sessions or workspace data.
+Ứng dụng **không dùng PRoot, chroot hay máy ảo**:
+- **Local Runtime (100% trên điện thoại):** Lõi `language_server` (ARM64 + glibc loader), WebView UI cục bộ (`https://127.0.0.1:45167`), hệ thống file dự án, terminal (`bash`, `git`, `python`, `pkg`...), `agy-daemon` và Shizuku chạy **trực tiếp (bare-metal)** trên Android userspace (Bionic).
+- **Cloud AI:** Chỉ phần suy luận mô hình AI (Gemini, Orchestrator và các model tiết kiệm mà tài khoản được cấp quyền) kết nối tới máy chủ Google — hoàn toàn giống cơ chế bản PC chính thức.
 
 ---
 
-### Quick Start
+## 2. Điểm mới trong Antigravity Mod v3.0 (Core `2.43.1`)
 
-1. **Download APK** from [Releases](https://github.com/werdio325-png/antigravity-android/releases):
-   * `antigravity.apk` — standard release (original Google account checks).
-   * `antigravity-region-bypass.apk` — release with account eligibility check bypass.
-2. **Grant Storage Permission** (`All Files Access`). *(Optional: enable Shizuku for ADB access)*.
-3. **Install Runtimes** via terminal or agent:
+So với bản gốc `v2.4.1` (`Core 2.11.0`), bản **Mod `v3.0`** tập trung vào các nâng cấp lớn sau:
+
+* **Nâng cấp lõi `language_server` & Web UI từ `2.11.0` → `2.43.1`:**
+  * Đồng bộ các tính năng mới nhất từ bản PC (Linux ARM64), bao gồm đầy đủ model mới/tiết kiệm, Orchestrator, hệ thống Plugins mới và hỗ trợ đa ngôn ngữ (Tiếng Việt, Tiếng Anh,...).
+* **Package độc lập `com.agy.mod` (chạy song song):**
+  * Đổi package name sang **`com.agy.mod`**, tên app **`Antigravity Mod`**, cổng HTTPS **`45167`**, gateway **`45170`**, quyền broadcast/FileProvider riêng — cài đặt & chạy song song hoàn toàn độc lập với bản `com.agy` gốc.
+* **HTTP/2 (`h2`) Multiplexing & Loopback TLS Warmup:**
+  * `AppLoader.java`, `AgyWebViewClient.java`, và `CoreReadyProbe.java` được nâng cấp để chấp nhận chứng chỉ tự ký ngẫu nhiên mỗi lần khởi chạy của `2.43.1` trên `127.0.0.1:<port>`.
+  * Giải phóng hoàn toàn giới hạn 6 kết nối song song của HTTP/1.1, giúp `% quota`, hộp thoại cho phép lệnh, luồng thực thi trực tiếp và background tasks hiển thị đồng thời mượt mà.
+* **Hỗ trợ đa ngôn ngữ (i18n) đầy đủ:**
+  * Bỏ cờ `--web_bundle_path` trong `RuntimeManager.java` để `language_server` tự phục vụ các gói `/i18n/*.json` nhúng sẵn (vẫn giữ `LocalAssetServer` cho các file web đã patch).
+  * Tự động rewrite `/generated/i18n/` → `/i18n/` trong `web/src/core/fetch-rewrite.js` để tránh lỗi mất nhãn chữ (404) trên giao diện Tiếng Việt / Tiếng Anh.
+* **Cập nhật Binary Patch Engine (`modules/patches/groups/`) cho `2.43.1`:**
+  * `fchmodat.py`: tương thích hàm `syscall.fchmodat2` trên Go mới (khi `MOVZ X0, #53` đã tồn tại song song với `MOVZ X0, #452`).
+  * `sigill_handler.py` & `resolv_redirect.py`: hỗ trợ linh hoạt 1 hoặc 2 vị trí patch (`2.43.1` có 1 Go ELF thay vì 2).
+  * `crash_suppressor.py`: khớp động offset `ADRP`/`LDR` và hỗ trợ bố cục atomic preinit gọn hơn cho CPU ARMv8.0-A.
+  * `enterprise_auth.py`: bỏ qua an toàn khi chữ ký gate cũ không còn trong `2.43.1+`.
+* **Cập nhật Web UI Patcher (`web/patch_main.py`):**
+  * Chèn lại nút bật/tắt **Desktop Mode** tương thích với màn hình **Appearance** mới của `2.43.1+`.
+  * **Khôi phục mục `Trình bổ trợ (Customizations)` ngay trong Cài đặt (⚙️):** gỡ 2 bộ lọc ẩn `"Customizations"` khi bật Plugins mới (`YGc()` và danh sách menu Cài đặt), giúp xem lại **Token Usage** (biểu đồ phân tích Rules / Skills / Subagents / MCP Tools) và toàn bộ danh sách Skills/Rules/MCP trực tiếp trong Cài đặt.
+* **Tự động hóa Build & Release bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
+  * Tự động tải `antigravity-app` Linux ARM64 mới nhất từ kho APT chính thức của Google (tránh giới hạn 100 MB/file trên Git).
+  * Chạy unit tests (`patches` & `web`), build APK và phát hành `antigravity-mod-3.0.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
+
+---
+
+## 3. Tính năng chính (Key Features)
+
+* **Autonomous Coding Agent:** Lập kế hoạch, đọc/chỉnh sửa nhiều file trong repo, chạy lệnh shell, kiểm thử và tự sửa lỗi build ngay trên điện thoại.
+* **Quản lý gói `pkg` tích hợp:** Cài nhanh công cụ phát triển (`git`, `python`, `nodejs`, `clang`,...) từ kho Termux ngay trong app.
+* **Hỗ trợ Shizuku (`rish`):** Thực thi lệnh quyền ADB (`uid=2000`) không cần root (cài APK, `logcat`, `dumpsys`, truy cập thư mục hạn chế).
+* **Micro-Daemon nền (`agy-daemon`):** Siêu nhẹ (<10 MB RAM), hỗ trợ cron scheduler, theo dõi file, hàng đợi tác vụ AI và thông báo trạng thái Android (`agy-notify`).
+* **Tương thích ARMv8.0-A (`liblse_compat.so`):** Giả lập trong suốt lệnh nguyên tử LSE & SIMD giúp chạy ổn định trên cả các CPU đời cũ.
+* **Chế độ Desktop (Desktop Mode):** Chuyển đổi nhanh trong **Cài đặt → Giao diện (Appearance)** cho máy tính bảng, bàn phím rời hoặc Samsung DeX.
+* **Trình bổ trợ (Customizations) đầy đủ:** Xem chi tiết ngân sách token (Token Usage) và quản lý Rules, Skills, Subagents, MCP Tools ngay trong **Cài đặt (⚙️)**.
+
+---
+
+## 4. Cài đặt & Bắt đầu nhanh (Quick Start)
+
+1. **Tải APK** mới nhất từ [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
+   * `antigravity-mod-3.0.apk` (`com.agy.mod`, cổng `45167`).
+   * *Có thể cài song song với bản gốc `com.agy` và nâng cấp đè trực tiếp giữa các bản `com.agy.mod` mà không mất dữ liệu.*
+2. **Cấp quyền bộ nhớ** (`All Files Access`). *(Tùy chọn: bật **Shizuku** để dùng `rish` quyền ADB).*
+3. **Cài môi trường dòng lệnh** trong terminal hoặc nhờ agent chạy giúp:
    ```bash
    pkg update && pkg install git python nodejs
    ```
 
+> [!TIP]
+> **Dành cho người dùng chuyển từ bản gốc `com.agy`:**  
+> Các dự án lưu trong `/storage/emulated/0/...` có thể mở trực tiếp từ `com.agy.mod`. Nếu bạn copy file `~/.gitconfig` từ `com.agy` sang, hãy kiểm tra lại đường dẫn `http.sslcainfo` và đổi `/data/user/0/com.agy/...` thành `/data/user/0/com.agy.mod/...`.
+
 ---
 
-### Building & Testing
+## 5. Thông số định danh & Cổng mạng
 
-```bash
-# Build standard release APK (dist/antigravity.apk):
-bash build.sh
+| Thuộc tính | Release (`com.agy.mod`) | Dev (`com.agy.mod.dev`) |
+| :--- | :--- | :--- |
+| **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
+| **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
+| **App Version** | `3.0` (`versionCode 30`) | `3.0` (`versionCode 30`) |
+| **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
+| **HTTPS Port** | `45167` | `45168` |
+| **Gateway Port** | `45170` | `45171` |
+| **Min / Target SDK** | API `24` (Android 7.0) / API `28` | API `24` (Android 7.0) / API `28` |
 
-# Build release APK with region bypass (dist/antigravity-region-bypass.apk):
-bash build.sh --region-bypass
+*(Cấu hình tập trung tại [`config/app.env`](config/app.env).)*
 
-# Run all test suites:
-bash test_all_modules.sh
+---
+
+## 6. Cấu trúc mã nguồn (Repository Structure)
+
+```text
+agy_mod/
+├── .github/workflows/
+│   └── build-and-release.yml  # CI/CD tự động tải Core ARM64, test, build & publish Release
+├── config/
+│   ├── app.env                # Package name (com.agy.mod), version (3.0), cổng mạng
+│   └── AGENTS.md              # Quy tắc môi trường Android cho AI agent
+├── modules/                   # 6 subsystem độc lập (kiến trúc gốc v2.4+)
+│   ├── core/                  # Giải nén core, glibc loader, shims, SHA-256 manifest
+│   ├── patches/               # Binary patch engine (syscalls, resolv, SIGILL, failfast, PTY)
+│   ├── io/                    # I/O Bus: event broker, FIFO pipes, stream splitter
+│   ├── env/                   # Path resolver, diagnostics, Flight Recorder logs, CLI
+│   ├── builder/               # Bộ build APK không Gradle (javac, D8, aapt, zipalign, apksigner)
+│   └── runner/                # Khởi chạy core độc lập, kiểm tra cổng, E2E tests
+├── app/                       # Android host app (Splash, WebView, HTTP/2 TLS warmup, bridges)
+├── web/                       # Frontend UI (2.43.1), patch_main.py, touch/i18n/bridge fragments
+│   ├── src/                   # Mã nguồn rời của boot, core (endpoints, fetch-rewrite) & patches
+│   └── generated/             # Bundle JS sau khi build & patch
+├── env/                       # Bionic userspace overlay, Termux pkg manager, liblse_compat
+├── docs/assets/               # Logo, ảnh minh họa giao diện
+├── build.sh                   # Script gốc build APK
+└── test_all_modules.sh        # Chạy toàn bộ test suite
 ```
 
 ---
 
-### Repository Structure
+## 7. Hướng dẫn Build & Kiểm thử (Building & Testing)
 
-```text
-antigravity/
-├── config/             # App constants, environment paths, and AI rules
-├── modules/            # Decoupled core modules (v2.4+)
-│   ├── core/           # Binary unpacking, glibc loader, shims, SHA-256 manifest
-│   ├── patches/        # Binary patch engine (syscall emulation, resolv, SIGILL)
-│   ├── io/             # High-performance I/O Bus: event broker, FIFO pipes, sockets
-│   ├── env/            # Path resolver, diagnostics, Flight Recorder logs, CLI
-│   ├── builder/        # Gradle-free APK builder (javac, D8, aapt, zipalign, apksigner)
-│   └── runner/         # Standalone runtime preparation, port probe, E2E tests
-├── app/                # Android host app (native splash, WebView, system bridges)
-├── web/                # Local web frontend, desktop mode toggle, themes
-├── env/                # Bionic userspace, Termux overlay, pkg manager, liblse_compat
-├── docs/assets/        # Screenshots, banners, and diagrams
-├── build.sh            # Root APK build script
-└── test_all_modules.sh # Test suite for all 6 modules
+### Cách 1: Build tự động trên GitHub Actions *(Khuyến nghị)*
+1. Fork hoặc push repo lên GitHub.
+2. Vào tab **Actions** → chọn **Build and Release Antigravity APKs** → **Run workflow**.
+3. *(Tùy chọn)* Nhập `core_version` (ví dụ `2.43.1` hoặc `latest`) và `tag_name` (ví dụ `v3.0-core-2.43.1`).
+4. Sau khoảng ~3 phút, tải file APK & `SHA256SUMS.txt` tại mục **Releases** của repo.
+
+### Cách 2: Build cục bộ (Linux / Android ARM64)
+Yêu cầu: `openjdk-17`, `python3`, `aapt`, `zipalign`, `apksigner` (và `nodejs` để chạy `node --check`). Đặt `language_server.tar.gz` vào `modules/core/pristine/` rồi chạy:
+
+```bash
+# Build lại các bundle web & kiểm tra selftest
+bash web/build.sh
+bash web/tests/selftest.sh
+
+# Chạy kiểm thử binary patches
+bash modules/patches/tests/run_all.sh
+
+# Build APK release (dist/antigravity.apk)
+bash build.sh
+
+# Build APK dev cài song song (dist/antigravity-dev.apk)
+bash build.sh --dev
 ```
 
 > [!TIP]
-> Each module in `modules/`, `app/`, `web/`, and `env/` includes its own dedicated `README.md` with in-depth technical documentation.
+> Mỗi module trong `modules/`, `app/`, `web/` và `env/` đều có file `README.md` riêng mô tả chi tiết kiến trúc kỹ thuật nội bộ (kế thừa từ repo gốc).
 
 ---
 
+## 8. Tác giả, Ghi công & Giấy phép (Credits & License)
+
+* **Tác giả gốc (Original Author):** [**werdio325-png**](https://github.com/werdio325-png)
+  * Repo gốc: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(phiên bản gốc v2.4.1 / Core 2.11.0)*
+  * Toàn bộ nền tảng kiến trúc native Bionic/ARM64, 6 module lõi (`modules/*`), trình giả lập `liblse_compat.so`, micro-daemon `agy-daemon`, cầu nối Shizuku (`rish`), `pkg` manager và bộ build APK không cần Gradle đều là công trình của tác giả gốc.
+* **Tác giả bản Mod (Mod Author):** [**NgocNam2006**](https://github.com/NgocNam2006)
+  * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v3.0 / Core 2.43.1)*
+  * Phụ trách nâng cấp nhân `language_server` & giao diện Web UI lên `2.43.1`, tách package `com.agy.mod`, cập nhật các bản vá binary/ARMv8.0, sửa HTTP/2 multiplexing & TLS warmup, sửa hiển thị đa ngôn ngữ `/i18n/`, khôi phục mục **Trình bổ trợ (Customizations)** trong Cài đặt và xây dựng quy trình CI/CD trên GitHub Actions.
+
 <div align="center">
-  <sub>Licensed under the <a href="LICENSE">Apache 2.0 License</a></sub>
+  <br/>
+  <sub>Phát hành theo giấy phép <a href="LICENSE">Apache 2.0 License</a> &bull; Dựa trên dự án mã nguồn mở <a href="https://github.com/werdio325-png/antigravity-android">werdio325-png/antigravity-android</a></sub>
 </div>
