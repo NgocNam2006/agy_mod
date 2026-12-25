@@ -132,6 +132,33 @@ jobs:
               json.dump(spec, f, indent=2)
               f.write("\n")
           print("[CI] Updated checksums.json:", json.dumps(spec, indent=2))
+
+          # Extract the exact bundled localhost TLS certificate from language_server
+          import re
+          with open(ls_bin, "rb") as f:
+              raw_bin = f.read()
+          pem_matches = re.findall(
+              rb"-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\r\n]+-----END CERTIFICATE-----",
+              raw_bin,
+          )
+          matched_pem = None
+          for pem in pem_matches:
+              proc = subprocess.run(
+                  ["openssl", "x509", "-noout", "-subject", "-dates", "-fingerprint", "-sha256"],
+                  input=pem,
+                  capture_output=True,
+              )
+              if proc.returncode == 0:
+                  out = proc.stdout.decode("utf-8", errors="replace")
+                  if "ENABLES HTTP2" in out or "bundled on purpose" in out:
+                      matched_pem = pem.decode("ascii").strip() + "\n"
+                      print("[CI] Extracted bundled core TLS cert:\n" + out.strip())
+                      break
+          assert matched_pem is not None, f"Bundled localhost TLS cert not found in {ls_bin} (checked {len(pem_matches)} PEMs)"
+          cert_out = "app/src/main/res/raw/agy_core_cert.pem"
+          with open(cert_out, "w", encoding="ascii") as f:
+              f.write(matched_pem)
+          print(f"[CI] Wrote updated core TLS certificate -> {cert_out}")
           PY
 
       - name: Prepare Android Build Tools & Signing Keystore
