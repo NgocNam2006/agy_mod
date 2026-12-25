@@ -38,7 +38,7 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Setup Java JDK (Java 17)
         uses: actions/setup-java@v4
