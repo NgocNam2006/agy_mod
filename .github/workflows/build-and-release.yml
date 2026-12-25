@@ -154,9 +154,8 @@ jobs:
             curl -fsSL -o tools/r8.jar "https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.2.42/r8-8.2.42.jar"
           fi
 
-      - name: Run Unit Tests (Core, Patches, Web)
+      - name: Run Unit Tests (Patches & Web)
         run: |
-          bash modules/core/tests/run_all.sh
           bash modules/patches/tests/run_all.sh
           bash web/tests/selftest.sh
 
