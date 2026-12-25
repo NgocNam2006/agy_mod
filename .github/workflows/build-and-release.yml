@@ -59,7 +59,7 @@ jobs:
       - name: Install Android Build Tools & System Utilities
         run: |
           sudo apt-get update
-          sudo apt-get install -y aapt zipalign apksigner file zip unzip gzip dpkg
+          sudo apt-get install -y aapt zipalign apksigner file zip unzip gzip dpkg qemu-user-static
 
       - name: Fetch Upstream Antigravity Linux ARM64 Core
         env:
@@ -134,7 +134,7 @@ jobs:
           print("[CI] Updated checksums.json:", json.dumps(spec, indent=2))
 
           # Extract the exact bundled localhost TLS certificate from language_server
-          import re
+          import re, ssl, time
           with open(ls_bin, "rb") as f:
               raw_bin = f.read()
           pem_matches = re.findall(
@@ -144,20 +144,63 @@ jobs:
           matched_pem = None
           for pem in pem_matches:
               proc = subprocess.run(
-                  ["openssl", "x509", "-noout", "-subject", "-dates", "-fingerprint", "-sha256"],
+                  ["openssl", "x509", "-noout", "-text", "-fingerprint", "-sha256"],
                   input=pem,
                   capture_output=True,
               )
               if proc.returncode == 0:
                   out = proc.stdout.decode("utf-8", errors="replace")
-                  if "ENABLES HTTP2" in out or "bundled on purpose" in out:
+                  if ("ENABLES HTTP2" in out or "bundled on purpose" in out or
+                          ("DNS:localhost" in out and "IP Address:127.0.0.1" in out)):
                       matched_pem = pem.decode("ascii").strip() + "\n"
-                      print("[CI] Extracted bundled core TLS cert:\n" + out.strip())
+                      print("[CI] Extracted bundled core TLS cert from PEM!")
                       break
-          assert matched_pem is not None, f"Bundled localhost TLS cert not found in {ls_bin} (checked {len(pem_matches)} PEMs)"
+
+          if matched_pem is None:
+              # Fallback: boot language_server briefly under qemu-aarch64-static and capture live cert
+              print(f"[CI] No matching static PEM in {len(pem_matches)} PEMs; capturing live cert via qemu-aarch64-static...")
+              env = os.environ.copy()
+              env["LD_LIBRARY_PATH"] = os.path.abspath("modules/core/glibc")
+              cmd = [
+                  "qemu-aarch64-static",
+                  os.path.abspath("modules/core/glibc/ld-linux-aarch64.so.1"),
+                  "--library-path", os.path.abspath("modules/core/glibc"),
+                  ls_bin,
+                  "--standalone",
+                  "--override_ide_name", "antigravity",
+                  "--subclient_type", "hub",
+                  "--override_ide_version", ver,
+                  "--https_server_port", "45199",
+                  "--csrf_token", "ci-cert-probe",
+                  "--app_data_dir", "antigravity-ci-cert-probe",
+              ]
+              p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+              try:
+                  for _ in range(40):
+                      try:
+                          matched_pem = ssl.get_server_certificate(("127.0.0.1", 45199))
+                          if matched_pem:
+                              print("[CI] Captured live TLS cert from language_server on 127.0.0.1:45199!")
+                              break
+                      except Exception:
+                          time.sleep(0.5)
+              finally:
+                  p.terminate()
+                  try:
+                      p.wait(timeout=3)
+                  except Exception:
+                      p.kill()
+
+          assert matched_pem is not None, "Failed to extract bundled localhost TLS cert from language_server"
+          proc = subprocess.run(
+              ["openssl", "x509", "-noout", "-subject", "-dates", "-fingerprint", "-sha256"],
+              input=matched_pem.encode("ascii"),
+              capture_output=True,
+          )
+          print("[CI] Core TLS cert info:\n" + proc.stdout.decode("utf-8", errors="replace").strip())
           cert_out = "app/src/main/res/raw/agy_core_cert.pem"
           with open(cert_out, "w", encoding="ascii") as f:
-              f.write(matched_pem)
+              f.write(matched_pem.strip() + "\n")
           print(f"[CI] Wrote updated core TLS certificate -> {cert_out}")
           PY
 
