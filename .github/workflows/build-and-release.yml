@@ -59,7 +59,7 @@ jobs:
       - name: Install Android Build Tools & System Utilities
         run: |
           sudo apt-get update
-          sudo apt-get install -y aapt zipalign apksigner file zip unzip gzip dpkg qemu-user-static
+          sudo apt-get install -y aapt zipalign apksigner file zip unzip gzip dpkg qemu-user
 
       - name: Fetch Upstream Antigravity Linux ARM64 Core
         env:
@@ -157,12 +157,12 @@ jobs:
                       break
 
           if matched_pem is None:
-              # Fallback: boot language_server briefly under qemu-aarch64-static and capture live cert
-              print(f"[CI] No matching static PEM in {len(pem_matches)} PEMs; capturing live cert via qemu-aarch64-static...")
+              # Fallback: boot language_server briefly under qemu-aarch64 and capture live cert
+              print(f"[CI] No matching static PEM in {len(pem_matches)} PEMs; capturing live cert via qemu-aarch64...")
               env = os.environ.copy()
               env["LD_LIBRARY_PATH"] = os.path.abspath("modules/core/glibc")
               cmd = [
-                  "qemu-aarch64-static",
+                  "qemu-aarch64",
                   os.path.abspath("modules/core/glibc/ld-linux-aarch64.so.1"),
                   "--library-path", os.path.abspath("modules/core/glibc"),
                   ls_bin,
