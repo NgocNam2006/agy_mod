@@ -135,8 +135,6 @@ public final class RuntimeManager {
         // Stable across builds: HOME/.gemini/<APP_DATA_DIR_NAME>.
         cmd.add("--app_data_dir");
         cmd.add(RuntimePaths.APP_DATA_DIR_NAME);
-        cmd.add("--web_bundle_path");
-        cmd.add(getWebDir().getAbsolutePath());
         cmd.add("--enable_sidecars");
 
         return cmd.toArray(new String[0]);

@@ -273,6 +273,16 @@ function installFetchRewrite() {
 
   global.fetch = function (resource, init) {
     try {
+      // Rewrite /generated/i18n/<locale>.json -> /i18n/<locale>.json
+      // because main.js is served from /generated/main.js while language_server
+      // embeds i18n catalogs at /i18n/.
+      if (typeof resource === 'string' && resource.indexOf('/generated/i18n/') >= 0) {
+        resource = resource.replace('/generated/i18n/', '/i18n/');
+      } else if (resource && typeof resource === 'object' && typeof resource.url === 'string'
+          && resource.url.indexOf('/generated/i18n/') >= 0) {
+        return origFetch(resource.url.replace('/generated/i18n/', '/i18n/'), init);
+      }
+
       // Request object: rebuild against the core origin, keep method/body.
       if (resource && typeof resource === 'object' && typeof resource.url === 'string') {
         var rpath = rpcPathFrom(resource.url);
