@@ -97,11 +97,15 @@ def main():
     content = re.sub(r'android:versionName="[^"]+"', f'android:versionName="{app_version_name}"', content)
     content = re.sub(r'android:versionCode="[^"]+"', f'android:versionCode="{app_version_code}"', content)
 
+    if app_id != "com.agy":
+        content = content.replace('package="com.agy"', f'package="{app_id}"')
+        content = content.replace('com.agy.permission.INTERNAL_BROADCAST', f'{app_id}.permission.INTERNAL_BROADCAST')
+
     if is_dev:
-        content = content.replace('package="com.agy"', 'package="com.agy.dev"')
-        content = content.replace('com.agy.permission.INTERNAL_BROADCAST', 'com.agy.dev.permission.INTERNAL_BROADCAST')
         content = content.replace('<application', '<application android:debuggable="true"')
-        print(f"[*] Configured DEV manifest: package=com.agy.dev, debuggable=true")
+        print(f"[*] Configured DEV manifest: package={app_id}, debuggable=true")
+    elif app_id != "com.agy":
+        print(f"[*] Configured RELEASE manifest: package={app_id}")
 
     with open(target_manifest, "w", encoding="utf-8") as f:
         f.write(content)
