@@ -187,7 +187,7 @@ bash build.sh --dev
   * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v3.0 / Core 2.43.1)*
   * Phụ trách nâng cấp nhân `language_server` & giao diện Web UI lên `2.43.1`, tách package `com.agy.mod`, cập nhật các bản vá binary/ARMv8.0, sửa HTTP/2 multiplexing & TLS warmup, sửa hiển thị đa ngôn ngữ `/i18n/`, khôi phục mục **Trình bổ trợ (Customizations)** trong Cài đặt và xây dựng quy trình CI/CD trên GitHub Actions.
 
-<div align="center">
+<div align="center"> 
   <br/>
   <sub>Phát hành theo giấy phép <a href="LICENSE">Apache 2.0 License</a> &bull; Dựa trên dự án mã nguồn mở <a href="https://github.com/werdio325-png/antigravity-android">werdio325-png/antigravity-android</a></sub>
 </div>
