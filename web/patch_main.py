@@ -3,12 +3,30 @@
 web/patch_main.py - Dynamic patcher for web/main.js.
 
 Locates the Appearance settings block and injects the Desktop Mode toggle
-if not already present. Safe, idempotent, and resilient to upstream changes.
+if not already present, and restores the Customizations (Trình bổ trợ)
+screen inside Settings on 2.43.1+ when plugins are enabled.
+Safe, idempotent, and resilient to upstream changes.
 """
 
 import sys
 import os
 import re
+
+
+def restore_customizations(content):
+    """Remove 2.43.1+ filters that hide Customizations when plugins are enabled."""
+    patterns = [
+        re.compile(r'[A-Za-z0-9_$]+\.delete\("Customizations"\);?'),
+        re.compile(
+            r'[A-Za-z0-9_$]+\.get\("plugins"\)&&\([A-Za-z0-9_$]+=[A-Za-z0-9_$]+\.filter\([A-Za-z0-9_$]+=>[A-Za-z0-9_$]+!=="Customizations"\)\);?'
+        ),
+    ]
+    total_removed = 0
+    for pat in patterns:
+        content, count = pat.subn("", content)
+        total_removed += count
+    return content, total_removed
+
 
 def patch_main(file_path):
     if not os.path.isfile(file_path):
@@ -18,8 +36,20 @@ def patch_main(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         content = f.read()
 
+    changed = False
+
+    content, removed_count = restore_customizations(content)
+    if removed_count > 0:
+        print(f"[web-patch] Restored Customizations screen in Settings (removed {removed_count} filter(s))")
+        changed = True
+    else:
+        print("[web-patch] Customizations visibility already restored in main.js")
+
     if "Desktop Mode" in content or "ag_desktop_mode" in content:
         print("[web-patch] Desktop Mode toggle already present in main.js")
+        if changed:
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(content)
         return True
 
     # 1. State hook injection pattern in Appearance component:
