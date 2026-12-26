@@ -1,118 +1,193 @@
 <div align="center">
 
   <p>
-    <a href="README.md">English</a> &nbsp;&bull;&nbsp; <b>Русский</b>
+    <a href="README.md">Tiếng Việt</a> &nbsp;&bull;&nbsp; <a href="README.en.md">English</a> &nbsp;&bull;&nbsp; <b>Русский</b>
   </p>
 
   <br/>
 
-  <img src="docs/assets/logo.png" alt="Antigravity" width="88" height="88" style="border-radius: 20px;" />
+  <img src="docs/assets/logo.png" alt="Antigravity Mod" width="88" height="88" style="border-radius: 20px;" />
 
-  # Antigravity для Android
+  # Antigravity Mod for Android (`com.agy.mod`)
 
-> [!WARNING]
-> **Проект временно приостановлен на несколько месяцев из-за занятости разработчика.**
-
-**Автономная среда разработки на базе ИИ, работающая нативно на Android и ARM64.**
+  **Автономная ИИ-среда разработки с нативным запуском на Android ARM64 — обновлена до ядра и веб-интерфейса Antigravity Desktop `2.43.1`.**
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Release](https://img.shields.io/badge/Версия-2.4.1-blueviolet?style=flat-square)](https://github.com/werdio325-png/antigravity-android/releases)
-  [![License](https://img.shields.io/badge/Лицензия-Apache_2.0-orange?style=flat-square)](LICENSE)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.0-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
+  [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-идентификаторы-и-сетевые-порты)
+  [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
 
   <br/>
 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero_dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero_light.png">
-    <img alt="Интерфейс Antigravity" src="docs/assets/hero_dark.png" width="100%" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
+    <img alt="Antigravity Mod Interface" src="docs/assets/hero_dark.png" width="100%" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
   </picture>
 
 </div>
 
----
-
-### Обзор
-
-**Antigravity для Android** переносит автономное агентное программирование прямо на мобильное устройство.
-
-Никаких PRoot, chroot или накладных расходов виртуализации. Antigravity исполняется **нативно в пространстве пользователя Android (Bionic)**, раскрывая полную скорость физических ядер CPU и накопителей UFS. Агент на базе моделей Gemini автономно анализирует кодовую базу, редактирует файлы проекта, компилирует бинарники и запускает тесты полностью локально.
+> [!IMPORTANT]
+> **Авторство и источник (Attribution):**  
+> - **Оригинальный автор (Original Author & Upstream Port):** [werdio325-png](https://github.com/werdio325-png) — исходный репозиторий [werdio325-png/antigravity-android](https://github.com/werdio325-png/antigravity-android) (v2.4.1, лицензия **Apache 2.0**).  
+> - **Автор модификации (Mod Author & Maintainer):** [NgocNam2006](https://github.com/NgocNam2006) — репозиторий [NgocNam2006/agy_mod](https://github.com/NgocNam2006/agy_mod) (обновление ядра и UI до **2.43.1**, исправления TLS/HTTP2/i18n/UI и автоматизация сборки через GitHub Actions).
 
 ---
 
-### Главное в v2.4
+## 1. Обзор (Overview)
 
-* **Модульная архитектура:** Разделение ядра на 6 изолированных подсистем (`modules/*`) с отдельными тестами.
-* **Нативный сплэш:** Отрисовка анимации точек на Canvas экономит ~40 МБ RAM и ускоряет запуск.
-* **Desktop Mode:** Мгновенный переключатель в настройках *Appearance* для планшетов, клавиатур и Samsung DeX.
-* **Поддержка ARMv8.0-A:** Встроенная эмуляция атомиков и SIMD (`liblse_compat.so`) для старых чипсетов.
-* **Фоновый микро-демон:** Легковесный `agy-daemon` (<10 МБ RAM) с планировщиком cron, слежением за файлами и очередью AI-задач.
+**Antigravity Mod for Android** — это продолжение и обновление проекта [antigravity-android](https://github.com/werdio325-png/antigravity-android), переносящее полный опыт автономного ИИ-кодинга из актуального **Antigravity Desktop (`2.43.1` ARM64)** прямо на устройства Android.
 
----
-
-### Ключевые возможности
-
-* **Автономный агент:** Планирует задачи, правит код по всему проекту, вызывает консольные инструменты и устраняет ошибки сборки.
-* **Привилегии Shizuku:** Прямой доступ к ADB-оболочке (`uid=2000`) без root для установки пакетов и чтения системных логов.
-* **Встроенный менеджер `pkg`:** Быстрая установка инструментариев (`git`, `python`, `node`, `clang`) из репозиториев Termux.
-* **Адаптивный интерфейс:** Удобное сенсорное управление на телефоне с возможностью переключения в десктопный вид.
-* **Бесшовные обновления:** Единый ключ подписи гарантирует сохранение сессий и проектов при обновлении APK.
+Без PRoot, chroot и виртуализации:
+- **Локальный рантайм (100% на устройстве):** ядро `language_server` (ARM64 + glibc loader), локальный WebView UI (`https://127.0.0.1:45167`), файловая система проектов, терминал (`bash`, `git`, `python`, `pkg`...), `agy-daemon` и Shizuku работают **напрямую (bare-metal)** в нативном пространстве пользователя Android (Bionic).
+- **Облачный ИИ:** только инференс моделей (Gemini, Orchestrator и экономичные модели, доступные вашему аккаунту) обращается к серверам Google — полностью аналогично официальной версии для ПК.
 
 ---
 
-### Быстрый старт
+## 2. Что нового в Antigravity Mod v3.0 (Core `2.43.1`)
 
-1. **Скачайте APK** со страницы [Releases](https://github.com/werdio325-png/antigravity-android/releases):
-   * `antigravity.apk` — стандартная версия (оригинальные проверки Google).
-   * `antigravity-region-bypass.apk` — версия с обходом проверки учетных записей.
-2. **Предоставьте доступ к памяти** (`Все файлы`). *(Опционально: подключите Shizuku для доступа к ADB)*.
-3. **Установите рабочее окружение** в терминале или через агента:
+По сравнению с оригинальной `v2.4.1` (`Core 2.11.0`) в **Mod `v3.0`** внесены следующие ключевые улучшения:
+
+* **Обновление ядра `language_server` и Web UI с `2.11.0` → `2.43.1`:**
+  * Синхронизация с актуальным релизом для ПК (Linux ARM64), включая новые и экономичные модели, Orchestrator, новую систему Plugins и полную мультиязычность (вьетнамский, английский, русский и др.).
+* **Независимый пакет `com.agy.mod` (параллельная установка):**
+  * Пакет переименован в **`com.agy.mod`**, имя приложения — **`Antigravity Mod`**, HTTPS-порт — **`45167`**, порт шлюза — **`45170`**, отдельные разрешения broadcast и FileProvider — можно устанавливать и запускать параллельно с оригинальным `com.agy`.
+* **HTTP/2 (`h2`) мультиплексирование и Loopback TLS Warmup:**
+  * `AppLoader.java`, `AgyWebViewClient.java` и `CoreReadyProbe.java` обновлены для работы с временными самоподписанными сертификатами `2.43.1` на `127.0.0.1:<port>`.
+  * Полностью снято ограничение Chromium WebView на 6 одновременных HTTP/1.1-соединений: `% quota`, диалоги подтверждения команд, живой поток выполнения и фоновые задачи отображаются одновременно без зависаний.
+* **Полная поддержка локализации (i18n):**
+  * Удалён флаг `--web_bundle_path` в `RuntimeManager.java`, чтобы `language_server` сам отдавал встроенные каталоги `/i18n/*.json` (`LocalAssetServer` продолжает обслуживать пропатченные веб-файлы).
+  * Добавлен рерайт `/generated/i18n/` → `/i18n/` в `web/src/core/fetch-rewrite.js` для устранения ошибок 404 и пропавших подписей интерфейса.
+* **Обновление движка бинарных патчей (`modules/patches/groups/`) под `2.43.1`:**
+  * `fchmodat.py`: совместимость с новым `syscall.fchmodat2` в Go (когда `MOVZ X0, #53` уже присутствует вместе с `MOVZ X0, #452`).
+  * `sigill_handler.py` и `resolv_redirect.py`: гибкая поддержка 1 или 2 точек патча (в `2.43.1` один Go ELF вместо двух).
+  * `crash_suppressor.py`: динамический поиск смещений `ADRP`/`LDR` и поддержка компактной разметки atomic preinit для процессоров ARMv8.0-A.
+  * `enterprise_auth.py`: безопасный пропуск, если старая сигнатура gate отсутствует в `2.43.1+`.
+* **Обновление патчера Web UI (`web/patch_main.py`):**
+  * Внедрение переключателя **Desktop Mode** в обновлённый экран настроек **Appearance** (`2.43.1+`).
+  * **Восстановление раздела `Customizations` (`Trình bổ trợ`) в Настройках (⚙️):** удалены 2 фильтра, скрывавшие `"Customizations"` при включённом флаге Plugins (`YGc()` и список меню Настроек), возвращая диаграмму **Token Usage** (Rules / Skills / Subagents / MCP Tools) и полный список Skills/Rules/MCP прямо в Настройках.
+* **Автоматическая сборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
+  * Автоматически скачивает актуальный пакет `antigravity-app` Linux ARM64 из официального APT-репозитория Google (обход лимита Git 100 МБ на файл).
+  * Запускает модульные тесты (`patches` и `web`), собирает APK и публикует `antigravity-mod-3.0.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
+
+---
+
+## 3. Основные возможности (Key Features)
+
+* **Автономный агент разработки:** планирует задачи, читает и редактирует файлы в репозитории, запускает команды shell, тесты и сам исправляет ошибки сборки прямо на устройстве.
+* **Встроенный менеджер пакетов `pkg`:** быстрая установка инструментов разработки (`git`, `python`, `nodejs`, `clang` и др.) из репозиториев Termux.
+* **Поддержка Shizuku (`rish`):** выполнение операций уровня ADB (`uid=2000`) без root (установка APK, `logcat`, `dumpsys`, доступ к защищённым каталогам).
+* **Фоновый микро-демон (`agy-daemon`):** ультралёгкий (<10 МБ ОЗУ), с планировщиком cron, наблюдением за файлами, очередью ИИ-задач и уведомлениями Android (`agy-notify`).
+* **Совместимость с ARMv8.0-A (`liblse_compat.so`):** прозрачная эмуляция атомарных инструкций LSE и SIMD для стабильной работы на старых процессорах.
+* **Режим рабочего стола (Desktop Mode):** быстрое переключение в **Настройки → Оформление (Appearance)** для планшетов, внешних клавиатур и Samsung DeX.
+* **Полноценный экран Customizations:** контроль бюджета токенов (Token Usage) и управление Rules, Skills, Subagents и MCP Tools прямо в **Настройках (⚙️)**.
+
+---
+
+## 4. Быстрый старт (Quick Start)
+
+1. **Скачайте актуальный APK** на странице [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
+   * `antigravity-mod-3.0.apk` (`com.agy.mod`, порт `45167`).
+   * *Устанавливается параллельно с оригинальным `com.agy` и поддерживает обновление поверх предыдущих версий `com.agy.mod` без потери данных.*
+2. **Выдайте разрешение на доступ к памяти** (`All Files Access`). *(Опционально: включите **Shizuku** для доступа к `rish` уровня ADB).*
+3. **Установите необходимые рантаймы** в терминале или попросите агента выполнить:
    ```bash
    pkg update && pkg install git python nodejs
    ```
 
+> [!TIP]
+> **Для пользователей, переходящих с оригинального `com.agy`:**  
+> Проекты в `/storage/emulated/0/...` открываются в `com.agy.mod` напрямую. Если вы копируете файл `~/.gitconfig` из `com.agy`, обновите путь `http.sslcainfo` с `/data/user/0/com.agy/...` на `/data/user/0/com.agy.mod/...`.
+
 ---
 
-### Сборка и тестирование
+## 5. Идентификаторы и сетевые порты
 
-```bash
-# Сборка стандартного релизного APK (dist/antigravity.apk):
-bash build.sh
+| Параметр | Release (`com.agy.mod`) | Dev (`com.agy.mod.dev`) |
+| :--- | :--- | :--- |
+| **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
+| **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
+| **App Version** | `3.0` (`versionCode 30`) | `3.0` (`versionCode 30`) |
+| **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
+| **HTTPS Port** | `45167` | `45168` |
+| **Gateway Port** | `45170` | `45171` |
+| **Min / Target SDK** | API `24` (Android 7.0) / API `28` | API `24` (Android 7.0) / API `28` |
 
-# Сборка релизного APK с обходом проверок (dist/antigravity-region-bypass.apk):
-bash build.sh --region-bypass
+*(Единый источник конфигурации: [`config/app.env`](config/app.env).)*
 
-# Запуск полного набора тестов:
-bash test_all_modules.sh
+---
+
+## 6. Структура репозитория (Repository Structure)
+
+```text
+agy_mod/
+├── .github/workflows/
+│   └── build-and-release.yml  # CI/CD: загрузка ядра ARM64, тесты, сборка и релиз
+├── config/
+│   ├── app.env                # Package name (com.agy.mod), версия (3.0), порты
+│   └── AGENTS.md              # Правила окружения Android для ИИ-агента
+├── modules/                   # 6 независимых подсистем (оригинальная архитектура v2.4+)
+│   ├── core/                  # Распаковка ядра, glibc loader, шимы, SHA-256 манифест
+│   ├── patches/               # Движок бинарных патчей (syscalls, resolv, SIGILL, failfast, PTY)
+│   ├── io/                    # I/O Bus: брокер событий, FIFO-каналы, разделитель потоков
+│   ├── env/                   # Резолвер путей, диагностика, Flight Recorder логи, CLI
+│   ├── builder/               # Сборщик APK без Gradle (javac, D8, aapt, zipalign, apksigner)
+│   └── runner/                # Автономный запуск ядра, проверка портов, E2E-тесты
+├── app/                       # Android host-приложение (Splash, WebView, HTTP/2 TLS warmup, мосты)
+├── web/                       # Фронтенд UI (2.43.1), patch_main.py, фрагменты touch/i18n/bridge
+│   ├── src/                   # Модульные исходники boot, core (endpoints, fetch-rewrite) и patches
+│   └── generated/             # Сгенерированные JS-бандлы после сборки и патчинга
+├── env/                       # Оверлей Bionic userspace, менеджер pkg (Termux), liblse_compat
+├── docs/assets/               # Логотип и скриншоты интерфейса
+├── build.sh                   # Корневой скрипт сборки APK
+└── test_all_modules.sh        # Запуск всех наборов тестов
 ```
 
 ---
 
-### Структура проекта
+## 7. Сборка и тестирование (Building & Testing)
 
-```text
-antigravity/
-├── config/             # Константы приложения, пути окружения и правила агента
-├── modules/            # Модульная архитектура ядра (v2.4+)
-│   ├── core/           # Распаковка, glibc-линковщик, системные шимы, SHA-256
-│   ├── patches/        # Движок бинарного патчинга (системные вызовы, DNS, SIGILL)
-│   ├── io/             # Шина ввода-вывода (I/O Bus): event broker, FIFO, сокеты
-│   ├── env/            # Резолвер путей, диагностика, логи Flight Recorder, CLI
-│   ├── builder/        # Сборщик APK без Gradle (javac, D8, aapt, zipalign, apksigner)
-│   └── runner/         # Подготовка рантайма, health probe, E2E тесты
-├── app/                # Android-хост (нативный сплэш, WebView, мосты)
-├── web/                # Веб-интерфейс, переключатель desktop mode, темы
-├── env/                # Bionic userspace, оверлей Termux, менеджер pkg, liblse_compat
-├── docs/assets/        # Скриншоты, баннеры и диаграммы
-├── build.sh            # Корневой скрипт сборки APK
-└── test_all_modules.sh # Полный набор тестов для всех 6 модулей
+### Способ 1: Автоматическая сборка через GitHub Actions *(рекомендуется)*
+1. Сделайте fork или push репозитория на GitHub.
+2. Откройте вкладку **Actions** → выберите **Build and Release Antigravity APKs** → **Run workflow**.
+3. *(Опционально)* Укажите `core_version` (например, `2.43.1` или `latest`) и `tag_name` (например, `v3.0-core-2.43.1`).
+4. Примерно через ~3 минуты скачайте APK и `SHA256SUMS.txt` на странице **Releases**.
+
+### Способ 2: Локальная сборка (Linux / Android ARM64)
+Требуются: `openjdk-17`, `python3`, `aapt`, `zipalign`, `apksigner` (и `nodejs` для проверки `node --check`). Поместите `language_server.tar.gz` в `modules/core/pristine/`, затем выполните:
+
+```bash
+# Пересборка веб-бандлов и selftest
+bash web/build.sh
+bash web/tests/selftest.sh
+
+# Запуск тестов бинарных патчей
+bash modules/patches/tests/run_all.sh
+
+# Сборка релизного APK (dist/antigravity.apk)
+bash build.sh
+
+# Сборка dev APK для параллельной установки (dist/antigravity-dev.apk)
+bash build.sh --dev
 ```
 
 > [!TIP]
-> Каждый модуль в `modules/`, `app/`, `web/` и `env/` содержит собственный файл `README.md` с глубоким описанием архитектуры и компонентов.
+> Каждый модуль в `modules/`, `app/`, `web/` и `env/` содержит собственный `README.md` с подробной технической документацией (унаследовано из оригинального репозитория).
 
 ---
 
+## 8. Авторы, благодарности и лицензия (Credits & License)
+
+* **Оригинальный автор (Original Author):** [**werdio325-png**](https://github.com/werdio325-png)
+  * Оригинальный репозиторий: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(оригинальная версия v2.4.1 / Core 2.11.0)*
+  * Вся базовая архитектура нативного Bionic/ARM64-запуска, 6 модулей ядра (`modules/*`), эмулятор `liblse_compat.so`, микро-демон `agy-daemon`, мост Shizuku (`rish`), менеджер пакетов `pkg` и сборщик APK без Gradle являются работой оригинального автора.
+* **Автор модификации (Mod Author):** [**NgocNam2006**](https://github.com/NgocNam2006)
+  * Репозиторий мода: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(от v2.5.x → v3.0 / Core 2.43.1)*
+  * Обновление ядра `language_server` и Web UI до `2.43.1`, выделение пакета `com.agy.mod`, адаптация бинарных/ARMv8.0-патчей, HTTP/2 мультиплексирование и loopback TLS warmup, исправление локализации `/i18n/`, восстановление раздела **Customizations** в Настройках и настройка CI/CD в GitHub Actions.
+
 <div align="center">
-  <sub>Распространяется под лицензией <a href="LICENSE">Apache 2.0</a></sub>
+  <br/>
+  <sub>Распространяется по лицензии <a href="LICENSE">Apache 2.0 License</a> &bull; Основано на проекте с открытым исходным кодом <a href="https://github.com/werdio325-png/antigravity-android">werdio325-png/antigravity-android</a></sub>
 </div>

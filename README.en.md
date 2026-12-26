@@ -1,0 +1,193 @@
+<div align="center">
+
+  <p>
+    <a href="README.md">Tiếng Việt</a> &nbsp;&bull;&nbsp; <b>English</b> &nbsp;&bull;&nbsp; <a href="README.ru.md">Русский</a>
+  </p>
+
+  <br/>
+
+  <img src="docs/assets/logo.png" alt="Antigravity Mod" width="88" height="88" style="border-radius: 20px;" />
+
+  # Antigravity Mod for Android (`com.agy.mod`)
+
+  **Autonomous AI coding environment running natively on Android ARM64 — upgraded to Antigravity Desktop Core & Web UI `2.43.1`.**
+
+  [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
+  [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.0-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
+  [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-identifiers--network-ports)
+  [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
+
+  <br/>
+
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero_dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero_light.png">
+    <img alt="Antigravity Mod Interface" src="docs/assets/hero_dark.png" width="100%" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
+  </picture>
+
+</div>
+
+> [!IMPORTANT]
+> **Credits & Attribution:**  
+> - **Original Author & Upstream Port:** [werdio325-png](https://github.com/werdio325-png) — original repository [werdio325-png/antigravity-android](https://github.com/werdio325-png/antigravity-android) (v2.4.1, **Apache 2.0 License**).  
+> - **Mod Author & Maintainer:** [NgocNam2006](https://github.com/NgocNam2006) — repository [NgocNam2006/agy_mod](https://github.com/NgocNam2006/agy_mod) (core/UI upgrade to **2.43.1**, TLS/HTTP2/i18n/UI fixes, and automated GitHub Actions builds).
+
+---
+
+## 1. Overview
+
+**Antigravity Mod for Android** is an upgraded continuation of [antigravity-android](https://github.com/werdio325-png/antigravity-android), bringing the full autonomous AI coding experience of the latest **Antigravity Desktop (`2.43.1` ARM64)** directly to Android devices.
+
+No PRoot, chroot, or virtualization overhead:
+- **Local Runtime (100% on-device):** The `language_server` core (ARM64 + glibc loader), local WebView UI (`https://127.0.0.1:45167`), project filesystem, terminal (`bash`, `git`, `python`, `pkg`...), `agy-daemon`, and Shizuku run **bare-metal** inside native Android userspace (Bionic).
+- **Cloud AI:** Only AI model inference (Gemini, Orchestrator, and cost-saving models available to your account) connects to Google servers — matching the official desktop architecture.
+
+---
+
+## 2. What's New in Antigravity Mod v3.0 (Core `2.43.1`)
+
+Compared to the original `v2.4.1` (`Core 2.11.0`), **Mod `v3.0`** introduces the following major upgrades:
+
+* **`language_server` Core & Web UI upgraded from `2.11.0` → `2.43.1`:**
+  * Synced with the latest desktop (Linux ARM64) release, including new/cost-saving models, Orchestrator, the new Plugins system, and full multilingual support (Vietnamese, English, etc.).
+* **Independent `com.agy.mod` Package (Side-by-Side Install):**
+  * Renamed package to **`com.agy.mod`**, app name **`Antigravity Mod`**, HTTPS port **`45167`**, gateway port **`45170`**, with isolated broadcast permissions and FileProvider — installs and runs completely alongside the original `com.agy` app.
+* **HTTP/2 (`h2`) Multiplexing & Loopback TLS Warmup:**
+  * Upgraded `AppLoader.java`, `AgyWebViewClient.java`, and `CoreReadyProbe.java` to handle `2.43.1`'s ephemeral self-signed localhost certificates on `127.0.0.1:<port>`.
+  * Eliminates Chromium WebView's 6-connection HTTP/1.1 limit so `% quota`, command permission prompts, live execution streams, and background tasks all render simultaneously without stalling.
+* **Full Multilingual (i18n) Support:**
+  * Removed `--web_bundle_path` in `RuntimeManager.java` so `language_server` serves its embedded `/i18n/*.json` catalogs (while `LocalAssetServer` continues serving patched web files).
+  * Rewrites `/generated/i18n/` → `/i18n/` in `web/src/core/fetch-rewrite.js` to prevent missing UI labels (404 errors) in Vietnamese, English, and other locales.
+* **Updated Binary Patch Engine (`modules/patches/groups/`) for `2.43.1`:**
+  * `fchmodat.py`: updated for newer Go `syscall.fchmodat2` (when `MOVZ X0, #53` already exists alongside `MOVZ X0, #452`).
+  * `sigill_handler.py` & `resolv_redirect.py`: flexibly supports 1 or 2 patch sites (`2.43.1` contains 1 Go ELF instead of 2).
+  * `crash_suppressor.py`: dynamic `ADRP`/`LDR` offset matching and compact atomic preinit layout support for ARMv8.0-A CPUs.
+  * `enterprise_auth.py`: gracefully skips when the legacy gate signature is no longer present in `2.43.1+`.
+* **Updated Web UI Patcher (`web/patch_main.py`):**
+  * Injects the **Desktop Mode** toggle into the new `2.43.1+` **Appearance** settings screen.
+  * **Restored `Customizations` (`Trình bổ trợ`) in Settings (⚙️):** removes the two filters that hid `"Customizations"` when the new Plugins flag is enabled (`YGc()` and the Settings nav list), restoring the **Token Usage** breakdown (Rules / Skills / Subagents / MCP Tools) and the full Skills/Rules/MCP list directly inside Settings.
+* **Automated GitHub Actions CI/CD (`.github/workflows/build-and-release.yml`):**
+  * Automatically fetches the latest Linux ARM64 `antigravity-app` package from Google's official APT repository (avoiding Git's 100 MB per-file limit).
+  * Runs unit tests (`patches` & `web`), builds the APK, and publishes `antigravity-mod-3.0.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
+
+---
+
+## 3. Key Features
+
+* **Autonomous Coding Agent:** Plans tasks, reads and edits files across repositories, runs shell tools, executes tests, and fixes build errors directly on-device.
+* **Built-in `pkg` Manager:** Fast package manager for installing development runtimes (`git`, `python`, `nodejs`, `clang`, etc.) from Termux repositories.
+* **Shizuku Support (`rish`):** Elevated ADB-level operations (`uid=2000`) without root (APK installs, `logcat`, `dumpsys`, restricted storage access).
+* **Background Micro-Daemon (`agy-daemon`):** Ultra-lightweight (<10 MB RAM) daemon with cron scheduler, file watcher, AI task queue, and Android status notifications (`agy-notify`).
+* **ARMv8.0-A Compatibility (`liblse_compat.so`):** Transparent LSE atomic and SIMD instruction emulation for older ARM64 CPUs.
+* **Desktop Mode:** Quick toggle in **Settings → Appearance** for tablets, external keyboards, and Samsung DeX.
+* **Full Customizations Screen:** Inspect token budgets (Token Usage) and manage Rules, Skills, Subagents, and MCP Tools directly inside **Settings (⚙️)**.
+
+---
+
+## 4. Quick Start
+
+1. **Download the latest APK** from [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
+   * `antigravity-mod-3.0.apk` (`com.agy.mod`, port `45167`).
+   * *Installs side-by-side with the original `com.agy` app and supports seamless in-place upgrades across `com.agy.mod` releases without losing data.*
+2. **Grant Storage Permission** (`All Files Access`). *(Optional: enable **Shizuku** for ADB-level `rish` access).*
+3. **Install CLI runtimes** via terminal or ask the agent to run:
+   ```bash
+   pkg update && pkg install git python nodejs
+   ```
+
+> [!TIP]
+> **Migrating from original `com.agy`:**  
+> Projects stored under `/storage/emulated/0/...` can be opened directly in `com.agy.mod`. If you copy `~/.gitconfig` from `com.agy`, make sure to update `http.sslcainfo` from `/data/user/0/com.agy/...` to `/data/user/0/com.agy.mod/...`.
+
+---
+
+## 5. Identifiers & Network Ports
+
+| Property | Release (`com.agy.mod`) | Dev (`com.agy.mod.dev`) |
+| :--- | :--- | :--- |
+| **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
+| **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
+| **App Version** | `3.0` (`versionCode 30`) | `3.0` (`versionCode 30`) |
+| **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
+| **HTTPS Port** | `45167` | `45168` |
+| **Gateway Port** | `45170` | `45171` |
+| **Min / Target SDK** | API `24` (Android 7.0) / API `28` | API `24` (Android 7.0) / API `28` |
+
+*(Centralized configuration lives in [`config/app.env`](config/app.env).)*
+
+---
+
+## 6. Repository Structure
+
+```text
+agy_mod/
+├── .github/workflows/
+│   └── build-and-release.yml  # CI/CD: fetch ARM64 core, test, build & publish Release
+├── config/
+│   ├── app.env                # Package name (com.agy.mod), version (3.0), network ports
+│   └── AGENTS.md              # Android environment rules for AI agents
+├── modules/                   # 6 standalone subsystems (original v2.4+ architecture)
+│   ├── core/                  # Core unpacking, glibc loader, shims, SHA-256 manifest
+│   ├── patches/               # Binary patch engine (syscalls, resolv, SIGILL, failfast, PTY)
+│   ├── io/                    # I/O Bus: event broker, FIFO pipes, stream splitter
+│   ├── env/                   # Path resolver, diagnostics, Flight Recorder logs, CLI
+│   ├── builder/               # Gradle-free APK builder (javac, D8, aapt, zipalign, apksigner)
+│   └── runner/                # Standalone core launcher, port probe, E2E tests
+├── app/                       # Android host app (Splash, WebView, HTTP/2 TLS warmup, bridges)
+├── web/                       # Frontend UI (2.43.1), patch_main.py, touch/i18n/bridge fragments
+│   ├── src/                   # Modular sources for boot, core (endpoints, fetch-rewrite) & patches
+│   └── generated/             # Generated JS bundles after build & patching
+├── env/                       # Bionic userspace overlay, Termux pkg manager, liblse_compat
+├── docs/assets/               # Logo and UI screenshots
+├── build.sh                   # Root APK build script
+└── test_all_modules.sh        # Full test suite runner
+```
+
+---
+
+## 7. Building & Testing
+
+### Option 1: Automated Build on GitHub Actions *(Recommended)*
+1. Fork or push the repository to GitHub.
+2. Open the **Actions** tab → select **Build and Release Antigravity APKs** → **Run workflow**.
+3. *(Optional)* Enter `core_version` (e.g. `2.43.1` or `latest`) and `tag_name` (e.g. `v3.0-core-2.43.1`).
+4. After ~3 minutes, download the APK and `SHA256SUMS.txt` from the **Releases** page.
+
+### Option 2: Local Build (Linux / Android ARM64)
+Requirements: `openjdk-17`, `python3`, `aapt`, `zipalign`, `apksigner` (and `nodejs` for `node --check`). Place `language_server.tar.gz` inside `modules/core/pristine/`, then run:
+
+```bash
+# Rebuild web bundles & run selftest
+bash web/build.sh
+bash web/tests/selftest.sh
+
+# Run binary patch tests
+bash modules/patches/tests/run_all.sh
+
+# Build release APK (dist/antigravity.apk)
+bash build.sh
+
+# Build side-by-side dev APK (dist/antigravity-dev.apk)
+bash build.sh --dev
+```
+
+> [!TIP]
+> Every module under `modules/`, `app/`, `web/`, and `env/` includes its own dedicated `README.md` with detailed internal architecture docs (inherited from the upstream repository).
+
+---
+
+## 8. Credits & License
+
+* **Original Author:** [**werdio325-png**](https://github.com/werdio325-png)
+  * Original Repository: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(original v2.4.1 / Core 2.11.0)*
+  * The native Bionic/ARM64 architecture, all 6 core modules (`modules/*`), `liblse_compat.so` emulator, `agy-daemon` micro-daemon, Shizuku (`rish`) bridge, `pkg` manager, and Gradle-free APK builder are the original work of the upstream author.
+* **Mod Author:** [**NgocNam2006**](https://github.com/NgocNam2006)
+  * Mod Repository: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(v2.5.x → v3.0 / Core 2.43.1)*
+  * Responsible for upgrading `language_server` and Web UI to `2.43.1`, separating the `com.agy.mod` package, updating binary/ARMv8.0 patches, implementing HTTP/2 multiplexing & loopback TLS warmup, fixing `/i18n/` multilingual labels, restoring **Customizations** in Settings, and setting up automated GitHub Actions CI/CD.
+
+<div align="center">
+  <br/>
+  <sub>Licensed under the <a href="LICENSE">Apache 2.0 License</a> &bull; Based on the open-source project <a href="https://github.com/werdio325-png/antigravity-android">werdio325-png/antigravity-android</a></sub>
+</div>
