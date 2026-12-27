@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.4.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.5-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-identifiers--network-ports)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,7 +46,14 @@ No PRoot, chroot, or virtualization overhead:
 
 ---
 
-## 2. What's New in Antigravity Mod v3.4.3 (Core `2.43.1`)
+## 2. What's New in Antigravity Mod v3.5 (Core `2.43.1`)
+
+### New in v3.5 — UI Studio (Deep Layout & Visual Customization):
+* **UI Studio (`System → Mod app → UI Studio` & `Mod Tools`):** live customization across **Mobile**, **Desktop Classic**, and **Desktop Mod**:
+  * **1-tap Presets:** `Cyber Glass`, `Compact Coder`, `Mobile Comfort`, `Reset Default`.
+  * **Desktop Mod Viewport & Sidebar:** pick virtual viewport width (`760px / 860px / 960px / 1024px / 1280px`) and sidebar width (`175px / 210px / 250px`).
+  * **Mobile Home Default:** choose between Conversation List or **Full Home Wallpaper** on startup.
+  * **Visual Tuning:** **Layout Density** (`Compact / Normal / Cozy`), **Chat & Code Font Size** (`90%–124%`), **Glassmorphism Blur** (`Off / Subtle / Medium / Strong`), **Corner Radius** (`6px–24px`), **Accent Color Tint**, and **Wallpaper Dim Overlay** (`0%–55%`).
 
 ### Stability & UI Fixes in v3.4.1 – v3.4.3:
 * **Full Desktop-style Home screen on Mobile New Chat:** tapping `+ New Conversation` on Mobile now opens the full Home view with theme Home Wallpaper, greeting, and composer (plus a clean `←` button to return to the conversation list).
@@ -112,7 +119,7 @@ No PRoot, chroot, or virtualization overhead:
   * **Restored `Customizations` (`Trình bổ trợ`) in Settings (⚙️):** removes the two filters that hid `"Customizations"` when the new Plugins flag is enabled (`YGc()` and the Settings nav list), restoring the **Token Usage** breakdown (Rules / Skills / Subagents / MCP Tools) and the full Skills/Rules/MCP list directly inside Settings.
 * **Automated GitHub Actions CI/CD (`.github/workflows/build-and-release.yml`):**
   * Automatically fetches the latest Linux ARM64 `antigravity-app` package from Google's official APT repository (avoiding Git's 100 MB per-file limit).
-  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.4.3.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
+  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.5.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
 
 ---
 

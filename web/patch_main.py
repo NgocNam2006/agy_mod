@@ -170,6 +170,7 @@ def patch_mod_app_tab_v243(content):
         f"{r}.createElement({toggle_row},{{label:\"Desktop Layout (Modded)\","
         "description:\"ON = Optimized 860px layout; OFF = Original classic layout\","
         "checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}))),"
+        + action_card("agy-mod-ui-studio", "UI Studio (T\\u00f9y bi\\u1ebfn Giao di\\u1ec7n)", "1-tap Presets, \\u0111\\u1ed9 r\\u1ed9ng Desktop Mod (760-1280px), Sidebar, m\\u1eadt \\u0111\\u1ed9, k\\u00ednh m\\u1edd, bo g\\u00f3c & m\\u00e0u nh\\u1ea5n", "Studio \\u203a", "openUiStudio") + ","
         + action_card("agy-mod-tools", "Mod Tools", "Backup/Restore .tar.gz, Git Sync, UI Scale, Power, Proxy, Core & Logs", "Open \\u203a", "openModTools") + ","
         + quick_skills_card + ","
         + gh_token_card + ","

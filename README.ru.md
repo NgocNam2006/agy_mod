@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.4.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.5-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-идентификаторы-и-сетевые-порты)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,7 +46,14 @@
 
 ---
 
-## 2. Что нового в Antigravity Mod v3.4.3 (Core `2.43.1`)
+## 2. Что нового в Antigravity Mod v3.5 (Core `2.43.1`)
+
+### Новое в v3.5 — UI Studio (Гибкая настройка интерфейса):
+* **UI Studio (`Система → Mod app → UI Studio` и `Mod Tools`):** живая настройка для **Mobile**, **Desktop Classic** и **Desktop Mod**:
+  * **Пресеты в 1 клик:** `Cyber Glass`, `Compact Coder`, `Mobile Comfort`, `Reset Default`.
+  * **Ширина экрана и боковой панели Desktop Mod:** `760px / 860px / 960px / 1024px / 1280px` и сайдбар `175px / 210px / 250px`.
+  * **Стартовый экран Mobile:** список чатов или сразу **Full Home Wallpaper** с обоями и приветствием.
+  * **Тонкая настройка стиля:** плотность (`Compact / Normal / Cozy`), размер шрифта чата и кода (`90%–124%`), размытие стекла (`Off / Subtle / Medium / Strong`), скругление углов (`6px–24px`), акцентный цвет и затемнение обоев (`0%–55%`).
 
 ### Исправления в v3.4.1 – v3.4.3:
 * **Полноценный экран Home (как на ПК) при нажатии `+ Новый чат` на мобильном:** показывает фоновые обои темы (Home Wallpaper), приветствие и поле ввода с кнопкой возврата (`←`) к списку чатов.
@@ -112,7 +119,7 @@
   * **Восстановление раздела `Customizations` (`Trình bổ trợ`) в Настройках (⚙️):** удалены 2 фильтра, скрывавшие `"Customizations"` при включённом флаге Plugins (`YGc()` и список меню Настроек), возвращая диаграмму **Token Usage** (Rules / Skills / Subagents / MCP Tools) и полный список Skills/Rules/MCP прямо в Настройках.
 * **Автоматическая сборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Автоматически скачивает актуальный пакет `antigravity-app` Linux ARM64 из официального APT-репозитория Google (обход лимита Git 100 МБ на файл).
-  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.4.3.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
+  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.5.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
 
 ---
 

@@ -89,6 +89,10 @@ public final class ModToolsDialog {
                 new Runnable() { public void run() { showRestorePicker(activity); } });
 
         addSectionHeader(activity, list, dp, "DISPLAY, POWER & SHIZUKU");
+        addToolCard(activity, list, dp, sheet, "🎨", "#EC4899",
+                "UI Studio (Tùy biến Giao diện)",
+                "Presets, độ rộng Desktop, mật độ, kính mờ, bo góc & màu nhấn", "Studio",
+                new Runnable() { public void run() { UiStudioDialog.show(activity); } });
         addToolCard(activity, list, dp, sheet, "⊞", "#8B5CF6",
                 "Desktop Mode Layout",
                 "Switch between Optimized (860px) and Original classic",

@@ -11,6 +11,7 @@ public final class DesktopModePrefs {
     private static final String KEY_UI_SCALE = "ui_scale";
     private static final String KEY_SKILLS_SYNC_REPO = "skills_sync_repo";
     private static final String KEY_DESKTOP_LAYOUT_MODDED = "desktop_layout_modded";
+    private static final String KEY_UI_CUSTOM_JSON = "ui_custom_json";
 
     private DesktopModePrefs() {
     }
@@ -65,5 +66,15 @@ public final class DesktopModePrefs {
     public static void setDesktopLayoutModded(Context context, boolean modded) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_DESKTOP_LAYOUT_MODDED, modded).apply();
+    }
+
+    public static String getUiCustomJson(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_UI_CUSTOM_JSON, "{}");
+    }
+
+    public static void setUiCustomJson(Context context, String json) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_UI_CUSTOM_JSON, json == null ? "{}" : json).apply();
     }
 }

@@ -182,6 +182,23 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public void openUiStudio(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.openUiStudio();
+        }
+    }
+
+    @JavascriptInterface
+    public String getUiCustomJson() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act != null ? com.agy.ui.webview.DesktopModePrefs.getUiCustomJson(act) : "{}";
+    }
+
+    @JavascriptInterface
     public boolean isDesktopLayoutModded() {
         final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);

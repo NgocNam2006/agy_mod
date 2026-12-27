@@ -437,6 +437,33 @@ public class MainActivity extends Activity
         });
     }
 
+    public void openUiStudio() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                UiStudioDialog.show(MainActivity.this);
+            }
+        });
+    }
+
+    public void applyUiCustomLive(final String json, final boolean reloadIfDesktop) {
+        if (webViewHost == null || webViewHost.getWebView() == null) return;
+        webViewHost.getWebView().post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String arg = org.json.JSONObject.quote(json == null ? "{}" : json);
+                    webViewHost.getWebView().evaluateJavascript(
+                            "window.__agApplyUiCustom && window.__agApplyUiCustom(JSON.parse(" + arg + "));", null);
+                    if (reloadIfDesktop && isDesktopMode()) {
+                        webViewHost.getWebView().reload();
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
     public void setDesktopLayoutModded(boolean modded) {
         DesktopModePrefs.setDesktopLayoutModded(this, modded);
         if (webViewHost != null && webViewHost.getWebView() != null) {
