@@ -1,17 +1,38 @@
 #!/usr/bin/env bash
-# agy-backup - 1-tap Backup & Restore for Antigravity Mod (projects, config, skills, plugins, gitconfig)
+# agy-backup - Compressed (.tar.gz) Multi-Snapshot Backup & Restore for Antigravity Mod
 # Usage:
-#   agy-backup export [output.tar]
-#   agy-backup import [input.tar]
+#   agy-backup export [output.tar.gz] [--include-history]
+#   agy-backup import <input.tar|input.tar.gz>
 set -euo pipefail
 
 MODE="${1:-}"
-ARCHIVE="${2:-/storage/emulated/0/Documents/agy_mod_backup.tar}"
+shift || true
+
+ARCHIVE=""
+INCLUDE_HISTORY="0"
+for arg in "$@"; do
+    case "$arg" in
+        --include-history) INCLUDE_HISTORY="1" ;;
+        *)
+            if [ -z "$ARCHIVE" ]; then
+                ARCHIVE="$arg"
+            fi
+            ;;
+    esac
+done
+
+if [ -z "$ARCHIVE" ] && [ "$MODE" = "export" ]; then
+    TS="$(date +%Y%m%d_%H%M 2>/dev/null || echo latest)"
+    ARCHIVE="/storage/emulated/0/Documents/agy_mod_backup_${TS}.tar.gz"
+elif [ -z "$ARCHIVE" ]; then
+    ARCHIVE="/storage/emulated/0/Documents/agy_mod_backup.tar"
+fi
+
 HOME_DIR="${HOME:-$(cd "$(dirname "$0")/../.." && pwd)}"
 PREFIX_DIR="${PREFIX:-$HOME_DIR/usr}"
 
 if [ -z "$MODE" ] || { [ "$MODE" != "export" ] && [ "$MODE" != "import" ]; }; then
-    echo "Usage: agy-backup <export|import> [archive.tar]" >&2
+    echo "Usage: agy-backup <export|import> [archive.tar.gz] [--include-history]" >&2
     exit 2
 fi
 
@@ -19,6 +40,7 @@ export AGY_BACKUP_MODE="$MODE"
 export AGY_BACKUP_ARCHIVE="$ARCHIVE"
 export AGY_BACKUP_HOME="$HOME_DIR"
 export AGY_BACKUP_PREFIX="$PREFIX_DIR"
+export AGY_BACKUP_HISTORY="$INCLUDE_HISTORY"
 
 exec python3 - <<'PY'
 import os
@@ -30,12 +52,13 @@ mode = os.environ["AGY_BACKUP_MODE"]
 archive_path = os.environ["AGY_BACKUP_ARCHIVE"]
 home_dir = os.path.realpath(os.environ["AGY_BACKUP_HOME"])
 prefix_dir = os.environ["AGY_BACKUP_PREFIX"]
+include_history = os.environ.get("AGY_BACKUP_HISTORY", "0") == "1"
 
 SYSTEM_TOP_DIRS = {
     "runtime", "usr", "web", "logs", "etc", "tmp", "cache", "code_cache",
     ".cache", ".npm", ".local", ".gemini", ".config", ".android", ".gradle",
     ".pub-cache", ".cargo", ".rustup", ".java", "shared_prefs", "databases",
-    "app_webview", "no_backup",
+    "app_webview", "no_backup", "shared_inbox",
 }
 
 SKIP_DIR_NAMES = {
@@ -54,11 +77,13 @@ GEMINI_REL_PATHS = [
     ".gitconfig",
 ]
 
+if include_history:
+    GEMINI_REL_PATHS.extend([
+        ".gemini/antigravity-app/conversations",
+        ".gemini/antigravity-app/brain",
+    ])
+
 SANDBOX_PREFIX_RE = re.compile(r"/data/user/0/com\.agy(?:\.[A-Za-z0-9_]+)*/files")
-
-
-def should_skip_dir(name):
-    return name in SKIP_DIR_NAMES
 
 
 def export_backup():
@@ -68,7 +93,8 @@ def export_backup():
 
     file_count = 0
     tmp_path = archive_path + ".tmp"
-    with tarfile.open(tmp_path, "w") as tf:
+    tar_mode = "w:gz" if archive_path.endswith(".gz") else "w"
+    with tarfile.open(tmp_path, tar_mode) as tf:
         def add_path(rel_path):
             nonlocal file_count
             full = os.path.join(home_dir, rel_path)
@@ -79,7 +105,7 @@ def export_backup():
                 file_count += 1
                 return
             for root, dirs, files in os.walk(full):
-                dirs[:] = [d for d in dirs if not should_skip_dir(d)]
+                dirs[:] = [d for d in dirs if d not in SKIP_DIR_NAMES]
                 for fname in files:
                     fpath = os.path.join(root, fname)
                     rpath = os.path.relpath(fpath, home_dir)
@@ -92,7 +118,6 @@ def export_backup():
         for rel in GEMINI_REL_PATHS:
             add_path(rel)
 
-        # Include top-level user project directories inside $HOME
         try:
             for entry in sorted(os.listdir(home_dir)):
                 if entry in SYSTEM_TOP_DIRS or entry.startswith("."):
@@ -105,7 +130,8 @@ def export_backup():
 
     os.replace(tmp_path, archive_path)
     size_mb = os.path.getsize(archive_path) / (1024 * 1024)
-    print(f"Exported {file_count} file(s) ({size_mb:.2f} MB) -> {archive_path}")
+    hist_tag = " (with chat history)" if include_history else ""
+    print(f"Exported {file_count} file(s){hist_tag} ({size_mb:.2f} MB) -> {archive_path}")
 
 
 def rewrite_paths_in_file(fpath):

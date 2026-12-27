@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="mod_tools"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_dark"
+        android:shortcutShortLabel="@string/shortcut_mod_tools"
+        android:shortcutLongLabel="@string/shortcut_mod_tools_long">
+        <intent
+            android:action="com.agy.SHORTCUT_MOD_TOOLS"
+            android:targetPackage="com.agy.mod"
+            android:targetClass="com.agy.ui.launcher.LauncherDarkActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="core_logs"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_dark"
+        android:shortcutShortLabel="@string/shortcut_logs"
+        android:shortcutLongLabel="@string/shortcut_logs_long">
+        <intent
+            android:action="com.agy.SHORTCUT_LOGS"
+            android:targetPackage="com.agy.mod"
+            android:targetClass="com.agy.ui.launcher.LauncherDarkActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="restart_core"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_dark"
+        android:shortcutShortLabel="@string/shortcut_restart"
+        android:shortcutLongLabel="@string/shortcut_restart_long">
+        <intent
+            android:action="com.agy.SHORTCUT_RESTART_CORE"
+            android:targetPackage="com.agy.mod"
+            android:targetClass="com.agy.ui.launcher.LauncherDarkActivity" />
+    </shortcut>
+</shortcuts>

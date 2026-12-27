@@ -4,9 +4,9 @@ web/patch_main.py - Dynamic, resilient patcher for web/main.js.
 
 Applies modular, idempotent patches to the upstream Antigravity Web UI bundle:
   1. Restore Customizations (Trình bổ trợ) screen in Settings on 2.43.1+.
-  2. Inject Desktop Mode toggle into Appearance settings.
-  3. Inject Antigravity Mod Tools entry (Backup, Restore, Restart Core, Logs,
-     Clear Cache, Check Updates) right below Desktop Mode in Appearance settings.
+  2. Inject Quick Skills (+ Clean Junk) and GitHub Update (OTA) cards under
+     General settings on 2.43.1+.
+  3. Inject Desktop Mode toggle and Mod Tools card into Appearance settings.
 
 Prints a structured per-patch summary so upstream bundle changes are easy to diagnose.
 """
@@ -49,9 +49,59 @@ def build_mod_tools_card_v243(react_id, card_outer, card_inner):
         f'{react_id}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
         f'{react_id}.createElement("div",{{style:{{fontSize:"14px",fontWeight:500}}}},"Mod Tools"),'
         f'{react_id}.createElement("div",{{style:{{fontSize:"12px",opacity:0.72,marginTop:"2px"}}}},'
-        '"Backup, restore, restart core, view logs, and check updates")),'
+        '"Backup, restore, UI scale, proxy, system health, logs, and OTA")),'
         f'{react_id}.createElement("span",{{style:{{fontSize:"13px",fontWeight:600,opacity:0.85,flexShrink:0}}}},"Open \u203a"))))'
     )
+
+
+def patch_general_v243(content):
+    """Inject Quick Skills (+ Clean Junk) and GitHub Update (OTA) right under General settings."""
+    if "Quick Skills" in content and "GitHub Update (OTA)" in content:
+        return content, False, "already_present"
+
+    pat = re.compile(
+        r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{title:[^,}]+,id:"general-interface-layout"\},[^)]+\)\),[^,]+,(\1\.createElement\([A-Za-z0-9_$]+,\{screen:"General"\}\))'
+    )
+    m = pat.search(content)
+    if not m:
+        return content, False, "general_anchor_not_found"
+
+    r = m.group(1)
+    card_outer = m.group(2)
+
+    quick_skills_card = (
+        f',{r}.createElement({card_outer},{{id:"agy-mod-quick-skills"}},'
+        f'{r}.createElement("div",{{style:{{display:"flex",flexWrap:"wrap",alignItems:"center",'
+        'justifyContent:"space-between",gap:"12px",padding:"14px 16px"}},'
+        f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 200px"}}}},'
+        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"Quick Skills (C\u00e0i Skill nhanh)"),'
+        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.75,marginTop:"2px"}}}},'
+        '"Node.js, Python, HTML, PHP, MySQL, Firebase, Rust, Java, GitHub, Google Gemini DemoLab...")),'
+        f'{r}.createElement("div",{{style:{{display:"flex",alignItems:"center",gap:"8px",flexShrink:0}}}},'
+        f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openQuickSkills(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
+        'style:{padding:"6px 12px",borderRadius:"8px",fontSize:"12px",fontWeight:600,cursor:"pointer",'
+        'border:"1px solid currentColor",background:"transparent"}},"Install"),'
+        f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openJunkCleaner(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
+        'style:{padding:"6px 10px",borderRadius:"8px",fontSize:"12px",opacity:0.85,cursor:"pointer",'
+        'border:"1px solid currentColor",background:"transparent"}},"D\u1ecdn skill r\u00e1c"))))'
+    )
+
+    ota_card = (
+        f',{r}.createElement({card_outer},{{id:"agy-mod-github-ota"}},'
+        f'{r}.createElement("div",{{role:"button",tabIndex:0,'
+        'onClick:()=>{try{window.Android&&window.Android.checkUpdates(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},'
+        'style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",'
+        'padding:"14px 16px",cursor:"pointer"}},'
+        f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
+        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"GitHub Update (OTA)"),'
+        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.75,marginTop:"2px"}}}},'
+        '"Check NgocNam2006/agy_mod releases and install updates directly")),'
+        f'{r}.createElement("span",{{style:{{fontSize:"12px",fontWeight:600,opacity:0.9,flexShrink:0}}}},"Check OTA \u203a")))'
+    )
+
+    insert_pos = m.end()
+    content = content[:insert_pos] + quick_skills_card + ota_card + content[insert_pos:]
+    return content, True, "patched_v243"
 
 
 def patch_appearance_v243(content):
@@ -94,7 +144,7 @@ def patch_appearance_v243(content):
         f',{react_id}.createElement({card_outer},null,'
         f'{react_id}.createElement({card_inner},null,'
         f'{react_id}.createElement({toggle_row},{{label:"Desktop Mode",'
-        'description:"Use desktop viewport and user agent for the workspace",'
+        'description:"Use spacious 860px desktop layout and user agent for the workspace",'
         'checked:isDesktop,onCheckedChange:onDesktopToggle})))'
         + build_mod_tools_card_v243(react_id, card_outer, card_inner)
     )
@@ -183,7 +233,13 @@ def patch_main(file_path):
     else:
         results["customizations"] = "already_ok"
 
-    # Patch 2 & 3: Desktop Mode + Mod Tools in Appearance Settings
+    # Patch 2: Quick Skills (+ Clean Junk) & GitHub Update (OTA) under General settings
+    content, gen_ok, gen_status = patch_general_v243(content)
+    results["general_mod"] = gen_status
+    if gen_ok:
+        changed = True
+
+    # Patch 3: Desktop Mode + Mod Tools in Appearance Settings
     if "Desktop Mode" in content or "ag_desktop_mode" in content:
         results["appearance"] = "already_present"
     else:

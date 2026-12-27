@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.0-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-идентификаторы-и-сетевые-порты)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,27 @@
 
 ---
 
-## 2. Что нового в Antigravity Mod v3.0 (Core `2.43.1`)
+## 2. Что нового в Antigravity Mod v3.2 (Core `2.43.1`)
 
-По сравнению с оригинальной `v2.4.1` (`Core 2.11.0`) в **Mod `v3.0`** внесены следующие ключевые улучшения:
+### Новое в v3.1 – v3.2:
+* **Быстрая установка навыков и очистка мусора (`Settings → General → Quick Skills`):**
+  * Каталог из 17+ готовых навыков в один клик: **Код и Веб** (`Node.js`, `Python`, `HTML/CSS`, `PHP/Laravel`, `Rust`, `Java/Spring`, `TypeScript/React`, `Go`), **Базы данных и Облако** (`MySQL`, `PostgreSQL`, `MongoDB`, `Firebase`, `Docker`), **GitHub Actions**, **Google Gemini & DemoLab** (синхронизация с `google-gemini` на GitHub), **Android** и **Security Audit**.
+  * **Очистка ненужных навыков (`Clean Junk`)**: находит повреждённые, пустые, дублирующиеся или чрезмерно тяжёлые навыки и запрашивает подтверждение перед удалением.
+* **OTA-обновления прямо из GitHub (`Settings → General → GitHub Update (OTA)`):**
+  * Автоматическая проверка релизов `NgocNam2006/agy_mod`, загрузка APK внутри приложения с индикатором прогресса и запуск системного установщика через `AppFileProvider`.
+* **Оптимизированный Desktop Mode и Mobile UI (`mobile_polish.js`):**
+  * Исправлена тесная боковая панель и обрезанные вкладки в **Desktop Mode** на смартфонах благодаря динамическому масштабированию десктопного холста `860px` и плавной прокрутке вкладок.
+* **Инструменты Mod Tools (`Settings → Appearance → Mod Tools`):**
+  * **Сжатое резервное копирование `.tar.gz` с выбором снимка** (`agy-backup`, опционально с историей чатов и автозаменой путей `/data/user/0/com.agy*`).
+  * **Git-синхронизация в 1 клик** для `skills`, `rules` и `AGENTS.md`.
+  * **Масштаб интерфейса (`85% – 125%`)**, **Keep Screen On** и быстрый переход к настройкам батареи без ограничений (для Xiaomi/HyperOS).
+  * **System Health & Storage** (статус Core, память, размер данных, Shizuku `rish`, очистка временных файлов), **Proxy и переменные окружения**, **Restart Core**, **просмотр/копирование `core.log`**, **очистка кэша WebView**.
+* **Нативная интеграция Android и стабильность:**
+  * **App Shortcuts** (долгий тап по иконке приложения), быстрые кнопки в уведомлении (**Restart / Logs / Clear Cache**), **Android Share Sheet** (`ACTION_SEND` для текста и изображений), **Smart Doze Watchdog** (автовосстановление Core после сна) и **Git Auto-Fix** (`10-git-fix.sh`).
+* **Постоянная подпись Release Keystore и расширенные тесты CI:**
+  * Поддержка подписи своим Release Keystore через GitHub Secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEY_ALIAS`, `RELEASE_KEYSTORE_PASS`, `RELEASE_KEY_PASS`) для бесшовных обновлений поверх старой версии, плюс полный набор тестов (`builder`, `patches`, `web`).
+
+### База v3.0 (по сравнению с оригинальной `v2.4.1` / `Core 2.11.0`):
 
 * **Обновление ядра `language_server` и Web UI с `2.11.0` → `2.43.1`:**
   * Синхронизация с актуальным релизом для ПК (Linux ARM64), включая новые и экономичные модели, Orchestrator, новую систему Plugins и полную мультиязычность (вьетнамский, английский, русский и др.).
@@ -70,7 +88,7 @@
   * **Восстановление раздела `Customizations` (`Trình bổ trợ`) в Настройках (⚙️):** удалены 2 фильтра, скрывавшие `"Customizations"` при включённом флаге Plugins (`YGc()` и список меню Настроек), возвращая диаграмму **Token Usage** (Rules / Skills / Subagents / MCP Tools) и полный список Skills/Rules/MCP прямо в Настройках.
 * **Автоматическая сборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Автоматически скачивает актуальный пакет `antigravity-app` Linux ARM64 из официального APT-репозитория Google (обход лимита Git 100 МБ на файл).
-  * Запускает модульные тесты (`patches` и `web`), собирает APK и публикует `antigravity-mod-3.0.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
+  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.2.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
 
 ---
 

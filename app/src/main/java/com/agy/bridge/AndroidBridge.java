@@ -109,6 +109,44 @@ public final class AndroidBridge {
         }
     }
 
+    @JavascriptInterface
+    public void openQuickSkills(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.openQuickSkills();
+        }
+    }
+
+    @JavascriptInterface
+    public void openJunkCleaner(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.openJunkCleaner();
+        }
+    }
+
+    @JavascriptInterface
+    public void checkUpdates(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.checkUpdatesNow();
+        }
+    }
+
+    @JavascriptInterface
+    public String getAppVersion() {
+        return com.agy.BuildConfig.APP_VERSION_NAME;
+    }
+
     // Native-only helpers used while preparing the trusted app document.
     public boolean isEngineReady() {
         return engine.isReady();

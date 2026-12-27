@@ -2,11 +2,14 @@ package com.agy.ui.webview;
 
 import android.content.Context;
 
-/** Persists the user's desktop mode preference. */
+/** Persists Antigravity Mod UI & tool preferences. */
 public final class DesktopModePrefs {
 
     private static final String PREFS = "agy_prefs";
     private static final String KEY_DESKTOP_MODE = "desktop_mode";
+    private static final String KEY_KEEP_SCREEN_ON = "keep_screen_on";
+    private static final String KEY_UI_SCALE = "ui_scale";
+    private static final String KEY_SKILLS_SYNC_REPO = "skills_sync_repo";
 
     private DesktopModePrefs() {
     }
@@ -19,5 +22,37 @@ public final class DesktopModePrefs {
     public static void setDesktopMode(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_DESKTOP_MODE, enabled).apply();
+    }
+
+    public static boolean isKeepScreenOn(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_KEEP_SCREEN_ON, false);
+    }
+
+    public static void setKeepScreenOn(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_KEEP_SCREEN_ON, enabled).apply();
+    }
+
+    public static int getUiScale(Context context) {
+        int val = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(KEY_UI_SCALE, 100);
+        return Math.max(85, Math.min(125, val));
+    }
+
+    public static void setUiScale(Context context, int percent) {
+        int clamped = Math.max(85, Math.min(125, percent));
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_UI_SCALE, clamped).apply();
+    }
+
+    public static String getSkillsSyncRepo(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_SKILLS_SYNC_REPO, "");
+    }
+
+    public static void setSkillsSyncRepo(Context context, String url) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_SKILLS_SYNC_REPO, url == null ? "" : url.trim()).apply();
     }
 }

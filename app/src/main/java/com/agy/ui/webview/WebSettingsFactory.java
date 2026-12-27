@@ -40,6 +40,7 @@ public final class WebSettingsFactory {
 
         boolean desktop = DesktopModePrefs.isDesktopMode(view.getContext());
         applyDesktopMode(view, desktop);
+        applyUiScale(view, DesktopModePrefs.getUiScale(view.getContext()));
 
         // The app document uses its pinned HTTPS loopback origin; file:// access
         // and HTTP mixed content are not needed and expand the bridge attack surface.
@@ -72,5 +73,11 @@ public final class WebSettingsFactory {
         settings.setUserAgentString(desktop ? DESKTOP_UA : defaultUserAgent);
         settings.setUseWideViewPort(desktop);
         settings.setLoadWithOverviewMode(desktop);
+    }
+
+    public static void applyUiScale(WebView view, int percent) {
+        if (view == null) return;
+        int clamped = Math.max(85, Math.min(125, percent));
+        view.getSettings().setTextZoom(clamped);
     }
 }

@@ -1,17 +1,24 @@
 package com.agy.ui;
 
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.agy.BuildConfig;
+import com.agy.util.AppFileProvider;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -19,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Lightweight background update checker against GitHub Releases for NgocNam2006/agy_mod.
+ * GitHub Releases OTA update checker & in-app APK downloader/installer for NgocNam2006/agy_mod.
  * Uses only Android framework APIs (no external libraries) and fails silently offline.
  */
 public final class UpdateChecker {
@@ -50,6 +57,14 @@ public final class UpdateChecker {
         if (activity == null) {
             return;
         }
+        if (showUpToDate) {
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Toast.makeText(activity, "Checking GitHub Releases...", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -68,7 +83,8 @@ public final class UpdateChecker {
 
                     if (conn.getResponseCode() != 200) {
                         if (showUpToDate) {
-                            showInfo(activity, "Check Update", "Cannot reach GitHub Releases (HTTP " + conn.getResponseCode() + ").");
+                            showInfo(activity, "GitHub Update (OTA)",
+                                    "Cannot reach GitHub Releases (HTTP " + conn.getResponseCode() + ").");
                         }
                         return;
                     }
@@ -87,6 +103,8 @@ public final class UpdateChecker {
                     String body = json.optString("body", "").trim();
 
                     String downloadUrl = htmlUrl;
+                    String apkFileName = "antigravity-mod-update.apk";
+                    boolean hasDirectApk = false;
                     JSONArray assets = json.optJSONArray("assets");
                     if (assets != null) {
                         for (int i = 0; i < assets.length(); i++) {
@@ -95,6 +113,8 @@ public final class UpdateChecker {
                                 String dl = a.optString("browser_download_url", "");
                                 if (!dl.isEmpty()) {
                                     downloadUrl = dl;
+                                    apkFileName = a.optString("name", apkFileName);
+                                    hasDirectApk = true;
                                     break;
                                 }
                             }
@@ -105,7 +125,9 @@ public final class UpdateChecker {
                     String localVer = extractVersion(BuildConfig.APP_VERSION_NAME);
                     if (remoteVer != null && localVer != null && compareVersions(remoteVer, localVer) > 0) {
                         final String finalUrl = downloadUrl;
-                        final String title = "Update Available: v" + remoteVer;
+                        final String finalApkName = apkFileName;
+                        final boolean canOta = hasDirectApk;
+                        final String title = "OTA Update Available: v" + remoteVer;
                         final String msg = "Current version: v" + localVer
                                 + "\nLatest release: " + tagName
                                 + (body.isEmpty() ? "" : "\n\n" + trimNotes(body));
@@ -115,27 +137,42 @@ public final class UpdateChecker {
                                 if (activity.isFinishing()) {
                                     return;
                                 }
-                                new AlertDialog.Builder(activity)
+                                AlertDialog.Builder b = new AlertDialog.Builder(activity)
                                         .setTitle(title)
                                         .setMessage(msg)
-                                        .setPositiveButton("Download APK", new DialogInterface.OnClickListener() {
-                                            @Override
-                                            public void onClick(DialogInterface d, int w) {
-                                                openUrl(activity, finalUrl);
-                                            }
-                                        })
-                                        .setNegativeButton("Later", null)
-                                        .show();
+                                        .setNegativeButton("Later", null);
+                                if (canOta) {
+                                    b.setPositiveButton("Download & Install OTA", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int w) {
+                                            downloadAndInstallOta(activity, finalUrl, finalApkName);
+                                        }
+                                    });
+                                    b.setNeutralButton("Browser", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int w) {
+                                            openUrl(activity, finalUrl);
+                                        }
+                                    });
+                                } else {
+                                    b.setPositiveButton("Open Release", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int w) {
+                                            openUrl(activity, finalUrl);
+                                        }
+                                    });
+                                }
+                                b.show();
                             }
                         });
                     } else if (showUpToDate) {
-                        showInfo(activity, "Up to Date",
+                        showInfo(activity, "GitHub Update (OTA)",
                                 "You are running the latest version (v" + BuildConfig.APP_VERSION_NAME + ").");
                     }
                 } catch (Exception e) {
                     Log.d(TAG, "Update check skipped: " + e.getMessage());
                     if (showUpToDate) {
-                        showInfo(activity, "Check Update", "Update check failed: " + e.getMessage());
+                        showInfo(activity, "GitHub Update (OTA)", "Update check failed: " + e.getMessage());
                     }
                 } finally {
                     if (conn != null) {
@@ -144,6 +181,141 @@ public final class UpdateChecker {
                 }
             }
         }, "AgyUpdateChecker").start();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void downloadAndInstallOta(final MainActivity activity, final String urlStr, final String apkName) {
+        final ProgressDialog progress = new ProgressDialog(activity);
+        progress.setTitle("Downloading OTA Update");
+        progress.setMessage("Connecting to GitHub...");
+        progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+        progress.setMax(100);
+        progress.setIndeterminate(true);
+        progress.setCancelable(false);
+        progress.show();
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    String currentUrl = urlStr;
+                    for (int hops = 0; hops < 6; hops++) {
+                        conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setRequestProperty("User-Agent", "AntigravityMod/" + BuildConfig.APP_VERSION_NAME);
+                        int code = conn.getResponseCode();
+                        if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                            String loc = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (loc == null || loc.isEmpty()) break;
+                            currentUrl = loc;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if (conn == null || conn.getResponseCode() != 200) {
+                        throw new Exception("HTTP " + (conn == null ? -1 : conn.getResponseCode()));
+                    }
+
+                    final long total = conn.getContentLengthLong();
+                    File cacheDir = activity.getExternalCacheDir();
+                    if (cacheDir == null) {
+                        cacheDir = activity.getCacheDir();
+                    }
+                    File otaDir = new File(cacheDir, "ota");
+                    otaDir.mkdirs();
+                    final File outFile = new File(otaDir, apkName);
+                    File tmpFile = new File(otaDir, apkName + ".part");
+
+                    try (InputStream in = conn.getInputStream();
+                         FileOutputStream out = new FileOutputStream(tmpFile)) {
+                        byte[] buf = new byte[16384];
+                        long downloaded = 0;
+                        int lastPct = -1;
+                        int read;
+                        while ((read = in.read(buf)) != -1) {
+                            out.write(buf, 0, read);
+                            downloaded += read;
+                            if (total > 0) {
+                                final int pct = (int) ((downloaded * 100L) / total);
+                                if (pct != lastPct) {
+                                    lastPct = pct;
+                                    final long dlMb = downloaded / (1024 * 1024);
+                                    final long totMb = Math.max(1, total / (1024 * 1024));
+                                    activity.runOnUiThread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            progress.setIndeterminate(false);
+                                            progress.setProgress(pct);
+                                            progress.setMessage(dlMb + " MB / " + totMb + " MB");
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    if (outFile.exists()) {
+                        outFile.delete();
+                    }
+                    if (!tmpFile.renameTo(outFile)) {
+                        throw new Exception("Failed to finalize APK file");
+                    }
+
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try { progress.dismiss(); } catch (Exception ignored) {}
+                            launchApkInstaller(activity, outFile, urlStr);
+                        }
+                    });
+                } catch (final Exception e) {
+                    Log.w(TAG, "OTA download failed: " + e.getMessage());
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try { progress.dismiss(); } catch (Exception ignored) {}
+                            if (activity.isFinishing()) return;
+                            new AlertDialog.Builder(activity)
+                                    .setTitle("OTA Download Failed")
+                                    .setMessage(e.getMessage() + "\n\nOpen download link in browser instead?")
+                                    .setPositiveButton("Open Browser", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int w) {
+                                            openUrl(activity, urlStr);
+                                        }
+                                    })
+                                    .setNegativeButton("Close", null)
+                                    .show();
+                        }
+                    });
+                } finally {
+                    if (conn != null) {
+                        conn.disconnect();
+                    }
+                }
+            }
+        }, "AgyOtaDownloader").start();
+    }
+
+    private static void launchApkInstaller(MainActivity activity, File apkFile, String fallbackUrl) {
+        try {
+            Uri uri = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                    ? AppFileProvider.getUriForFile(activity, apkFile)
+                    : Uri.fromFile(apkFile);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            activity.startActivity(intent);
+        } catch (Exception e) {
+            Log.w(TAG, "APK installer launch failed: " + e.getMessage());
+            Toast.makeText(activity, "Opening in browser...", Toast.LENGTH_SHORT).show();
+            openUrl(activity, fallbackUrl);
+        }
     }
 
     private static void showInfo(final MainActivity activity, final String title, final String msg) {
@@ -202,6 +374,6 @@ public final class UpdateChecker {
     }
 
     private static String trimNotes(String body) {
-        return body.length() > 400 ? body.substring(0, 400) + "..." : body;
+        return body.length() > 450 ? body.substring(0, 450) + "..." : body;
     }
 }

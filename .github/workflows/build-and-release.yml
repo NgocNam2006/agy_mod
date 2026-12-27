@@ -14,9 +14,9 @@ on:
         required: false
         default: '2.43.1'
       tag_name:
-        description: 'Release Tag (e.g. v3.1-core-2.43.1)'
+        description: 'Release Tag (e.g. v3.2-core-2.43.1)'
         required: false
-        default: 'v3.1-core-2.43.1'
+        default: 'v3.2-core-2.43.1'
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -179,27 +179,27 @@ jobs:
       - name: Compute Cryptographic Checksums
         run: |
           cd dist
-          mv antigravity.apk antigravity-mod-3.1.apk
-          sha256sum antigravity-mod-3.1.apk > SHA256SUMS.txt
+          mv antigravity.apk antigravity-mod-3.2.apk
+          sha256sum antigravity-mod-3.2.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.1-core-2.43.1' }}
-          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.1') }}
+          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.2-core-2.43.1' }}
+          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.2') }}
           draft: ${{ github.event.inputs.draft || false }}
           prerelease: ${{ github.event.inputs.prerelease || false }}
           make_latest: true
           files: |
-            dist/antigravity-mod-3.1.apk
+            dist/antigravity-mod-3.2.apk
             dist/SHA256SUMS.txt
           body: |
-            ### Antigravity Mod (`com.agy.mod`) v3.1 — Core & Web UI `2.43.1`
-            - **`antigravity-mod-3.1.apk`** — Package `com.agy.mod`, port `45167` (cài song song được với bản `com.agy` gốc)
-            - **In-app Update Checker**: tự động kiểm tra bản phát hành mới từ GitHub Releases (`NgocNam2006/agy_mod`)
-            - **Antigravity Mod Tools** (Settings → Appearance → **Mod Tools**): sao lưu & khôi phục 1 chạm (`agy-backup`), khởi động lại Core, xem `core.log`, xóa cache WebView, kiểm tra cập nhật
-            - **Notification Quick Actions**: nút thao tác nhanh **Restart**, **Logs**, **Clear Cache** ngay trên thanh thông báo
-            - **Git Auto-Fix**: tự động sửa `http.sslcainfo` và `safe.directory = *` trong môi trường Bionic (`10-git-fix.sh`)
-            - **Mobile UI Polish & Resilient Patcher**: tối ưu hiển thị màn hình dọc (`<=768px`) và hỗ trợ ký Release Keystore qua GitHub Secrets
+            ### Antigravity Mod (`com.agy.mod`) v3.2 — Core & Web UI `2.43.1`
+            - **`antigravity-mod-3.2.apk`** — Signed with permanent Release Keystore (`agyy-mod`), package `com.agy.mod`, port `45167`
+            - **Quick Skills Installer & Junk Cleaner** (Settings → General → **Quick Skills**): 1-tap install for Node.js, Python, HTML/CSS, PHP, MySQL, PostgreSQL, MongoDB, Firebase, Rust, Java, TypeScript/React, Go, Docker, GitHub, Google Gemini DemoLab, Android, Security Audit + interactive confirmation **Clean Junk Skills (Dọn skill rác)**
+            - **GitHub Update (OTA)** (Settings → General → **GitHub Update (OTA)**): in-app APK download with progress bar & Android Package Installer launch
+            - **Spacious Desktop Mode**: fixed cramped sidebar/tab layout on portrait phones with dynamic 860px desktop viewport scaling + smooth tab bar scrolling
+            - **Mod Tools Suite** (Settings → Appearance → **Mod Tools**): multi-snapshot `.tar.gz` Backup/Restore (with optional chat history), 1-tap Git Sync for skills & rules, UI Scale (`85%–125%`), Keep Screen On + Battery Unrestricted shortcut, System Health & Storage monitor, Proxy/Env vars editor, Restart Core, View/Copy `core.log`, Clear Cache
+            - **Android Native Integrations**: App Shortcuts (long-press launcher icon), Android Share Sheet (`ACTION_SEND` text & images), Notification Quick Actions, and Smart Doze Watchdog auto-recovery
             - **`SHA256SUMS.txt`** — SHA-256 checksums

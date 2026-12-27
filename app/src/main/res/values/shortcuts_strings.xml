@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_mod_tools">Mod Tools</string>
+    <string name="shortcut_mod_tools_long">Open Antigravity Mod Tools</string>
+    <string name="shortcut_logs">Core Logs</string>
+    <string name="shortcut_logs_long">View Antigravity Core Logs</string>
+    <string name="shortcut_restart">Restart Core</string>
+    <string name="shortcut_restart_long">Restart Antigravity Core</string>
+</resources>

@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.0-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-identifiers--network-ports)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,27 @@ No PRoot, chroot, or virtualization overhead:
 
 ---
 
-## 2. What's New in Antigravity Mod v3.0 (Core `2.43.1`)
+## 2. What's New in Antigravity Mod v3.2 (Core `2.43.1`)
 
-Compared to the original `v2.4.1` (`Core 2.11.0`), **Mod `v3.0`** introduces the following major upgrades:
+### New in v3.1 – v3.2:
+* **Quick Skills Installer & Junk Cleaner (`Settings → General → Quick Skills`):**
+  * 1-tap catalog of 17+ curated skills: **Code & Web** (`Node.js`, `Python`, `HTML/CSS`, `PHP/Laravel`, `Rust`, `Java/Spring`, `TypeScript/React`, `Go`), **Databases & Cloud** (`MySQL`, `PostgreSQL`, `MongoDB`, `Firebase`, `Docker`), **GitHub Actions**, **Google Gemini & DemoLab** (synced from `google-gemini` on GitHub), **Android**, and **Security Audit**.
+  * **Clean Junk Skills (`Dọn skill rác`)**: scans for broken/empty, duplicate, or oversized token-heavy skills and asks for explicit confirmation before deleting.
+* **In-App GitHub OTA Updater (`Settings → General → GitHub Update (OTA)`):**
+  * Automatically checks `NgocNam2006/agy_mod` releases, downloads the APK in-app with a progress bar, and launches the Android Package Installer via `AppFileProvider`.
+* **Spacious Desktop Mode & Mobile UI Polish (`mobile_polish.js`):**
+  * Fixes cramped sidebars and truncated tab bars in **Desktop Mode** on phones using dynamic `860px` desktop viewport scaling and smooth tab scrolling.
+* **Mod Tools Suite (`Settings → Appearance → Mod Tools`):**
+  * **Multi-snapshot `.tar.gz` Backup & Restore** (`agy-backup`, optional chat history, automatic `/data/user/0/com.agy*` path rewriting).
+  * **1-tap Git Sync** for `skills`, `rules`, and `AGENTS.md` with a personal GitHub repo.
+  * **UI Scale / Zoom (`85% – 125%`)**, **Keep Screen On** & **Battery Unrestricted** shortcut (ideal for Xiaomi/HyperOS).
+  * **System Health & Storage** (Core status, JVM heap, app size, Shizuku `rish` check, temp cache cleanup), **Proxy & Custom Env Vars**, **Restart Core**, **View/Copy `core.log`**, and **Clear WebView Cache**.
+* **Android Native Integrations & Stability:**
+  * **App Shortcuts** (long-press launcher icon for Mod Tools / Logs / Restart Core), **Notification Quick Actions**, **Android Share Sheet** (`ACTION_SEND` for text & images), **Smart Doze Watchdog** (auto-recovers Core after deep sleep), and **Git Auto-Fix** (`10-git-fix.sh`).
+* **Permanent Release Keystore Signing & Full CI Tests:**
+  * Supports custom Release Keystore signing via GitHub Actions Secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEY_ALIAS`, `RELEASE_KEYSTORE_PASS`, `RELEASE_KEY_PASS`) for seamless in-place updates, plus full `builder`, `patches`, and `web` test suites.
+
+### Foundation from v3.0 (vs. original `v2.4.1` / `Core 2.11.0`):
 
 * **`language_server` Core & Web UI upgraded from `2.11.0` → `2.43.1`:**
   * Synced with the latest desktop (Linux ARM64) release, including new/cost-saving models, Orchestrator, the new Plugins system, and full multilingual support (Vietnamese, English, etc.).
@@ -70,7 +88,7 @@ Compared to the original `v2.4.1` (`Core 2.11.0`), **Mod `v3.0`** introduces the
   * **Restored `Customizations` (`Trình bổ trợ`) in Settings (⚙️):** removes the two filters that hid `"Customizations"` when the new Plugins flag is enabled (`YGc()` and the Settings nav list), restoring the **Token Usage** breakdown (Rules / Skills / Subagents / MCP Tools) and the full Skills/Rules/MCP list directly inside Settings.
 * **Automated GitHub Actions CI/CD (`.github/workflows/build-and-release.yml`):**
   * Automatically fetches the latest Linux ARM64 `antigravity-app` package from Google's official APT repository (avoiding Git's 100 MB per-file limit).
-  * Runs unit tests (`patches` & `web`), builds the APK, and publishes `antigravity-mod-3.0.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
+  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.2.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
 
 ---
 

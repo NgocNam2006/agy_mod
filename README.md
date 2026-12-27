@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.0-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,27 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v3.0 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v3.2 (Core `2.43.1`)
 
-So với bản gốc `v2.4.1` (`Core 2.11.0`), bản **Mod `v3.0`** tập trung vào các nâng cấp lớn sau:
+### Nâng cấp mới trong v3.1 – v3.2:
+* **Cài Skill Nhanh & Dọn Skill Rác (`Settings → General → Quick Skills`):**
+  * Danh mục cài 1 chạm 17+ skill phổ biến: **Code & Web** (`Node.js`, `Python`, `HTML/CSS`, `PHP/Laravel`, `Rust`, `Java/Spring`, `TypeScript/React`, `Go`), **Database & Cloud** (`MySQL`, `PostgreSQL`, `MongoDB`, `Firebase`, `Docker`), **GitHub Actions**, **Google Gemini & DemoLab** (đồng bộ từ GitHub `google-gemini`), **Android** và **Security Audit**.
+  * Nút **Dọn skill rác (`Clean Junk`)**: tự động quét các skill lỗi/rỗng, trùng lặp với plugin hoặc quá lớn gây tốn token và **hiển thị hộp thoại xác nhận** trước khi xóa.
+* **Cập nhật OTA trực tiếp từ GitHub (`Settings → General → GitHub Update (OTA)`):**
+  * Tự động kiểm tra bản phát hành mới từ `NgocNam2006/agy_mod`, tải trực tiếp file `.apk` trong app kèm thanh tiến trình và mở trình cài đặt Android (`AppFileProvider`).
+* **Tối ưu giao diện Desktop Mode & Mobile Portrait (`mobile_polish.js`):**
+  * Khắc phục hoàn toàn tình trạng chật chội, cắt chữ ở thanh sidebar và tab khi bật **Desktop Mode** trên điện thoại nhờ tự động mở rộng khung nhìn desktop `860px` co giãn mượt mà.
+* **Bộ công cụ Mod Tools (`Settings → Appearance → Mod Tools`):**
+  * **Sao lưu & khôi phục đa bản nén `.tar.gz`** (`agy-backup`, tùy chọn kèm lịch sử chat, tự động sửa đường dẫn sandbox `/data/user/0/com.agy*`).
+  * **1-tap Git Sync** cho `skills`, `rules`, `AGENTS.md` với repo GitHub riêng.
+  * **UI Scale / Zoom (`85% – 125%`)**, **Keep Screen On** & lối tắt cài đặt **Không hạn chế pin** (tối ưu cho Xiaomi/HyperOS).
+  * **System Health & Storage** (xem trạng thái Core, heap, dung lượng app, Shizuku `rish` và dọn cache tạm), **Proxy & Custom Env Vars**, **Restart Core**, **Xem/Copy `core.log`**, **Xóa Cache WebView**.
+* **Tích hợp Native Android & Ổn định nền:**
+  * **App Shortcuts** (nhấn giữ icon ngoài màn hình chính để mở nhanh Mod Tools / Logs / Restart Core), **Notification Quick Actions** (nút Restart / Logs / Clear Cache trên thanh thông báo), **Android Share Sheet** (chia sẻ text/ảnh từ app khác vào Antigravity), **Smart Doze Watchdog** (tự phục hồi Core sau khi máy ngủ sâu), và **Git Auto-Fix** (`10-git-fix.sh`).
+* **Ký APK bằng Release Keystore cố định & mở rộng CI Tests:**
+  * Hỗ trợ ký Release Keystore qua GitHub Actions Secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEY_ALIAS`, `RELEASE_KEYSTORE_PASS`, `RELEASE_KEY_PASS`) giúp cập nhật đè mượt mà không mất dữ liệu, chạy đủ 3 bộ test (`builder`, `patches`, `web`).
+
+### Nền tảng từ v3.0 (so với bản gốc `v2.4.1` / `Core 2.11.0`):
 
 * **Nâng cấp lõi `language_server` & Web UI từ `2.11.0` → `2.43.1`:**
   * Đồng bộ các tính năng mới nhất từ bản PC (Linux ARM64), bao gồm đầy đủ model mới/tiết kiệm, Orchestrator, hệ thống Plugins mới và hỗ trợ đa ngôn ngữ (Tiếng Việt, Tiếng Anh,...).
@@ -70,7 +88,7 @@ So với bản gốc `v2.4.1` (`Core 2.11.0`), bản **Mod `v3.0`** tập trung 
   * **Khôi phục mục `Trình bổ trợ (Customizations)` ngay trong Cài đặt (⚙️):** gỡ 2 bộ lọc ẩn `"Customizations"` khi bật Plugins mới (`YGc()` và danh sách menu Cài đặt), giúp xem lại **Token Usage** (biểu đồ phân tích Rules / Skills / Subagents / MCP Tools) và toàn bộ danh sách Skills/Rules/MCP trực tiếp trong Cài đặt.
 * **Tự động hóa Build & Release bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Tự động tải `antigravity-app` Linux ARM64 mới nhất từ kho APT chính thức của Google (tránh giới hạn 100 MB/file trên Git).
-  * Chạy unit tests (`patches` & `web`), build APK và phát hành `antigravity-mod-3.0.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
+  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.2.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
 
 ---
 

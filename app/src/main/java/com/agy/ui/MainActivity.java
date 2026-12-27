@@ -52,6 +52,8 @@ public class MainActivity extends Activity
     private static final String TAG = "MainActivity";
     public static final String EXTRA_SHOW_LOGS = "com.agy.EXTRA_SHOW_LOGS";
     public static final String EXTRA_CLEAR_CACHE = "com.agy.EXTRA_CLEAR_CACHE";
+    public static final String EXTRA_OPEN_MOD_TOOLS = "com.agy.EXTRA_OPEN_MOD_TOOLS";
+    public static final String EXTRA_RESTART_CORE = "com.agy.EXTRA_RESTART_CORE";
     private static final int REQUEST_STORAGE = 100;
     private static final int REQUEST_FILE_CHOOSER = 1002;
     private static final long SPLASH_TIMEOUT_MS = 60000;
@@ -75,6 +77,7 @@ public class MainActivity extends Activity
     private boolean activityResumed = false;
     private int loadedGeneration = -1;
     private long splashDeadline;
+    private long lastPausedAtMs = 0L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -167,6 +170,7 @@ public class MainActivity extends Activity
         requestStoragePermissions();
 
         startCoreService();
+        applyKeepScreenOn(DesktopModePrefs.isKeepScreenOn(this));
         UpdateChecker.checkOnce(this);
         handleQuickActionIntent(getIntent());
     }
@@ -278,7 +282,31 @@ public class MainActivity extends Activity
         if (intent == null) {
             return;
         }
-        if (intent.getBooleanExtra(EXTRA_SHOW_LOGS, false)) {
+        String action = intent.getAction();
+        if (Intent.ACTION_SEND.equals(action)) {
+            handleShareIntent(intent);
+            return;
+        }
+        if (intent.getBooleanExtra(EXTRA_OPEN_MOD_TOOLS, false)
+                || "com.agy.SHORTCUT_MOD_TOOLS".equals(action)) {
+            intent.removeExtra(EXTRA_OPEN_MOD_TOOLS);
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    ModToolsDialog.show(MainActivity.this);
+                }
+            }, 350);
+        } else if (intent.getBooleanExtra(EXTRA_RESTART_CORE, false)
+                || "com.agy.SHORTCUT_RESTART_CORE".equals(action)) {
+            intent.removeExtra(EXTRA_RESTART_CORE);
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    ModToolsDialog.restartCore(MainActivity.this);
+                }
+            });
+        } else if (intent.getBooleanExtra(EXTRA_SHOW_LOGS, false)
+                || "com.agy.SHORTCUT_LOGS".equals(action)) {
             intent.removeExtra(EXTRA_SHOW_LOGS);
             handler.post(new Runnable() {
                 @Override
@@ -297,6 +325,55 @@ public class MainActivity extends Activity
         }
     }
 
+    private void handleShareIntent(Intent intent) {
+        try {
+            String type = intent.getType();
+            if (type != null && type.startsWith("text/")) {
+                String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+                if (sharedText != null && !sharedText.isEmpty()) {
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("Shared to Antigravity", sharedText));
+                    }
+                    android.widget.Toast.makeText(this,
+                            "Shared text copied to clipboard — paste into chat!",
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+            } else {
+                Uri streamUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (streamUri != null) {
+                    java.io.File inbox = new java.io.File(getFilesDir(), "shared_inbox");
+                    inbox.mkdirs();
+                    String name = "shared_" + System.currentTimeMillis();
+                    if (type != null && type.contains("/")) {
+                        String ext = type.substring(type.indexOf('/') + 1).replaceAll("[^a-zA-Z0-9]", "");
+                        if (!ext.isEmpty()) name += "." + ext;
+                    }
+                    java.io.File outFile = new java.io.File(inbox, name);
+                    try (java.io.InputStream in = getContentResolver().openInputStream(streamUri);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(outFile)) {
+                        if (in != null) {
+                            byte[] buf = new byte[8192];
+                            int r;
+                            while ((r = in.read(buf)) != -1) out.write(buf, 0, r);
+                        }
+                    }
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("Shared File Path", outFile.getAbsolutePath()));
+                    }
+                    android.widget.Toast.makeText(this,
+                            "Saved shared file & copied path: " + outFile.getName(),
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "handleShareIntent failed: " + e.getMessage());
+        }
+    }
+
     public void openModTools() {
         runOnUiThread(new Runnable() {
             @Override
@@ -304,6 +381,59 @@ public class MainActivity extends Activity
                 ModToolsDialog.show(MainActivity.this);
             }
         });
+    }
+
+    public void openQuickSkills() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                SkillManagerDialog.show(MainActivity.this);
+            }
+        });
+    }
+
+    public void openJunkCleaner() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                SkillManagerDialog.showJunkCleaner(MainActivity.this);
+            }
+        });
+    }
+
+    public void checkUpdatesNow() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                UpdateChecker.checkNow(MainActivity.this, true);
+            }
+        });
+    }
+
+    public void applyKeepScreenOn(final boolean enabled) {
+        DesktopModePrefs.setKeepScreenOn(this, enabled);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (enabled) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            }
+        });
+    }
+
+    public void applyUiScale(final int percent) {
+        DesktopModePrefs.setUiScale(this, percent);
+        if (webViewHost != null && webViewHost.getWebView() != null) {
+            webViewHost.getWebView().post(new Runnable() {
+                @Override
+                public void run() {
+                    com.agy.ui.webview.WebSettingsFactory.applyUiScale(webViewHost.getWebView(), percent);
+                }
+            });
+        }
     }
 
     public void clearWebCacheAndReload() {
@@ -329,6 +459,7 @@ public class MainActivity extends Activity
     @Override
     protected void onPause() {
         activityResumed = false;
+        lastPausedAtMs = System.currentTimeMillis();
         handler.removeCallbacks(pollServer);
         if (webViewHost != null) {
             AppLifecycle.pause(webViewHost.getWebView());
@@ -353,6 +484,35 @@ public class MainActivity extends Activity
         refreshTheme();
         handler.removeCallbacks(pollServer);
         handler.post(pollServer);
+        runDozeWatchdogIfNeeded();
+    }
+
+    private void runDozeWatchdogIfNeeded() {
+        if (!appLoaded || CoreRuntimeState.serverUrl == null || lastPausedAtMs <= 0L) {
+            return;
+        }
+        long elapsed = System.currentTimeMillis() - lastPausedAtMs;
+        if (elapsed < 30000L) {
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try (java.net.Socket s = new java.net.Socket()) {
+                    s.connect(new java.net.InetSocketAddress("127.0.0.1", com.agy.BuildConfig.PORT), 1500);
+                } catch (Exception e) {
+                    Log.w(TAG, "Smart Watchdog: core unreachable after background sleep (" + e.getMessage() + "), auto-restarting");
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!isFinishing()) {
+                                ModToolsDialog.restartCore(MainActivity.this);
+                            }
+                        }
+                    });
+                }
+            }
+        }, "agy-doze-watchdog").start();
     }
 
     private void refreshTheme() {

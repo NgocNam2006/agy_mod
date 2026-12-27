@@ -1,0 +1,543 @@
+#!/usr/bin/env bash
+# agy-skills - Quick Skill Installer, Junk Skill Cleaner & 1-tap Git Sync for Antigravity Mod
+# Usage:
+#   agy-skills list
+#   agy-skills install <id> [id ...]
+#   agy-skills scan-junk
+#   agy-skills remove <path> [path ...]
+#   agy-skills sync <push|pull> <git_repo_url>
+set -euo pipefail
+
+CMD="${1:-list}"
+shift || true
+
+HOME_DIR="${HOME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+PREFIX_DIR="${PREFIX:-$HOME_DIR/usr}"
+export AGY_SKILLS_HOME="$HOME_DIR"
+export AGY_SKILLS_PREFIX="$PREFIX_DIR"
+export AGY_SKILLS_CMD="$CMD"
+
+exec python3 - "$@" <<'PY'
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.request
+
+home_dir = os.path.realpath(os.environ["AGY_SKILLS_HOME"])
+prefix_dir = os.environ["AGY_SKILLS_PREFIX"]
+cmd = os.environ["AGY_SKILLS_CMD"]
+args = sys.argv[1:]
+
+skills_dir = os.path.join(home_dir, ".gemini", "config", "skills")
+plugins_dir = os.path.join(home_dir, ".gemini", "config", "plugins")
+os.makedirs(skills_dir, exist_ok=True)
+
+CATALOG = [
+    {
+        "id": "nodejs-pro",
+        "category": "Code",
+        "title": "Node.js & Express Pro",
+        "description": "Async patterns, Express/Fastify APIs, ESM/CJS, npm security & error handling.",
+        "body": """---
+name: nodejs-pro
+description: Best practices for Node.js, Express/Fastify REST APIs, async/await error handling, and npm dependency hygiene.
+---
+# Node.js Pro Guidelines
+- Prefer native `fetch`, `fs/promises`, and `node:test` on Node 20+.
+- Always validate request payloads (Zod/Joi) and centralize Express error middleware.
+- Avoid blocking the event loop with synchronous crypto/fs calls on request paths.
+- Use parameterized queries, helmet headers, and `.env` without committing secrets.
+""",
+    },
+    {
+        "id": "python-pro",
+        "category": "Code",
+        "title": "Python 3 & FastAPI Pro",
+        "description": "Type hints, FastAPI/Django, pytest, virtualenvs, and clean Pythonic idioms.",
+        "body": """---
+name: python-pro
+description: Idiomatic Python 3 development with type annotations, virtual environments, FastAPI/Flask backends, and pytest.
+---
+# Python Pro Guidelines
+- Always isolate dependencies in `.venv` (`python3 -m venv .venv`) and pin `requirements.txt` or `pyproject.toml`.
+- Use `pathlib`, `dataclasses`, and strict type hints (`typing`).
+- Prefer `subprocess.run([...], check=True)` without `shell=True` to avoid injection.
+- Write fast unit tests with `pytest` and format/lint with `ruff`.
+""",
+    },
+    {
+        "id": "html-css-modern",
+        "category": "Code",
+        "title": "Modern HTML5 & CSS3",
+        "description": "Semantic HTML, Flexbox/Grid, CSS variables, mobile-first responsive design.",
+        "body": """---
+name: html-css-modern
+description: Semantic HTML5, modern CSS Grid/Flexbox layouts, custom properties, accessibility, and mobile-first responsiveness.
+---
+# Modern HTML & CSS Guidelines
+- Use semantic landmarks (`<header>`, `<main>`, `<nav>`, `<section>`, `<article>`).
+- Build responsive layouts with CSS Grid, Flexbox, `clamp()`, and logical properties.
+- Design mobile-first with >=44px touch targets and WCAG AA contrast ratios.
+- Keep animations GPU-friendly (`transform`, `opacity`) and respect `prefers-reduced-motion`.
+""",
+    },
+    {
+        "id": "php-laravel",
+        "category": "Code",
+        "title": "PHP 8 & Laravel",
+        "description": "Modern PHP 8.x strict types, Laravel Eloquent, PDO prepared statements & Composer.",
+        "body": """---
+name: php-laravel
+description: Modern PHP 8.x and Laravel development covering strict typing, Eloquent ORM, PDO security, and REST APIs.
+---
+# PHP & Laravel Guidelines
+- Start files with `declare(strict_types=1);` and use typed properties/return types.
+- Always use PDO prepared statements or Eloquent bindings; never interpolate SQL.
+- Validate inputs via Laravel FormRequests and prevent N+1 queries with eager loading (`with()`).
+- Escape output (`htmlspecialchars` / Blade `{{ }}`) to prevent XSS.
+""",
+    },
+    {
+        "id": "rust-systems",
+        "category": "Code",
+        "title": "Rust Systems & Async",
+        "description": "Ownership, Cargo, Tokio async, Result/thiserror, and ARM64 cross-builds.",
+        "body": """---
+name: rust-systems
+description: Safe, idiomatic Rust development with Cargo, ergonomic error handling, Tokio async, and ARM64 targets.
+---
+# Rust Guidelines
+- Prefer `Result<T, E>` with `thiserror` (libraries) or `anyhow` (binaries); avoid `.unwrap()` in production paths.
+- Keep borrows narrow, prefer slices (`&[T]`, `&str`) over owned collections in signatures.
+- Run `cargo clippy --all-targets` and `cargo test` after changes.
+- On Android ARM64, target `aarch64-linux-android` or `-C target-cpu=generic` for compatibility.
+""",
+    },
+    {
+        "id": "java-spring",
+        "category": "Code",
+        "title": "Java & Spring Boot",
+        "description": "Java 17/21 records, Spring Boot REST/JPA, Maven/Gradle & clean architecture.",
+        "body": """---
+name: java-spring
+description: Modern Java 17/21 and Spring Boot development with records, constructor injection, JPA, and Gradle/Maven.
+---
+# Java & Spring Boot Guidelines
+- Prefer constructor injection over field `@Autowired` and use immutable `record` DTOs.
+- Handle errors globally with `@RestControllerAdvice` and return structured problem details.
+- Avoid lazy-loading pitfalls in JPA; use explicit `@EntityGraph` or projection queries.
+- Keep unit tests fast with JUnit 5 and Mockito.
+""",
+    },
+    {
+        "id": "typescript-react",
+        "category": "Code",
+        "title": "TypeScript & React / Vite",
+        "description": "Strict TypeScript, React hooks, Vite/Next.js performance & component patterns.",
+        "body": """---
+name: typescript-react
+description: Strict TypeScript and React/Vite/Next.js frontend engineering with clean state management and accessibility.
+---
+# TypeScript & React Guidelines
+- Enable `strict: true` in `tsconfig.json`; avoid `any` in favor of `unknown` + narrowing.
+- Keep components small, derive state instead of duplicating in `useEffect`, and memoize only measured bottlenecks.
+- Clean up event listeners, timers, and `AbortController` requests in `useEffect` return callbacks.
+""",
+    },
+    {
+        "id": "go-backend",
+        "category": "Code",
+        "title": "Go (Golang) Backend",
+        "description": "Idiomatic Go services, context propagation, goroutines, net/http & testing.",
+        "body": """---
+name: go-backend
+description: Idiomatic Go backend development with context cancellation, structured errors, concurrency, and table-driven tests.
+---
+# Go Backend Guidelines
+- Propagate `context.Context` as the first parameter for all I/O and RPC calls.
+- Wrap errors with `fmt.Errorf("...: %w", err)` and check with `errors.Is`/`errors.As`.
+- Always bound goroutines, close channels from the sender side, and run `go test -race ./...`.
+""",
+    },
+    {
+        "id": "mysql-dba",
+        "category": "Database",
+        "title": "MySQL / MariaDB",
+        "description": "InnoDB schema design, composite indexes, EXPLAIN tuning & safe migrations.",
+        "body": """---
+name: mysql-dba
+description: MySQL and MariaDB schema design, InnoDB indexing, query optimization with EXPLAIN, and zero-downtime migrations.
+---
+# MySQL Guidelines
+- Use `utf8mb4` charset and `InnoDB` engine for all new tables.
+- Inspect slow queries with `EXPLAIN ANALYZE`; design leftmost-prefix composite indexes.
+- Always use parameterized queries and wrap multi-step writes in explicit transactions.
+- Never run destructive DDL (`DROP`, `TRUNCATE`, `DELETE` without `WHERE`) without user confirmation.
+""",
+    },
+    {
+        "id": "postgresql-pro",
+        "category": "Database",
+        "title": "PostgreSQL Pro",
+        "description": "Postgres JSONB, CTEs, GIN/GiST indexes, RLS & migration best practices.",
+        "body": """---
+name: postgresql-pro
+description: PostgreSQL schema design, JSONB/GIN indexing, window functions, transactions, and performance tuning.
+---
+# PostgreSQL Guidelines
+- Use `TIMESTAMPTZ`, `BIGINT GENERATED ALWAYS AS IDENTITY` or `UUID`, and `TEXT` over `VARCHAR(n)`.
+- Use `EXPLAIN (ANALYZE, BUFFERS)` to verify index usage; leverage partial and GIN indexes where appropriate.
+- Prefer `CREATE INDEX CONCURRENTLY` on live tables to avoid write locks.
+""",
+    },
+    {
+        "id": "mongodb-nosql",
+        "category": "Database",
+        "title": "MongoDB NoSQL",
+        "description": "Document modeling, aggregation pipelines, compound indexes & Mongoose.",
+        "body": """---
+name: mongodb-nosql
+description: MongoDB document schema modeling, aggregation pipelines, indexing, and Mongoose/Node driver patterns.
+---
+# MongoDB Guidelines
+- Model documents around access patterns; embed bounded 1-to-few data and reference unbounded 1-to-many data.
+- Filter early (`$match`) and project (`$project`) before `$lookup` in aggregation pipelines.
+- Enforce compound indexes matching query equality-sort-range (ESR) order.
+""",
+    },
+    {
+        "id": "firebase-suite",
+        "category": "Database",
+        "title": "Firebase (Auth, Firestore, Hosting)",
+        "description": "Firestore data modeling, Security Rules, Auth & Cloud Functions v2.",
+        "body": """---
+name: firebase-suite
+description: Firebase full-stack patterns for Authentication, Cloud Firestore modeling, Security Rules, and Hosting.
+---
+# Firebase Guidelines
+- Deny-by-default in `firestore.rules`; validate `request.auth != null`, ownership, and `request.resource.data.keys().hasOnly(...)`.
+- Structure Firestore collections for flat queries and create composite indexes in `firestore.indexes.json`.
+- Use modular Firebase JS v10+ SDK imports for tree-shaking and Cloud Functions v2 for backend triggers.
+""",
+    },
+    {
+        "id": "docker-devops",
+        "category": "DevOps",
+        "title": "Docker & Linux DevOps",
+        "description": "Multi-stage Dockerfiles, Compose, Nginx reverse proxy & shell automation.",
+        "body": """---
+name: docker-devops
+description: Production Docker multi-stage builds, Docker Compose stacks, Nginx, and resilient Linux shell scripting.
+---
+# Docker & DevOps Guidelines
+- Use multi-stage builds with slim/distroless runtime images and non-root `USER`.
+- Pin base image tags, add `.dockerignore`, and define `HEALTHCHECK`.
+- Write shell scripts with `set -euo pipefail` and quote all path variables.
+""",
+    },
+    {
+        "id": "github-workflow",
+        "category": "GitHub",
+        "title": "GitHub & Actions CI/CD",
+        "description": "GitHub Actions workflows, Releases, PR automation, Secrets & Git hygiene.",
+        "body": """---
+name: github-workflow
+description: GitHub Actions CI/CD pipelines, automated Releases, Secrets hygiene, PR reviews, and clean Git workflows.
+---
+# GitHub & Actions Guidelines
+- Pin action major versions (`actions/checkout@v4`), set minimal `permissions:`, and never echo secrets in logs.
+- Cache dependencies, run unit tests before packaging, and publish SHA-256 checksums alongside release assets.
+- Keep commits atomic and conventional (`feat:`, `fix:`, `docs:`, `chore:`).
+""",
+    },
+    {
+        "id": "google-gemini-demolab",
+        "category": "Google Gemini",
+        "title": "Google Gemini & DemoLab",
+        "description": "Official Google Gemini SDK, DemoLab frontend/research patterns (synced from GitHub).",
+        "body": """---
+name: google-gemini-demolab
+description: Google Gemini API (@google/genai / google-genai) and DemoLab creative web/research workflows.
+---
+# Google Gemini & DemoLab Guidelines
+- Use the current official SDKs: `google-genai` (Python) and `@google/genai` (JavaScript/TypeScript); never use deprecated `google-generativeai`.
+- Prefer structured JSON outputs, streaming responses, and multimodal inputs with current Gemini models.
+- For rich interactive demos, pair clean typography, purposeful motion, and verified visual contrast.
+""",
+    },
+    {
+        "id": "android-mobile-dev",
+        "category": "Mobile",
+        "title": "Android & Kotlin / WebView",
+        "description": "Android SDK, Gradle, WebView bridges, Shizuku/ADB & Material UI.",
+        "body": """---
+name: android-mobile-dev
+description: Android native app development with Java/Kotlin, WebView bridges, foreground services, and ADB/Shizuku tooling.
+---
+# Android Development Guidelines
+- Respect Android lifecycle boundaries; offload network/disk I/O off the main UI thread.
+- Use `FLAG_IMMUTABLE` on `PendingIntent` (API 23+) and `FileProvider` `content://` URIs instead of `file://`.
+- Guard `@JavascriptInterface` methods with per-session tokens and validate origins strictly.
+""",
+    },
+    {
+        "id": "security-audit",
+        "category": "Security",
+        "title": "Security Audit & Hardening",
+        "description": "OWASP Top 10 checks, secret leak prevention, auth & input validation.",
+        "body": """---
+name: security-audit
+description: Application security review checklist covering OWASP Top 10, secret hygiene, authentication, and injection defense.
+---
+# Security Audit Guidelines
+- Check for hardcoded secrets, tokens, or private keys in source and git history.
+- Verify parameterized queries, output encoding, CSRF protection, and strict path canonicalization.
+- Enforce least-privilege IAM/permissions and validate all untrusted inputs at boundaries.
+""",
+    },
+]
+
+CATALOG_BY_ID = {item["id"]: item for item in CATALOG}
+
+
+def is_installed(skill_id):
+    return os.path.isfile(os.path.join(skills_dir, skill_id, "SKILL.md"))
+
+
+def cmd_list():
+    out = []
+    for item in CATALOG:
+        out.append({
+            "id": item["id"],
+            "category": item["category"],
+            "title": item["title"],
+            "description": item["description"],
+            "installed": is_installed(item["id"]),
+        })
+    print(json.dumps(out, ensure_ascii=False))
+
+
+def try_fetch_gemini_demolab():
+    """Best-effort fetch of live README/instructions from google-gemini GitHub."""
+    urls = [
+        "https://raw.githubusercontent.com/google-gemini/cookbook/main/README.md",
+    ]
+    for url in urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Antigravity-Mod/3.2"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if resp.status == 200:
+                    text = resp.read().decode("utf-8", errors="ignore")
+                    lines = [ln.strip() for ln in text.splitlines() if ln.strip()][:12]
+                    if lines:
+                        return "\n".join(lines)
+        except Exception:
+            pass
+    return None
+
+
+def cmd_install(ids):
+    if not ids:
+        print("No skills specified", file=sys.stderr)
+        sys.exit(2)
+    installed = []
+    for sid in ids:
+        item = CATALOG_BY_ID.get(sid)
+        if not item:
+            continue
+        dest_dir = os.path.join(skills_dir, sid)
+        os.makedirs(dest_dir, exist_ok=True)
+        body = item["body"]
+        if sid == "google-gemini-demolab":
+            live_excerpt = try_fetch_gemini_demolab()
+            if live_excerpt:
+                body = body.rstrip() + "\n\n## Synced from github.com/google-gemini\n" + live_excerpt + "\n"
+        with open(os.path.join(dest_dir, "SKILL.md"), "w", encoding="utf-8") as f:
+            f.write(body)
+        installed.append(sid)
+    print(f"Installed {len(installed)} skill(s): " + ", ".join(installed))
+
+
+def dir_size(path):
+    total = 0
+    if os.path.isfile(path):
+        return os.path.getsize(path)
+    for root, _, files in os.walk(path):
+        for fn in files:
+            try:
+                total += os.path.getsize(os.path.join(root, fn))
+            except OSError:
+                pass
+    return total
+
+
+def cmd_scan_junk():
+    junk = []
+    seen_plugin_skills = set()
+
+    # Collect skill names inside installed plugins to detect duplicates
+    if os.path.isdir(plugins_dir):
+        for root, dirs, files in os.walk(plugins_dir):
+            if "SKILL.md" in files:
+                seen_plugin_skills.add(os.path.basename(root))
+
+    # Scan user skills directory
+    if os.path.isdir(skills_dir):
+        for entry in sorted(os.listdir(skills_dir)):
+            full = os.path.join(skills_dir, entry)
+            if not os.path.isdir(full):
+                if entry.endswith((".bak", ".tmp", ".old")):
+                    junk.append({
+                        "name": entry,
+                        "path": full,
+                        "reason": "Temporary/backup file",
+                        "size": dir_size(full),
+                    })
+                continue
+            skill_md = os.path.join(full, "SKILL.md")
+            sz = dir_size(full)
+            if not os.path.isfile(skill_md):
+                junk.append({
+                    "name": entry,
+                    "path": full,
+                    "reason": "Broken skill (missing SKILL.md)",
+                    "size": sz,
+                })
+            elif os.path.getsize(skill_md) < 20:
+                junk.append({
+                    "name": entry,
+                    "path": full,
+                    "reason": "Empty/corrupt SKILL.md",
+                    "size": sz,
+                })
+            elif entry in seen_plugin_skills:
+                junk.append({
+                    "name": entry,
+                    "path": full,
+                    "reason": "Duplicate (already provided by an installed plugin)",
+                    "size": sz,
+                })
+            elif os.path.getsize(skill_md) > 12000:
+                junk.append({
+                    "name": entry,
+                    "path": full,
+                    "reason": f"Oversized ({os.path.getsize(skill_md)//1024} KB — high token usage)",
+                    "size": sz,
+                })
+
+    # Scan plugins for broken/empty or backup dirs
+    if os.path.isdir(plugins_dir):
+        for entry in sorted(os.listdir(plugins_dir)):
+            full = os.path.join(plugins_dir, entry)
+            if entry.endswith((".bak", ".tmp", ".old")):
+                junk.append({
+                    "name": f"plugin:{entry}",
+                    "path": full,
+                    "reason": "Backup/temp plugin directory",
+                    "size": dir_size(full),
+                })
+
+    print(json.dumps(junk, ensure_ascii=False))
+
+
+def cmd_remove(paths):
+    allowed_roots = [os.path.realpath(skills_dir), os.path.realpath(plugins_dir)]
+    removed = 0
+    for p in paths:
+        rp = os.path.realpath(p)
+        if not any(rp.startswith(root + os.sep) for root in allowed_roots):
+            continue
+        try:
+            if os.path.isdir(rp):
+                shutil.rmtree(rp)
+                removed += 1
+            elif os.path.isfile(rp) or os.path.islink(rp):
+                os.remove(rp)
+                removed += 1
+        except OSError:
+            pass
+    print(f"Removed {removed} junk skill item(s)")
+
+
+def cmd_sync(sync_args):
+    if len(sync_args) < 2:
+        print("Usage: agy-skills sync <push|pull> <repo_url>", file=sys.stderr)
+        sys.exit(2)
+    direction, repo_url = sync_args[0], sync_args[1]
+    sync_dir = os.path.join(home_dir, ".gemini", "skills-sync-repo")
+    ca_file = os.path.join(prefix_dir, "etc", "tls", "cert.pem")
+    env = dict(os.environ)
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    if os.path.isfile(ca_file):
+        env["GIT_SSL_CAINFO"] = ca_file
+
+    def git(*gargs, cwd=sync_dir):
+        subprocess.run(["git", "-c", f"http.sslcainfo={ca_file}", *gargs], cwd=cwd, env=env, check=True)
+
+    if not os.path.isdir(os.path.join(sync_dir, ".git")):
+        os.makedirs(os.path.dirname(sync_dir), exist_ok=True)
+        subprocess.run(["git", "-c", f"http.sslcainfo={ca_file}", "clone", repo_url, sync_dir], env=env, check=True)
+    else:
+        git("remote", "set-url", "origin", repo_url)
+        git("pull", "--rebase", "origin", "HEAD")
+
+    cfg_dir = os.path.join(home_dir, ".gemini", "config")
+    items = ["skills", "rules", "AGENTS.md"]
+
+    if direction == "push":
+        for name in items:
+            src = os.path.join(cfg_dir, name)
+            dst = os.path.join(sync_dir, name)
+            if os.path.isdir(src):
+                if os.path.isdir(dst):
+                    shutil.rmtree(dst)
+                shutil.copytree(src, dst)
+            elif os.path.isfile(src):
+                shutil.copy2(src, dst)
+        git("add", "-A")
+        st = subprocess.run(["git", "status", "--porcelain"], cwd=sync_dir, env=env, capture_output=True, text=True)
+        if st.stdout.strip():
+            git("commit", "-m", "sync: update Antigravity skills and rules")
+            git("push", "origin", "HEAD")
+            print("Synced (pushed) skills & rules to GitHub")
+        else:
+            print("Already up to date (nothing to push)")
+    elif direction == "pull":
+        for name in items:
+            src = os.path.join(sync_dir, name)
+            dst = os.path.join(cfg_dir, name)
+            if os.path.isdir(src):
+                os.makedirs(dst, exist_ok=True)
+                for entry in os.listdir(src):
+                    s_e = os.path.join(src, entry)
+                    d_e = os.path.join(dst, entry)
+                    if os.path.isdir(s_e):
+                        if os.path.isdir(d_e):
+                            shutil.rmtree(d_e)
+                        shutil.copytree(s_e, d_e)
+                    elif os.path.isfile(s_e):
+                        shutil.copy2(s_e, d_e)
+            elif os.path.isfile(src):
+                shutil.copy2(src, dst)
+        print("Synced (pulled) skills & rules from GitHub")
+    else:
+        print(f"Unknown sync direction: {direction}", file=sys.stderr)
+        sys.exit(2)
+
+
+if cmd == "list":
+    cmd_list()
+elif cmd == "install":
+    cmd_install(args)
+elif cmd == "scan-junk":
+    cmd_scan_junk()
+elif cmd == "remove":
+    cmd_remove(args)
+elif cmd == "sync":
+    cmd_sync(args)
+else:
+    print(f"Unknown command: {cmd}", file=sys.stderr)
+    sys.exit(2)
+PY
