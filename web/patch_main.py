@@ -52,7 +52,7 @@ def build_mod_tools_card_v243(react_id, card_outer, card_inner, toggle_row):
         f"{react_id}.createElement({card_inner},null,"
         f'{react_id}.createElement({toggle_row},{{label:"Desktop Layout (Modded)",'
         'description:"ON = Optimized spacious 860px layout; OFF = Original classic layout",'
-        'checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}})))'
+        'checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle})))'
         f",{react_id}.createElement({card_outer},null,"
         f"{react_id}.createElement({card_inner},null,"
         f'{react_id}.createElement("div",{{role:"button",tabIndex:0,onClick:onOpenModTools,'
