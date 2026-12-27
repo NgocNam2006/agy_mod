@@ -272,6 +272,82 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public void openPortRadar(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openPortRadar();
+    }
+
+    @JavascriptInterface
+    public void openPkgStore(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openPkgStore();
+    }
+
+    @JavascriptInterface
+    public void openSshKeys(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openSshKeys();
+    }
+
+    @JavascriptInterface
+    public void openGlobalRules(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openGlobalRules();
+    }
+
+    @JavascriptInterface
+    public void exportDiagnostics(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.exportDiagnosticsZip();
+    }
+
+    @JavascriptInterface
+    public void exportChatMarkdown(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.exportCurrentChatMarkdown();
+    }
+
+    @JavascriptInterface
+    public void saveExportedMarkdown(String token, String markdown) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.saveExportedMarkdown(markdown);
+    }
+
+    @JavascriptInterface
+    public void openModLang(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openModLangPicker();
+    }
+
+    @JavascriptInterface
+    public boolean isQuickDotEnabled() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act != null && com.agy.ui.webview.DesktopModePrefs.isQuickDotEnabled(act);
+    }
+
+    @JavascriptInterface
+    public void setQuickDotEnabled(String token, boolean enabled) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.setQuickDotEnabled(enabled);
+    }
+
+    @JavascriptInterface
+    public void openQuickDotMenu(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openQuickDotMenu();
+    }
+
+    @JavascriptInterface
     public boolean isDesktopLayoutModded() {
         final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);

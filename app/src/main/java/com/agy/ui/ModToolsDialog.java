@@ -64,13 +64,45 @@ public final class ModToolsDialog {
 
         addSectionHeader(activity, list, dp, "PRODUCTIVITY & SKILLS");
         addToolCard(activity, list, dp, sheet, ">_", "#22C55E",
-                "Quick Shell (Mini Terminal)",
-                "Run bash/git/pkg/rish commands directly in-app", "Bash",
+                ModLang.t(activity, "Quick Shell (Mini Terminal)", "Quick Shell (Mini Terminal)"),
+                ModLang.t(activity, "Chạy lệnh bash / git / pkg / rish ngay trong app", "Run bash/git/pkg/rish commands directly in-app"), "Bash",
                 new Runnable() { public void run() { QuickShellDialog.show(activity); } });
+        addToolCard(activity, list, dp, sheet, "📡", "#0EA5E9",
+                ModLang.t(activity, "Port Radar & Xem trước LAN", "Localhost Port Radar & LAN"),
+                ModLang.t(activity, "Quét cổng dev server, copy link LAN hoặc kill cổng kẹt", "Scan active ports, copy LAN URL, or kill stuck port"), "Ports",
+                new Runnable() { public void run() { PortRadarDialog.show(activity); } });
+        addToolCard(activity, list, dp, sheet, "📦", "#10B981",
+                ModLang.t(activity, "Kho gói công cụ (pkg Store)", "Dev Package Store (pkg)"),
+                ModLang.t(activity, "Cài 1 chạm Node, Python, Git, Go, Rust, PHP, Clang, gh...", "1-tap install Node, Python, Git, Go, Rust, PHP, Clang, gh"), "pkg",
+                new Runnable() { public void run() { PkgStoreDialog.show(activity); } });
         addToolCard(activity, list, dp, sheet, "✎", "#F59E0B",
-                "Prompt Snippets (Mẫu lệnh nhanh)",
-                "1-tap insert saved prompts directly into chat", "Fast",
+                ModLang.t(activity, "Prompt Snippets (Mẫu lệnh nhanh)", "Prompt Snippets"),
+                ModLang.t(activity, "Chèn 1 chạm mẫu lệnh hay dùng thẳng vào ô chat", "1-tap insert saved prompts directly into chat"), "Fast",
                 new Runnable() { public void run() { PromptSnippetsDialog.show(activity); } });
+        addToolCard(activity, list, dp, sheet, "📄", "#38BDF8",
+                ModLang.t(activity, "Xuất hội thoại (.md) & Luật AGENTS.md", "Export Chat (.md) & Global Rules"),
+                ModLang.t(activity, "Lưu hội thoại ra Markdown hoặc sửa ~/.gemini/config/AGENTS.md", "Save chat to Markdown or edit AGENTS.md rules"), "Docs",
+                new Runnable() {
+                    public void run() {
+                        AgySheet.showActionList(activity,
+                                ModLang.t(activity, "Hội thoại & Luật AI", "Chat & Global Rules"), null,
+                                new String[]{
+                                        ModLang.t(activity, "Xuất hội thoại hiện tại ra .md", "Export Current Chat to .md"),
+                                        ModLang.t(activity, "Chỉnh sửa Luật Toàn cục (AGENTS.md)", "Edit Global Rules (AGENTS.md)")
+                                },
+                                null,
+                                new AgySheet.OnIndexClick() {
+                                    public void onClick(int w) {
+                                        if (w == 0) activity.exportCurrentChatMarkdown();
+                                        else DevToolsDialog.showGlobalRulesEditor(activity);
+                                    }
+                                });
+                    }
+                });
+        addToolCard(activity, list, dp, sheet, "🔐", "#EC4899",
+                ModLang.t(activity, "Khóa SSH (ed25519)", "SSH Key Manager (ed25519)"),
+                ModLang.t(activity, "Tạo & Copy Public Key để dán lên GitHub/GitLab", "Generate & copy ed25519 Public Key for GitHub"), "SSH",
+                new Runnable() { public void run() { DevToolsDialog.showSshKeyManager(activity); } });
         addToolCard(activity, list, dp, sheet, "⚡", "#0EA5E9",
                 "Quick Skills & Clean Junk",
                 "Individual/category skills, custom URL, or clean junk", "17+",
@@ -163,6 +195,15 @@ public final class ModToolsDialog {
                 "Core Logs, Health & Cache",
                 "Inspect core.log, clean temp files, or clear WebView cache", "Logs",
                 new Runnable() { public void run() { showLogsOrCacheMenu(activity); } });
+        addToolCard(activity, list, dp, sheet, "🌐", "#8B5CF6",
+                ModLang.t(activity, "Ngôn ngữ giao diện Mod", "Mod UI Language"),
+                ModLang.t(activity, "Chuyển đổi Auto / Tiếng Việt / English cho Bottom Sheet", "Switch Auto / Vietnamese / English for Mod Sheets"),
+                ModLang.label(activity),
+                new Runnable() { public void run() { ModLang.showPicker(activity); } });
+        addToolCard(activity, list, dp, sheet, "🩺", "#14B8A6",
+                ModLang.t(activity, "Xuất gói chẩn đoán (.zip)", "Export Diagnostics (.zip)"),
+                ModLang.t(activity, "Đóng gói core.log (đã ẩn token) + thông số máy để báo lỗi", "Bundle sanitized core.log & device info into .zip"), ".zip",
+                new Runnable() { public void run() { DevToolsDialog.exportDiagnosticsZip(activity); } });
         addToolCard(activity, list, dp, sheet, "★", "#0EA5E9",
                 "GitHub Update (OTA)",
                 "Markdown changelog & in-app APK download/install",

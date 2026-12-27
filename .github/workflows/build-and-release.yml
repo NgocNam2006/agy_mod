@@ -321,10 +321,11 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Quick Shell (Mini Terminal):** chạy trực tiếp lệnh `bash`, `git`, `pkg`, `rish` ngay trong HyperOS Bottom Sheet kèm nút lệnh nhanh và Copy output
-            - **Prompt Snippets (Mẫu lệnh nhanh):** lưu sẵn các câu prompt thường dùng và bấm 1 chạm để chèn thẳng vào ô chat
-            - **UI Studio & Custom Wallpaper / Theme `.zip` Importer:** tùy biến Desktop Mod (`760–1280px`), Sidebar, mật độ, kính mờ, bo góc, màu nhấn, ảnh nền Thư viện và cài theme `.zip` 1 chạm
-            - **MCP Server Quick Manager & Quản lý `agy-daemon`:** bật/tắt nhanh MCP (`Filesystem`, `GitHub`, `Context7`, `Memory`, `Fetch`, `SQLite`) và quản lý tác vụ nền trực quan
-            - **Bảo mật & Tiết kiệm pin:** **App Lock (Vân tay / PIN)**, **Eco Mode**, **Immersive Full-Screen** và **Auto-Backup `.tar.gz` tự động trước khi cập nhật OTA**
+            - **Localhost Port Radar & LAN Preview:** quét các cổng dev server đang chạy trên máy, mở xem trước, copy link mạng LAN (`http://192.168.x.x:PORT`) xem trên PC/máy khác cùng Wi-Fi hoặc kill cổng bị kẹt
+            - **Dev Package Store (`pkg` Store):** giao diện HyperOS Bottom Sheet cài 1 chạm các công cụ lập trình phổ biến (`nodejs`, `python`, `git`, `gh`, `clang`, `golang`, `php`, `rust`, `openssh`, `ffmpeg`, `jq`, `ripgrep`)
+            - **SSH Key Manager (`ed25519`):** tạo cặp khóa SSH và Copy Public Key trong 1 chạm để dán lên GitHub/GitLab
+            - **Quick Assistive Dot (Nút bóng nổi mini — tùy chọn bật/tắt):** chạm 1 cái mở nhanh **Prompt Snippets**, **Quick Shell**, **Port Radar**, **Xuất hội thoại `.md`** và **Mod Tools**
+            - **Global Rules Editor (`AGENTS.md`) & Chat Export (`.md`):** chỉnh sửa luật toàn cục cho AI kèm mẫu sẵn và lưu nội dung hội thoại ra `/storage/emulated/0/Documents/agy_exports/`
+            - **Đồng bộ ngôn ngữ Mod (`Auto / Tiếng Việt / English`) & Xuất gói chẩn đoán (`.zip`):** tự động ẩn token nhạy cảm khi xuất `core.log` + thông số thiết bị
             - **Daily Auto-Build:** tự động kiểm tra bản Core ARM64 mới từ Google mỗi ngày và phát hành thẳng khi toàn bộ 3 lớp test pass 100%
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256

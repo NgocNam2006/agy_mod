@@ -16,6 +16,8 @@ public final class DesktopModePrefs {
     private static final String KEY_APP_LOCK = "app_lock_enabled";
     private static final String KEY_AUTO_BACKUP_OTA = "auto_backup_ota";
     private static final String KEY_PROMPT_SNIPPETS = "prompt_snippets_json";
+    private static final String KEY_MOD_LANG = "mod_ui_lang";
+    private static final String KEY_QUICK_DOT = "quick_dot_enabled";
 
     private DesktopModePrefs() {
     }
@@ -120,5 +122,25 @@ public final class DesktopModePrefs {
     public static void setPromptSnippetsJson(Context context, String json) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY_PROMPT_SNIPPETS, json == null ? "" : json).apply();
+    }
+
+    public static String getModLang(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_MOD_LANG, "auto");
+    }
+
+    public static void setModLang(Context context, String lang) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_MOD_LANG, lang == null ? "auto" : lang).apply();
+    }
+
+    public static boolean isQuickDotEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_QUICK_DOT, false);
+    }
+
+    public static void setQuickDotEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_QUICK_DOT, enabled).apply();
     }
 }

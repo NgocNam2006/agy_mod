@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.6-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.7-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,17 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v3.6 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v3.7 (Core `2.43.1`)
 
-### Nâng cấp mới trong v3.6 — Bộ Công cụ Power-User:
+### Nâng cấp mới trong v3.7 — Bộ Công cụ Dev & Quy trình AI:
+* **Localhost Port Radar & LAN Preview:** quét các dev server đang chạy, mở xem trước, copy URL mạng LAN (`http://192.168.x.x:PORT`) hoặc kill cổng bị kẹt.
+* **Dev Package Store (`pkg` Store):** cài 1 chạm 12 gói toolchain lập trình (`nodejs`, `python`, `git`, `gh`, `clang`, `golang`, `php`, `rust`, `openssh`, `ffmpeg`, `jq`, `ripgrep`).
+* **SSH Key Manager (`ed25519`):** tạo & Copy Public Key trong 1 chạm để dán thẳng lên GitHub/GitLab.
+* **Quick Assistive Dot (tùy chọn bật/tắt):** nút bóng nổi mini mép phải mở nhanh Snippets, Shell, Port Radar, Export Chat `.md` & Mod Tools.
+* **Global Rules Editor (`AGENTS.md`) & Chat Export (`.md`):** sửa luật toàn cục cho AI kèm mẫu sẵn và xuất hội thoại ra Markdown trong `/storage/emulated/0/Documents/agy_exports/`.
+* **Ngôn ngữ giao diện Mod (`Auto / Tiếng Việt / English`) & Xuất gói chẩn đoán (`.zip`):** chuyển ngôn ngữ đồng bộ cho toàn bộ HyperOS Bottom Sheet và xuất `core.log` đã lọc token nhạy cảm.
+
+### Nâng cấp trong v3.6 — Bộ Công cụ Power-User:
 * **Quick Shell (Mini Terminal):** chạy trực tiếp lệnh `bash`, `git`, `pkg`, `rish` trong HyperOS Bottom Sheet kèm nút lệnh nhanh và Copy output.
 * **Prompt Snippets (Mẫu lệnh nhanh):** lưu & chèn 1 chạm các mẫu prompt hay dùng thẳng vào ô chat.
 * **Custom Wallpaper & Theme `.zip` Importer (trong UI Studio):** chọn ảnh trực tiếp từ Thư viện ảnh làm hình nền hoặc giải nén cài nhanh file theme `.zip` vào `~/.gemini/config/plugins/`.
@@ -145,7 +153,7 @@
 ## 4. Cài đặt & Bắt đầu nhanh (Quick Start)
 
 1. **Tải APK** mới nhất từ [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
-   * `antigravity-mod-3.6.apk` (`com.agy.mod`, cổng `45167`).
+   * `antigravity-mod-3.7.apk` (`com.agy.mod`, cổng `45167`).
    * *Có thể cài song song với bản gốc `com.agy` và nâng cấp đè trực tiếp giữa các bản `com.agy.mod` mà không mất dữ liệu.*
 2. **Cấp quyền bộ nhớ** (`All Files Access`). *(Tùy chọn: bật **Shizuku** để dùng `rish` quyền ADB).*
 3. **Cài môi trường dòng lệnh** trong terminal hoặc nhờ agent chạy giúp:
@@ -165,7 +173,7 @@
 | :--- | :--- | :--- |
 | **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
 | **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
-| **App Version** | `3.6` (`versionCode 39`) | `3.6` (`versionCode 39`) |
+| **App Version** | `3.7` (`versionCode 40`) | `3.7` (`versionCode 40`) |
 | **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
 | **HTTPS Port** | `45167` | `45168` |
 | **Gateway Port** | `45170` | `45171` |
@@ -182,7 +190,7 @@ agy_mod/
 ├── .github/workflows/
 │   └── build-and-release.yml  # CI/CD tự động tải Core ARM64, test, build & publish Release
 ├── config/
-│   ├── app.env                # Package name (com.agy.mod), version (3.6), cổng mạng
+│   ├── app.env                # Package name (com.agy.mod), version (3.7), cổng mạng
 │   └── AGENTS.md              # Quy tắc môi trường Android cho AI agent
 ├── modules/                   # 6 subsystem độc lập (kiến trúc gốc v2.4+)
 │   ├── core/                  # Giải nén core, glibc loader, shims, SHA-256 manifest
@@ -208,7 +216,7 @@ agy_mod/
 ### Cách 1: Build tự động trên GitHub Actions *(Khuyến nghị)*
 1. Fork hoặc push repo lên GitHub.
 2. Vào tab **Actions** → chọn **Build and Release Antigravity APKs** → **Run workflow**.
-3. *(Tùy chọn)* Nhập `core_version` (ví dụ `2.43.1` hoặc `latest`) và `tag_name` (ví dụ `v3.6-core-2.43.1`).
+3. *(Tùy chọn)* Nhập `core_version` (ví dụ `2.43.1` hoặc `latest`) và `tag_name` (ví dụ `v3.7-core-2.43.1`).
 4. Sau khoảng ~3 phút, tải file APK & `SHA256SUMS.txt` tại mục **Releases** của repo.
 
 ### Cách 2: Build cục bộ (Linux / Android ARM64)
@@ -240,7 +248,7 @@ bash build.sh --dev
   * Repo gốc: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(phiên bản gốc v2.4.1 / Core 2.11.0)*
   * Toàn bộ nền tảng kiến trúc native Bionic/ARM64, 6 module lõi (`modules/*`), trình giả lập `liblse_compat.so`, micro-daemon `agy-daemon`, cầu nối Shizuku (`rish`), `pkg` manager và bộ build APK không cần Gradle đều là công trình của tác giả gốc.
 * **Tác giả bản Mod (Mod Author):** [**NgocNam2006**](https://github.com/NgocNam2006)
-  * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v3.6 / Core 2.43.1)*
+  * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v3.7 / Core 2.43.1)*
   * Phụ trách nâng cấp nhân `language_server` & giao diện Web UI lên `2.43.1`, tách package `com.agy.mod`, cập nhật các bản vá binary/ARMv8.0, sửa HTTP/2 multiplexing & TLS warmup, sửa hiển thị đa ngôn ngữ `/i18n/`, khôi phục mục **Trình bổ trợ (Customizations)** trong Cài đặt và xây dựng quy trình CI/CD trên GitHub Actions.
 
 <div align="center"> 

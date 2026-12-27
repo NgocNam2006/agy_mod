@@ -484,6 +484,139 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { DaemonManagerDialog.show(MainActivity.this); } });
     }
 
+    public void openPortRadar() {
+        runOnUiThread(new Runnable() { public void run() { PortRadarDialog.show(MainActivity.this); } });
+    }
+
+    public void openPkgStore() {
+        runOnUiThread(new Runnable() { public void run() { PkgStoreDialog.show(MainActivity.this); } });
+    }
+
+    public void openSshKeys() {
+        runOnUiThread(new Runnable() { public void run() { DevToolsDialog.showSshKeyManager(MainActivity.this); } });
+    }
+
+    public void openGlobalRules() {
+        runOnUiThread(new Runnable() { public void run() { DevToolsDialog.showGlobalRulesEditor(MainActivity.this); } });
+    }
+
+    public void exportDiagnosticsZip() {
+        runOnUiThread(new Runnable() { public void run() { DevToolsDialog.exportDiagnosticsZip(MainActivity.this); } });
+    }
+
+    public void openModLangPicker() {
+        runOnUiThread(new Runnable() { public void run() { ModLang.showPicker(MainActivity.this); } });
+    }
+
+    public void setQuickDotEnabled(final boolean enabled) {
+        DesktopModePrefs.setQuickDotEnabled(this, enabled);
+        if (webViewHost != null && webViewHost.getWebView() != null) {
+            webViewHost.getWebView().post(new Runnable() {
+                public void run() {
+                    webViewHost.getWebView().evaluateJavascript(
+                            "window.__agSetQuickDot && window.__agSetQuickDot(" + (enabled ? "true" : "false") + ");", null);
+                }
+            });
+        }
+    }
+
+    public void openQuickDotMenu() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                AgySheet.showActionList(MainActivity.this,
+                        ModLang.t(MainActivity.this, "Menu nhanh (Quick Dot)", "Quick Assistive Menu"),
+                        "Antigravity Mod v" + com.agy.BuildConfig.APP_VERSION_NAME,
+                        new String[]{
+                                ModLang.t(MainActivity.this, "Prompt Snippets (Chèn nhanh)", "Prompt Snippets"),
+                                ModLang.t(MainActivity.this, "Quick Shell (Mini Terminal)", "Quick Shell"),
+                                ModLang.t(MainActivity.this, "Port Radar (Localhost & LAN)", "Port Radar (Localhost)"),
+                                ModLang.t(MainActivity.this, "Xuất hội thoại ra Markdown (.md)", "Export Chat to Markdown (.md)"),
+                                ModLang.t(MainActivity.this, "Mở toàn bộ Mod Tools", "Open All Mod Tools")
+                        },
+                        null,
+                        new AgySheet.OnIndexClick() {
+                            @Override
+                            public void onClick(int which) {
+                                if (which == 0) PromptSnippetsDialog.show(MainActivity.this);
+                                else if (which == 1) QuickShellDialog.show(MainActivity.this);
+                                else if (which == 2) PortRadarDialog.show(MainActivity.this);
+                                else if (which == 3) exportCurrentChatMarkdown();
+                                else ModToolsDialog.show(MainActivity.this);
+                            }
+                        });
+            }
+        });
+    }
+
+    public void exportCurrentChatMarkdown() {
+        if (webViewHost == null || webViewHost.getWebView() == null) return;
+        webViewHost.getWebView().post(new Runnable() {
+            @Override
+            public void run() {
+                String js = "(function(){try{"
+                        + "var root=document.querySelector('[data-testid=\"chat-container\"]')||document.querySelector('main')||document.body;"
+                        + "var txt=(root&&root.innerText)?root.innerText.trim():'';"
+                        + "if(window.Android&&window.Android.saveExportedMarkdown){"
+                        + "window.Android.saveExportedMarkdown(window.__AG_NATIVE_BRIDGE_TOKEN__||'',txt);"
+                        + "}}catch(_){}})();";
+                webViewHost.getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    public void saveExportedMarkdown(final String content) {
+        if (content == null || content.trim().isEmpty()) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    android.widget.Toast.makeText(MainActivity.this,
+                            ModLang.t(MainActivity.this, "Không tìm thấy nội dung hội thoại để xuất", "No chat content found to export"),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String path;
+                try {
+                    java.io.File dir = new java.io.File("/storage/emulated/0/Documents/agy_exports");
+                    dir.mkdirs();
+                    String ts = new java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US).format(new java.util.Date());
+                    java.io.File out = new java.io.File(dir, "chat_" + ts + ".md");
+                    String header = "# Antigravity Chat Export (" + ts + ")\n\n";
+                    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                        fos.write((header + content + "\n").getBytes("UTF-8"));
+                    }
+                    path = out.getAbsolutePath();
+                } catch (Exception e) {
+                    path = "Error: " + e.getMessage();
+                }
+                final String finalPath = path;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        AgySheet.showMessage(MainActivity.this,
+                                ModLang.t(MainActivity.this, "Đã xuất hội thoại (.md)", "Exported Chat (.md)"),
+                                null, finalPath,
+                                ModLang.t(MainActivity.this, "Copy đường dẫn", "Copy Path"),
+                                new Runnable() {
+                                    public void run() {
+                                        try {
+                                            android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                                            if (cm != null) {
+                                                cm.setPrimaryClip(ClipData.newPlainText("Export Path", finalPath));
+                                                android.widget.Toast.makeText(MainActivity.this, "Copied path!", android.widget.Toast.LENGTH_SHORT).show();
+                                            }
+                                        } catch (Exception ignored) {}
+                                    }
+                                });
+                    }
+                });
+            }
+        }, "agy-export-md").start();
+    }
+
     public void applyImmersiveMode(final boolean enabled) {
         DesktopModePrefs.setImmersiveMode(this, enabled);
         runOnUiThread(new Runnable() {
