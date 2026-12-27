@@ -312,6 +312,28 @@ public final class AgySheet {
         sheet.show();
     }
 
+    /** Convenience: styled confirm sheet with Cancel + Primary/Danger button. */
+    public static void showConfirm(Activity activity, String title, CharSequence message,
+                                   String confirmLabel, boolean danger, Runnable onConfirm) {
+        if (!isActivityAlive(activity)) return;
+        AgySheet sheet = create(activity, title, null);
+        TextView tv = new TextView(activity);
+        tv.setText(message);
+        tv.setTextColor(COLOR_TEXT);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        tv.setLineSpacing(sheet.dp(3), 1.15f);
+        tv.setPadding(sheet.dp(12), sheet.dp(12), sheet.dp(12), sheet.dp(12));
+        tv.setBackground(cardBg(activity, COLOR_CARD, COLOR_BORDER));
+        sheet.body().addView(tv);
+        sheet.addSecondaryButton(activity, "Cancel", null);
+        if (danger) {
+            sheet.addDangerButton(activity, confirmLabel, onConfirm);
+        } else {
+            sheet.addPrimaryButton(activity, confirmLabel, onConfirm);
+        }
+        sheet.show();
+    }
+
     /** Convenience: styled selectable item list sheet. */
     public interface OnIndexClick {
         void onClick(int index);
