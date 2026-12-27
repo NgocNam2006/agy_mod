@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,21 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v3.2 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v3.3 (Core `2.43.1`)
 
-### Nâng cấp mới trong v3.1 – v3.2:
+### Nâng cấp mới trong v3.3:
+* **Thiết kế lại giao diện Mod Tools trực quan dạng thẻ (Card Dashboard):** phân nhóm rõ ràng (`Skills & Sync`, `Backup & Data`, `Display, Power & Shizuku`, `System, Core & OTA`) với icon màu, mô tả ngắn và nhãn trạng thái trực tiếp (`ON/OFF`, `100%`, `Modded/Classic`, `v3.3`).
+* **Cải tiến OTA Updater đọc Markdown & tải 100% trong app:** hiển thị release notes Markdown (tiêu đề, in đậm, danh sách, code) đẹp mắt, tải trực tiếp APK ngay trong app kèm thanh tiến trình + tốc độ `MB/s` và tự mở trình cài đặt Android (không chuyển ra trình duyệt).
+* **Tích hợp sẵn 2 bộ Theme `neo-tokyo-cyber` & `wild-west-frontier`:** tự động giải nén sẵn vào `~/.gemini/config/plugins/` ngay lần khởi chạy đầu tiên.
+* **Mở rộng Cài đặt Chung (`Settings → General`):**
+  * Thêm nút **Kết nối Shizuku (ADB Shell)** kiểm tra nhanh `uid=2000` hoặc mở app Shizuku.
+  * Thêm mục **Thông tin thiết bị (Device Info)** xem chi tiết CPU/ABI, RAM, Bộ nhớ, Android API, Core/Port, Shizuku kèm nút Copy.
+  * Nâng cấp **Quick Skills**: cho phép cài lẻ từng skill, duyệt theo danh mục, cài lẻ từ URL `SKILL.md`, quản lý/gỡ từng skill đã cài và **Dọn skill rác**.
+* **Chuyển đổi bố cục Desktop Mode (Modded ↔ Classic) & nút `+ New` trên Mobile:**
+  * Công tắc **Desktop Layout (Modded)** trong *Giao diện (Appearance)* hoặc *Mod Tools* giúp chuyển qua lại giữa bố cục Desktop tối ưu `860px` và bố cục gốc trước khi mod.
+  * Thêm nút **Cuộc trò chuyện mới (`+ New`)** ngay trên giao diện Mobile giống như Desktop.
+
+### Nâng cấp từ v3.1 – v3.2:
 * **Cài Skill Nhanh & Dọn Skill Rác (`Settings → General → Quick Skills`):**
   * Danh mục cài 1 chạm 17+ skill phổ biến: **Code & Web** (`Node.js`, `Python`, `HTML/CSS`, `PHP/Laravel`, `Rust`, `Java/Spring`, `TypeScript/React`, `Go`), **Database & Cloud** (`MySQL`, `PostgreSQL`, `MongoDB`, `Firebase`, `Docker`), **GitHub Actions**, **Google Gemini & DemoLab** (đồng bộ từ GitHub `google-gemini`), **Android** và **Security Audit**.
   * Nút **Dọn skill rác (`Clean Junk`)**: tự động quét các skill lỗi/rỗng, trùng lặp với plugin hoặc quá lớn gây tốn token và **hiển thị hộp thoại xác nhận** trước khi xóa.
@@ -88,7 +100,7 @@
   * **Khôi phục mục `Trình bổ trợ (Customizations)` ngay trong Cài đặt (⚙️):** gỡ 2 bộ lọc ẩn `"Customizations"` khi bật Plugins mới (`YGc()` và danh sách menu Cài đặt), giúp xem lại **Token Usage** (biểu đồ phân tích Rules / Skills / Subagents / MCP Tools) và toàn bộ danh sách Skills/Rules/MCP trực tiếp trong Cài đặt.
 * **Tự động hóa Build & Release bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Tự động tải `antigravity-app` Linux ARM64 mới nhất từ kho APT chính thức của Google (tránh giới hạn 100 MB/file trên Git).
-  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.2.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
+  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.3.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
 
 ---
 

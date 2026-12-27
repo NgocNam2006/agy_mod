@@ -2,7 +2,9 @@
 # agy-skills - Quick Skill Installer, Junk Skill Cleaner & 1-tap Git Sync for Antigravity Mod
 # Usage:
 #   agy-skills list
+#   agy-skills installed
 #   agy-skills install <id> [id ...]
+#   agy-skills install-url <name> <raw_url>
 #   agy-skills scan-junk
 #   agy-skills remove <path> [path ...]
 #   agy-skills sync <push|pull> <git_repo_url>
@@ -527,10 +529,52 @@ def cmd_sync(sync_args):
         sys.exit(2)
 
 
+def cmd_installed():
+    out = []
+    if os.path.isdir(skills_dir):
+        for entry in sorted(os.listdir(skills_dir)):
+            full = os.path.join(skills_dir, entry)
+            if os.path.isdir(full):
+                out.append({
+                    "name": entry,
+                    "path": full,
+                    "size": dir_size(full),
+                })
+    print(json.dumps(out, ensure_ascii=False))
+
+
+def cmd_install_url(url_args):
+    if len(url_args) < 2:
+        print("Usage: agy-skills install-url <name> <raw_url>", file=sys.stderr)
+        sys.exit(2)
+    raw_name, url = url_args[0].strip(), url_args[1].strip()
+    safe_name = "".join(c if (c.isalnum() or c in "-_") else "-" for c in raw_name).strip("-")
+    if not safe_name:
+        print("Invalid skill name", file=sys.stderr)
+        sys.exit(2)
+    req = urllib.request.Request(url, headers={"User-Agent": "Antigravity-Mod/3.3"})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        text = resp.read().decode("utf-8", errors="ignore")
+    if len(text.strip()) < 10:
+        print("Downloaded file is empty", file=sys.stderr)
+        sys.exit(1)
+    if not text.lstrip().startswith("---"):
+        text = f"---\nname: {safe_name}\ndescription: Custom skill installed from {url}\n---\n\n" + text
+    dest_dir = os.path.join(skills_dir, safe_name)
+    os.makedirs(dest_dir, exist_ok=True)
+    with open(os.path.join(dest_dir, "SKILL.md"), "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"Installed custom skill '{safe_name}' ({len(text)} bytes)")
+
+
 if cmd == "list":
     cmd_list()
+elif cmd == "installed":
+    cmd_installed()
 elif cmd == "install":
     cmd_install(args)
+elif cmd == "install-url":
+    cmd_install_url(args)
 elif cmd == "scan-junk":
     cmd_scan_junk()
 elif cmd == "remove":

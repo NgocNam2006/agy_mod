@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="dayCyan" cx="12%" cy="14%" r="58%">
+      <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.34"/>
+      <stop offset="52%" stop-color="#818CF8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#F4ECFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="daySakura" cx="88%" cy="80%" r="58%">
+      <stop offset="0%" stop-color="#FF2E97" stop-opacity="0.28"/>
+      <stop offset="52%" stop-color="#C084FC" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#F4ECFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="daySun" cx="50%" cy="6%" r="44%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.26"/>
+      <stop offset="60%" stop-color="#F472B6" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#F4ECFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="holoCyan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0"/>
+      <stop offset="60%" stop-color="#06B6D4" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="holoPink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DB2777" stop-opacity="0"/>
+      <stop offset="60%" stop-color="#EC4899" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    @keyframes driftAura {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+    @keyframes petalDrift {
+      0% { transform: translate(0px, -40px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.75; }
+      100% { transform: translate(-110px, 280px) rotate(140deg); opacity: 0; }
+    }
+    @keyframes holoFall {
+      0% { transform: translateY(-160px); opacity: 0; }
+      14% { opacity: 0.9; }
+      86% { opacity: 0.9; }
+      100% { transform: translateY(1040px); opacity: 0; }
+    }
+    .aura-1 { animation: driftAura 10s ease-in-out infinite; }
+    .aura-2 { animation: driftAura 12s ease-in-out -4s infinite; }
+    .aura-3 { animation: driftAura 14s ease-in-out -7s infinite; }
+    .s1 { animation: holoFall 7.2s linear infinite; }
+    .s2 { animation: holoFall 8.8s linear -3.2s infinite; }
+    .s3 { animation: holoFall 6.4s linear -1.5s infinite; }
+    .m-a { animation: petalDrift 12s ease-in-out infinite; }
+    .m-b { animation: petalDrift 15s ease-in-out -5s infinite; }
+    .m-c { animation: petalDrift 11s ease-in-out -8s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .aura-1, .aura-2, .aura-3, .s1, .s2, .s3, .m-a, .m-b, .m-c { animation: none !important; }
+    }
+  </style>
+
+  <!-- Vibrant pastel-lavender base -->
+  <rect width="1600" height="900" fill="#F4ECFF"/>
+
+  <!-- Multi-color anime hologram auras -->
+  <rect class="aura-1" width="1600" height="900" fill="url(#dayCyan)"/>
+  <rect class="aura-2" width="1600" height="900" fill="url(#daySakura)"/>
+  <rect class="aura-3" width="1600" height="900" fill="url(#daySun)"/>
+
+  <!-- Vivid holo perspective grid -->
+  <g fill="none" stroke-width="1.1">
+    <path stroke="#EC4899" stroke-opacity="0.18" d="M0 770 L1600 770 M0 820 L1600 820 M0 875 L1600 875"/>
+    <path stroke="#0284C7" stroke-opacity="0.18" d="M800 745 L100 900 M800 745 L440 900 M800 745 L800 900 M800 745 L1160 900 M800 745 L1500 900"/>
+  </g>
+
+  <!-- Colorful daylight holo streaks -->
+  <g transform="skewX(-8)" opacity="0.65">
+    <rect class="s1" x="160" y="0" width="1.8" height="105" fill="url(#holoCyan)"/>
+    <rect class="s2" x="420" y="0" width="1.6" height="95" fill="url(#holoPink)"/>
+    <rect class="s3" x="760" y="0" width="1.6" height="90" fill="url(#holoCyan)"/>
+    <rect class="s1" x="1120" y="0" width="1.8" height="110" fill="url(#holoPink)"/>
+    <rect class="s2" x="1420" y="0" width="1.7" height="100" fill="url(#holoCyan)"/>
+  </g>
+
+  <!-- Floating cyber-sakura prism petals -->
+  <g>
+    <polygon class="m-a" points="220,130 229,135 220,140 211,135" fill="#EC4899" fill-opacity="0.72"/>
+    <polygon class="m-b" points="1340,180 1349,185 1340,190 1331,185" fill="#0284C7" fill-opacity="0.68"/>
+    <polygon class="m-c" points="1460,510 1468,515 1460,520 1452,515" fill="#A855F7" fill-opacity="0.68"/>
+    <polygon class="m-a" points="160,540 168,545 160,550 152,545" fill="#06B6D4" fill-opacity="0.7"/>
+    <polygon class="m-b" points="880,140 888,145 880,150 872,145" fill="#F59E0B" fill-opacity="0.65"/>
+  </g>
+</svg>

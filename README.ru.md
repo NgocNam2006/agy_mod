@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-идентификаторы-и-сетевые-порты)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,21 @@
 
 ---
 
-## 2. Что нового в Antigravity Mod v3.2 (Core `2.43.1`)
+## 2. Что нового в Antigravity Mod v3.3 (Core `2.43.1`)
 
-### Новое в v3.1 – v3.2:
+### Новое в v3.3:
+* **Новый визуальный интерфейс Mod Tools (Card Dashboard):** современный карточный дизайн с группировкой по категориям (`Skills & Sync`, `Backup & Data`, `Display, Power & Shizuku`, `System, Core & OTA`), цветными значками, описаниями и живыми индикаторами (`ON/OFF`, `100%`, `Modded/Classic`, `v3.3`).
+* **Улучшенный OTA-обновлятор с Markdown и загрузкой внутри приложения:** красиво отображает Markdown-примечания к релизу и скачивает APK напрямую в приложении с прогресс-баром, скоростью `МБ/с` и автозапуском установщика Android (без перехода в браузер).
+* **Встроенные темы `neo-tokyo-cyber` и `wild-west-frontier`:** автоматически устанавливаются в `~/.gemini/config/plugins/` при первом запуске.
+* **Расширенные общие настройки (`Settings → General`):**
+  * Кнопка подключения **Shizuku (ADB Shell)** (проверка `uid=2000` и быстрый запуск Shizuku).
+  * Карточка **Device Info** (процессор/ABI, ОЗУ, память, Android API, версия Core, порт, статус Shizuku + копирование).
+  * Расширенный **Quick Skills**: поштучная установка навыков, выбор по категориям, установка по ссылке `SKILL.md`, управление установленными и **очистка мусора**.
+* **Переключатель раскладки Desktop Mode (Modded ↔ Classic) и кнопка `+ New` на мобильном:**
+  * Переключатель **Desktop Layout (Modded)** между оптимизированной раскладкой `860px` и оригинальной классической.
+  * Добавлена быстрая кнопка **нового чата (`+ New`)** в мобильном режиме, как на ПК.
+
+### Улучшения v3.1 – v3.2:
 * **Быстрая установка навыков и очистка мусора (`Settings → General → Quick Skills`):**
   * Каталог из 17+ готовых навыков в один клик: **Код и Веб** (`Node.js`, `Python`, `HTML/CSS`, `PHP/Laravel`, `Rust`, `Java/Spring`, `TypeScript/React`, `Go`), **Базы данных и Облако** (`MySQL`, `PostgreSQL`, `MongoDB`, `Firebase`, `Docker`), **GitHub Actions**, **Google Gemini & DemoLab** (синхронизация с `google-gemini` на GitHub), **Android** и **Security Audit**.
   * **Очистка ненужных навыков (`Clean Junk`)**: находит повреждённые, пустые, дублирующиеся или чрезмерно тяжёлые навыки и запрашивает подтверждение перед удалением.
@@ -88,7 +100,7 @@
   * **Восстановление раздела `Customizations` (`Trình bổ trợ`) в Настройках (⚙️):** удалены 2 фильтра, скрывавшие `"Customizations"` при включённом флаге Plugins (`YGc()` и список меню Настроек), возвращая диаграмму **Token Usage** (Rules / Skills / Subagents / MCP Tools) и полный список Skills/Rules/MCP прямо в Настройках.
 * **Автоматическая сборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Автоматически скачивает актуальный пакет `antigravity-app` Linux ARM64 из официального APT-репозитория Google (обход лимита Git 100 МБ на файл).
-  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.2.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
+  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.3.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
 
 ---
 

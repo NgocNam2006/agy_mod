@@ -10,6 +10,7 @@ public final class DesktopModePrefs {
     private static final String KEY_KEEP_SCREEN_ON = "keep_screen_on";
     private static final String KEY_UI_SCALE = "ui_scale";
     private static final String KEY_SKILLS_SYNC_REPO = "skills_sync_repo";
+    private static final String KEY_DESKTOP_LAYOUT_MODDED = "desktop_layout_modded";
 
     private DesktopModePrefs() {
     }
@@ -54,5 +55,15 @@ public final class DesktopModePrefs {
     public static void setSkillsSyncRepo(Context context, String url) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY_SKILLS_SYNC_REPO, url == null ? "" : url.trim()).apply();
+    }
+
+    public static boolean isDesktopLayoutModded(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_DESKTOP_LAYOUT_MODDED, true);
+    }
+
+    public static void setDesktopLayoutModded(Context context, boolean modded) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_DESKTOP_LAYOUT_MODDED, modded).apply();
     }
 }

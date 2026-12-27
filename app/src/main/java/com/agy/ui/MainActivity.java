@@ -410,6 +410,36 @@ public class MainActivity extends Activity
         });
     }
 
+    public void openShizukuConnector() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                DeviceInfoDialog.showShizukuConnector(MainActivity.this);
+            }
+        });
+    }
+
+    public void openDeviceInfo() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                DeviceInfoDialog.show(MainActivity.this);
+            }
+        });
+    }
+
+    public void setDesktopLayoutModded(boolean modded) {
+        DesktopModePrefs.setDesktopLayoutModded(this, modded);
+        if (webViewHost != null && webViewHost.getWebView() != null) {
+            webViewHost.getWebView().post(new Runnable() {
+                @Override
+                public void run() {
+                    webViewHost.getWebView().reload();
+                }
+            });
+        }
+    }
+
     public void applyKeepScreenOn(final boolean enabled) {
         DesktopModePrefs.setKeepScreenOn(this, enabled);
         runOnUiThread(new Runnable() {

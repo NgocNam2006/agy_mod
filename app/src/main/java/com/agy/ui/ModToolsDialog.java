@@ -6,13 +6,21 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.text.InputType;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.agy.BuildConfig;
@@ -27,15 +35,12 @@ import java.io.FileOutputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 
 /**
- * Native Antigravity Mod Tools dialog: Quick Skills, multi-snapshot Backup/Restore,
- * Git Sync, System Health, Keep Screen On / Battery settings, UI Scale, Proxy/Env,
- * Restart Core, View Core Logs, Clear WebView Cache, and OTA Update.
+ * Sleek visual card-based Antigravity Mod Tools dashboard.
  */
 public final class ModToolsDialog {
 
@@ -49,67 +54,246 @@ public final class ModToolsDialog {
         if (activity == null || activity.isFinishing()) {
             return;
         }
+        final int dp = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 1, activity.getResources().getDisplayMetrics());
         boolean keepOn = DesktopModePrefs.isKeepScreenOn(activity);
         int uiScale = DesktopModePrefs.getUiScale(activity);
-        final String[] items = new String[]{
+        boolean desktopModded = DesktopModePrefs.isDesktopLayoutModded(activity);
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#0F172A"));
+        root.setPadding(14 * dp, 14 * dp, 14 * dp, 10 * dp);
+
+        // Top Header Banner
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(14 * dp, 12 * dp, 14 * dp, 12 * dp);
+        GradientDrawable hbg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#1E293B"), Color.parseColor("#172554")});
+        hbg.setCornerRadius(14 * dp);
+        hbg.setStroke(dp, Color.parseColor("#38BDF8"));
+        header.setBackground(hbg);
+
+        TextView title = new TextView(activity);
+        title.setText("Antigravity Mod Tools");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        title.setTypeface(null, Typeface.BOLD);
+        header.addView(title);
+
+        TextView sub = new TextView(activity);
+        sub.setText("v" + BuildConfig.APP_VERSION_NAME + "  •  Core " + BuildConfig.CORE_VERSION + "  •  " + BuildConfig.APPLICATION_ID);
+        sub.setTextColor(Color.parseColor("#7DD3FC"));
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        sub.setPadding(0, 3 * dp, 0, 0);
+        header.addView(sub);
+        root.addView(header);
+
+        ScrollView scroll = new ScrollView(activity);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 420 * dp);
+        slp.topMargin = 10 * dp;
+        scroll.setLayoutParams(slp);
+
+        final LinearLayout list = new LinearLayout(activity);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list);
+        root.addView(scroll);
+
+        final AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setView(root)
+                .setNegativeButton("Close", null)
+                .create();
+
+        // Section 1: Skills & Sync
+        addSectionHeader(activity, list, dp, "SKILLS & SYNC");
+        addToolCard(activity, list, dp, dialog, "⚡", "#0EA5E9",
                 "Quick Skills & Clean Junk",
-                "Backup Projects & Config (.tar.gz)",
-                "Restore Backup (Pick Snapshot)",
-                "Git Sync Skills & Rules (1-tap)",
-                "System Health & Storage",
-                "UI Scale / Zoom (" + uiScale + "%)",
-                "Keep Screen On: " + (keepOn ? "ON" : "OFF") + " / Battery",
+                "Install individual/category skills, URL skills, or clean junk", "17+",
+                new Runnable() { public void run() { SkillManagerDialog.show(activity); } });
+        addToolCard(activity, list, dp, dialog, "↻", "#6366F1",
+                "Git Sync Skills & Rules",
+                "1-tap Push / Pull skills, rules & AGENTS.md", "Git",
+                new Runnable() { public void run() { showGitSyncDialog(activity); } });
+
+        // Section 2: Backup & Data
+        addSectionHeader(activity, list, dp, "BACKUP & DATA");
+        addToolCard(activity, list, dp, dialog, "⬇", "#10B981",
+                "Backup Projects & Config",
+                "Compressed .tar.gz snapshot (optional chat history)", ".tar.gz",
+                new Runnable() { public void run() { showBackupOptions(activity); } });
+        addToolCard(activity, list, dp, dialog, "⬆", "#14B8A6",
+                "Restore Backup Snapshot",
+                "Pick snapshot from Documents & auto-fix sandbox paths", "Pick",
+                new Runnable() { public void run() { showRestorePicker(activity); } });
+
+        // Section 3: Display, Power & Shizuku
+        addSectionHeader(activity, list, dp, "DISPLAY, POWER & SHIZUKU");
+        addToolCard(activity, list, dp, dialog, "⊞", "#8B5CF6",
+                "Desktop Mode Layout",
+                "Switch between Optimized (860px) and Original classic layout",
+                desktopModded ? "Modded" : "Classic",
+                new Runnable() {
+                    public void run() {
+                        boolean next = !DesktopModePrefs.isDesktopLayoutModded(activity);
+                        activity.setDesktopLayoutModded(next);
+                        Toast.makeText(activity,
+                                "Desktop Layout: " + (next ? "Optimized (Modded)" : "Original (Classic)"),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+        addToolCard(activity, list, dp, dialog, "🔍", "#A855F7",
+                "UI Scale / Zoom",
+                "Adjust text & layout zoom independently of Desktop Mode", uiScale + "%",
+                new Runnable() { public void run() { showUiScalePicker(activity); } });
+        addToolCard(activity, list, dp, dialog, "☀", "#F59E0B",
+                "Keep Screen On & Battery",
+                "Prevent sleep during AI runs & Xiaomi HyperOS battery settings",
+                keepOn ? "ON" : "OFF",
+                new Runnable() { public void run() { showPowerAndBatteryDialog(activity); } });
+        addToolCard(activity, list, dp, dialog, "⌘", "#EC4899",
+                "Connect Shizuku (ADB)",
+                "Check rish uid=2000 authorization or open Shizuku app", "ADB",
+                new Runnable() { public void run() { DeviceInfoDialog.showShizukuConnector(activity); } });
+
+        // Section 4: System, Core & Updates
+        addSectionHeader(activity, list, dp, "SYSTEM, CORE & OTA");
+        addToolCard(activity, list, dp, dialog, "ℹ", "#38BDF8",
+                "Device Info & System Health",
+                "Hardware, RAM, storage, Core status & temp cleanup", "Info",
+                new Runnable() { public void run() { DeviceInfoDialog.show(activity); } });
+        addToolCard(activity, list, dp, dialog, "🌐", "#22C55E",
                 "Proxy & Custom Env Vars",
+                "Configure HTTP_PROXY / HTTPS_PROXY in profile.d", "Env",
+                new Runnable() { public void run() { showProxyEnvDialog(activity); } });
+        addToolCard(activity, list, dp, dialog, "⟳", "#FB923C",
                 "Restart Core (language_server)",
-                "View Core Logs (core.log)",
-                "Clear WebView Cache & Reload",
-                "GitHub Update (OTA) — v" + BuildConfig.APP_VERSION_NAME
-        };
+                "Cleanly restart local core server & reconnect", "Core",
+                new Runnable() { public void run() { restartCore(activity); } });
+        addToolCard(activity, list, dp, dialog, "≡", "#94A3B8",
+                "View Core Logs & Clear Cache",
+                "Inspect core.log (last 120 lines) or clear WebView cache", "Logs",
+                new Runnable() { public void run() { showLogsOrCacheMenu(activity); } });
+        addToolCard(activity, list, dp, dialog, "★", "#0EA5E9",
+                "GitHub Update (OTA)",
+                "Check changelog & download/install APK directly in-app",
+                "v" + BuildConfig.APP_VERSION_NAME,
+                new Runnable() { public void run() { UpdateChecker.checkNow(activity, true); } });
+
+        dialog.show();
+    }
+
+    private static void addSectionHeader(Context ctx, LinearLayout parent, int dp, String label) {
+        TextView tv = new TextView(ctx);
+        tv.setText(label);
+        tv.setTextColor(Color.parseColor("#38BDF8"));
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        tv.setTypeface(null, Typeface.BOLD);
+        tv.setPadding(4 * dp, 10 * dp, 4 * dp, 5 * dp);
+        parent.addView(tv);
+    }
+
+    private static void addToolCard(
+            Context ctx, LinearLayout parent, int dp, final AlertDialog dialog,
+            String iconGlyph, String accentHex, String titleText, String subtitleText,
+            String badgeText, final Runnable action) {
+
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(11 * dp, 10 * dp, 11 * dp, 10 * dp);
+
+        GradientDrawable cbg = new GradientDrawable();
+        cbg.setColor(Color.parseColor("#1E293B"));
+        cbg.setCornerRadius(12 * dp);
+        cbg.setStroke(dp, Color.parseColor("#334155"));
+        card.setBackground(cbg);
+
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        clp.bottomMargin = 7 * dp;
+        card.setLayoutParams(clp);
+
+        // Colored icon badge
+        TextView icon = new TextView(ctx);
+        icon.setText(iconGlyph);
+        icon.setTextColor(Color.WHITE);
+        icon.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        icon.setGravity(Gravity.CENTER);
+        GradientDrawable ibg = new GradientDrawable();
+        ibg.setColor(Color.parseColor(accentHex));
+        ibg.setCornerRadius(9 * dp);
+        icon.setBackground(ibg);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(34 * dp, 34 * dp);
+        ilp.rightMargin = 11 * dp;
+        icon.setLayoutParams(ilp);
+        card.addView(icon);
+
+        // Text column
+        LinearLayout textCol = new LinearLayout(ctx);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView title = new TextView(ctx);
+        title.setText(titleText);
+        title.setTextColor(Color.parseColor("#F8FAFC"));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        title.setTypeface(null, Typeface.BOLD);
+        textCol.addView(title);
+
+        TextView sub = new TextView(ctx);
+        sub.setText(subtitleText);
+        sub.setTextColor(Color.parseColor("#94A3B8"));
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        sub.setPadding(0, 2 * dp, 0, 0);
+        textCol.addView(sub);
+        card.addView(textCol);
+
+        // Right pill badge
+        if (badgeText != null && !badgeText.isEmpty()) {
+            TextView pill = new TextView(ctx);
+            pill.setText(badgeText);
+            pill.setTextColor(Color.parseColor("#E2E8F0"));
+            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            pill.setTypeface(null, Typeface.BOLD);
+            pill.setPadding(8 * dp, 4 * dp, 8 * dp, 4 * dp);
+            GradientDrawable pbg = new GradientDrawable();
+            pbg.setColor(Color.parseColor("#0F172A"));
+            pbg.setCornerRadius(8 * dp);
+            pbg.setStroke(dp, Color.parseColor("#475569"));
+            pill.setBackground(pbg);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            plp.leftMargin = 8 * dp;
+            pill.setLayoutParams(plp);
+            card.addView(pill);
+        }
+
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                action.run();
+            }
+        });
+        parent.addView(card);
+    }
+
+    private static void showLogsOrCacheMenu(final MainActivity activity) {
         new AlertDialog.Builder(activity)
-                .setTitle("Antigravity Mod Tools")
-                .setItems(items, new DialogInterface.OnClickListener() {
+                .setTitle("Diagnostics & Maintenance")
+                .setItems(new String[]{
+                        "View Core Logs (core.log)",
+                        "System Health & Storage Cleanup",
+                        "Clear WebView Cache & Reload"
+                }, new DialogInterface.OnClickListener() {
                     @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        switch (which) {
-                            case 0:
-                                SkillManagerDialog.show(activity);
-                                break;
-                            case 1:
-                                showBackupOptions(activity);
-                                break;
-                            case 2:
-                                showRestorePicker(activity);
-                                break;
-                            case 3:
-                                showGitSyncDialog(activity);
-                                break;
-                            case 4:
-                                showSystemHealth(activity);
-                                break;
-                            case 5:
-                                showUiScalePicker(activity);
-                                break;
-                            case 6:
-                                showPowerAndBatteryDialog(activity);
-                                break;
-                            case 7:
-                                showProxyEnvDialog(activity);
-                                break;
-                            case 8:
-                                restartCore(activity);
-                                break;
-                            case 9:
-                                showCoreLogs(activity);
-                                break;
-                            case 10:
-                                activity.clearWebCacheAndReload();
-                                break;
-                            case 11:
-                                UpdateChecker.checkNow(activity, true);
-                                break;
-                            default:
-                                break;
-                        }
+                    public void onClick(DialogInterface d, int which) {
+                        if (which == 0) showCoreLogs(activity);
+                        else if (which == 1) showSystemHealth(activity);
+                        else activity.clearWebCacheAndReload();
                     }
                 })
                 .setNegativeButton("Close", null)
@@ -245,7 +429,7 @@ public final class ModToolsDialog {
                 long totalBytes = computeSize(filesDir);
                 long cacheBytes = computeSize(activity.getCacheDir());
                 String serverUrl = CoreRuntimeState.serverUrl != null ? CoreRuntimeState.serverUrl : "Not ready";
-                String rishStatus = checkRishStatus(filesDir);
+                String rishStatus = DeviceInfoDialog.probeShizuku(filesDir);
                 Runtime rt = Runtime.getRuntime();
                 long usedMemMb = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
                 long maxMemMb = rt.maxMemory() / (1024 * 1024);
@@ -563,23 +747,6 @@ public final class ModToolsDialog {
             }
         }
         return sum;
-    }
-
-    private static String checkRishStatus(File filesDir) {
-        try {
-            File rish = new File(filesDir, "usr/bin/rish");
-            if (!rish.exists()) return "Not installed";
-            Process p = new ProcessBuilder(rish.getAbsolutePath(), "-c", "id -u").start();
-            BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()));
-            String line = br.readLine();
-            br.close();
-            int code = p.waitFor();
-            return (code == 0 && line != null && !line.trim().isEmpty())
-                    ? "Active (uid=" + line.trim() + ")"
-                    : "Not running";
-        } catch (Exception e) {
-            return "Unavailable";
-        }
     }
 
     private static String formatMb(long bytes) {

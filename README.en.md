@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-identifiers--network-ports)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,21 @@ No PRoot, chroot, or virtualization overhead:
 
 ---
 
-## 2. What's New in Antigravity Mod v3.2 (Core `2.43.1`)
+## 2. What's New in Antigravity Mod v3.3 (Core `2.43.1`)
 
-### New in v3.1 – v3.2:
+### New in v3.3:
+* **Redesigned Visual Mod Tools Dashboard:** modern card-based layout grouped by category (`Skills & Sync`, `Backup & Data`, `Display, Power & Shizuku`, `System, Core & OTA`) with colored icon badges, subtitles, and live status pills (`ON/OFF`, `100%`, `Modded/Classic`, `v3.3`).
+* **Upgraded In-App OTA Updater with Markdown Changelog:** renders GitHub Release Markdown cleanly (headings, bold, bullets, inline code) and downloads APKs directly inside the app with live progress + `MB/s` speed and automatic Android installer launch (no browser bounce).
+* **Pre-bundled `neo-tokyo-cyber` & `wild-west-frontier` Themes:** automatically installed into `~/.gemini/config/plugins/` on first boot before core startup.
+* **Expanded General Settings (`Settings → General`):**
+  * **Shizuku (ADB Shell)** connect/status button (`uid=2000` check + quick launch).
+  * **Device Info** card (CPU/ABI, RAM, Storage, Android API, Core/Port, Shizuku status + Copy Info).
+  * **Expanded Quick Skills**: install individual skills, browse by category, install single custom skills from any raw `SKILL.md` URL, manage/uninstall installed skills, and **Clean Junk Skills**.
+* **Switchable Desktop Mode Layout (Modded ↔ Classic) & Mobile `+ New` Chat:**
+  * Toggle between **Optimized (860px Modded)** and **Original (Classic)** Desktop layouts in *Appearance* or *Mod Tools*.
+  * Added a quick **`+ New` Conversation** button in Mobile mode matching Desktop UX.
+
+### Highlights from v3.1 – v3.2:
 * **Quick Skills Installer & Junk Cleaner (`Settings → General → Quick Skills`):**
   * 1-tap catalog of 17+ curated skills: **Code & Web** (`Node.js`, `Python`, `HTML/CSS`, `PHP/Laravel`, `Rust`, `Java/Spring`, `TypeScript/React`, `Go`), **Databases & Cloud** (`MySQL`, `PostgreSQL`, `MongoDB`, `Firebase`, `Docker`), **GitHub Actions**, **Google Gemini & DemoLab** (synced from `google-gemini` on GitHub), **Android**, and **Security Audit**.
   * **Clean Junk Skills (`Dọn skill rác`)**: scans for broken/empty, duplicate, or oversized token-heavy skills and asks for explicit confirmation before deleting.
@@ -88,7 +100,7 @@ No PRoot, chroot, or virtualization overhead:
   * **Restored `Customizations` (`Trình bổ trợ`) in Settings (⚙️):** removes the two filters that hid `"Customizations"` when the new Plugins flag is enabled (`YGc()` and the Settings nav list), restoring the **Token Usage** breakdown (Rules / Skills / Subagents / MCP Tools) and the full Skills/Rules/MCP list directly inside Settings.
 * **Automated GitHub Actions CI/CD (`.github/workflows/build-and-release.yml`):**
   * Automatically fetches the latest Linux ARM64 `antigravity-app` package from Google's official APT repository (avoiding Git's 100 MB per-file limit).
-  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.2.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
+  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.3.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
 
 ---
 

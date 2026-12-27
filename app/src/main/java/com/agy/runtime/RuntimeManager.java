@@ -86,6 +86,7 @@ public final class RuntimeManager {
      */
     public synchronized void installCore() {
         CoreInstaller.installCore(this);
+        BundledThemesInstaller.installIfNeeded(appContext);
     }
 
     /**

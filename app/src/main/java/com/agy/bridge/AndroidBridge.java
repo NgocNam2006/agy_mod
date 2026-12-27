@@ -143,6 +143,42 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public void connectShizuku(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.openShizukuConnector();
+        }
+    }
+
+    @JavascriptInterface
+    public void openDeviceInfo(String token) {
+        if (!matchesNativeBridgeToken(token)) {
+            return;
+        }
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.openDeviceInfo();
+        }
+    }
+
+    @JavascriptInterface
+    public boolean isDesktopLayoutModded() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);
+    }
+
+    @JavascriptInterface
+    public void setDesktopLayoutModded(boolean modded) {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) {
+            act.setDesktopLayoutModded(modded);
+        }
+    }
+
+    @JavascriptInterface
     public String getAppVersion() {
         return com.agy.BuildConfig.APP_VERSION_NAME;
     }

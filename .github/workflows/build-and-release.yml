@@ -14,9 +14,9 @@ on:
         required: false
         default: '2.43.1'
       tag_name:
-        description: 'Release Tag (e.g. v3.2-core-2.43.1)'
+        description: 'Release Tag (e.g. v3.3-core-2.43.1)'
         required: false
-        default: 'v3.2-core-2.43.1'
+        default: 'v3.3-core-2.43.1'
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -179,27 +179,28 @@ jobs:
       - name: Compute Cryptographic Checksums
         run: |
           cd dist
-          mv antigravity.apk antigravity-mod-3.2.apk
-          sha256sum antigravity-mod-3.2.apk > SHA256SUMS.txt
+          mv antigravity.apk antigravity-mod-3.3.apk
+          sha256sum antigravity-mod-3.3.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.2-core-2.43.1' }}
-          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.2') }}
+          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.3-core-2.43.1' }}
+          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.3') }}
           draft: ${{ github.event.inputs.draft || false }}
           prerelease: ${{ github.event.inputs.prerelease || false }}
           make_latest: true
           files: |
-            dist/antigravity-mod-3.2.apk
+            dist/antigravity-mod-3.3.apk
             dist/SHA256SUMS.txt
           body: |
-            ### Antigravity Mod (`com.agy.mod`) v3.2 — Core & Web UI `2.43.1`
-            - **`antigravity-mod-3.2.apk`** — Signed with permanent Release Keystore (`agyy-mod`), package `com.agy.mod`, port `45167`
-            - **Quick Skills Installer & Junk Cleaner** (Settings → General → **Quick Skills**): 1-tap install for Node.js, Python, HTML/CSS, PHP, MySQL, PostgreSQL, MongoDB, Firebase, Rust, Java, TypeScript/React, Go, Docker, GitHub, Google Gemini DemoLab, Android, Security Audit + interactive confirmation **Clean Junk Skills (Dọn skill rác)**
-            - **GitHub Update (OTA)** (Settings → General → **GitHub Update (OTA)**): in-app APK download with progress bar & Android Package Installer launch
-            - **Spacious Desktop Mode**: fixed cramped sidebar/tab layout on portrait phones with dynamic 860px desktop viewport scaling + smooth tab bar scrolling
-            - **Mod Tools Suite** (Settings → Appearance → **Mod Tools**): multi-snapshot `.tar.gz` Backup/Restore (with optional chat history), 1-tap Git Sync for skills & rules, UI Scale (`85%–125%`), Keep Screen On + Battery Unrestricted shortcut, System Health & Storage monitor, Proxy/Env vars editor, Restart Core, View/Copy `core.log`, Clear Cache
-            - **Android Native Integrations**: App Shortcuts (long-press launcher icon), Android Share Sheet (`ACTION_SEND` text & images), Notification Quick Actions, and Smart Doze Watchdog auto-recovery
+            ### Antigravity Mod (`com.agy.mod`) v3.3 — Core & Web UI `2.43.1`
+            - **`antigravity-mod-3.3.apk`** — Signed with permanent Release Keystore (`agyy-mod`), package `com.agy.mod`, port `45167`
+            - **Redesigned Visual Mod Tools Dashboard**: modern card-based UI grouped by category with colored icon badges, subtitles, and live status pills (`ON/OFF`, `100%`, `Modded/Classic`, `v3.3`)
+            - **Upgraded OTA Updater**: sleek custom dialog with formatted **Markdown** release notes and **pure in-app APK download** (live progress bar + MB/s speed + automatic Android installer, no browser bounce)
+            - **Bundled Custom Themes**: pre-installed `neo-tokyo-cyber` and `wild-west-frontier` theme plugins automatically unpacked on first boot
+            - **Settings → General upgrades**: added **Shizuku (ADB Shell)** connect/status button, **Device Info (Thông tin thiết bị)** card, expanded **Quick Skills** (individual skill install, category browser, custom `SKILL.md` URL install, installed manager & Junk Cleaner), and **GitHub Update (OTA)**
+            - **Switchable Desktop Mode Layout**: toggle between **Optimized (Modded 860px)** and **Original (Classic)** Desktop layouts in Settings → Appearance or Mod Tools
+            - **Mobile Quick New Conversation (`+ New`)**: instant new chat button on Mobile mode matching Desktop UX
             - **`SHA256SUMS.txt`** — SHA-256 checksums

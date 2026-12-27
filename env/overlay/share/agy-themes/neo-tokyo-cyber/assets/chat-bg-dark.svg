@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glowMagenta" cx="84%" cy="14%" r="58%">
+      <stop offset="0%" stop-color="#FF00AA" stop-opacity="0.38"/>
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0F0626" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="14%" cy="84%" r="60%">
+      <stop offset="0%" stop-color="#00F5FF" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#3B82F6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0F0626" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowYellow" cx="50%" cy="94%" r="44%">
+      <stop offset="0%" stop-color="#FFE600" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#FF2E97" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#0F0626" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rainCyan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00F5FF" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#00F5FF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="rainMagenta" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF2E97" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#FF2E97" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#FDE047" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="rainYellow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE600" stop-opacity="0"/>
+      <stop offset="65%" stop-color="#FFE600" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="horizonFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF2E97" stop-opacity="0"/>
+      <stop offset="60%" stop-color="#A855F7" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#00F5FF" stop-opacity="0.28"/>
+    </linearGradient>
+    <pattern id="scanlines" width="4" height="6" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#00F5FF" fill-opacity="0.045"/>
+    </pattern>
+  </defs>
+
+  <style>
+    @keyframes breathe {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+    @keyframes rainFast {
+      0% { transform: translateY(-200px); opacity: 0; }
+      10% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateY(1060px); opacity: 0; }
+    }
+    @keyframes rainMed {
+      0% { transform: translateY(-220px); opacity: 0; }
+      12% { opacity: 0.95; }
+      88% { opacity: 0.95; }
+      100% { transform: translateY(1060px); opacity: 0; }
+    }
+    @keyframes moteRise {
+      0% { transform: translateY(60px) scale(0.8); opacity: 0; }
+      25% { opacity: 0.9; }
+      75% { opacity: 0.7; }
+      100% { transform: translateY(-220px) scale(1.25); opacity: 0; }
+    }
+    @keyframes gridGlow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.85; }
+    }
+    @keyframes ringSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .aura-a { animation: breathe 9s ease-in-out infinite; }
+    .aura-b { animation: breathe 11s ease-in-out -4s infinite; }
+    .aura-c { animation: breathe 13s ease-in-out -7s infinite; }
+    .r1 { animation: rainMed 6.2s linear infinite; }
+    .r2 { animation: rainFast 4.6s linear -1.8s infinite; }
+    .r3 { animation: rainMed 7.1s linear -3.4s infinite; }
+    .r4 { animation: rainFast 5.2s linear -0.9s infinite; }
+    .r5 { animation: rainMed 6.8s linear -4.8s infinite; }
+    .m1 { animation: moteRise 10s ease-in-out infinite; }
+    .m2 { animation: moteRise 13s ease-in-out -4s infinite; }
+    .m3 { animation: moteRise 9s ease-in-out -6s infinite; }
+    .grid-glow { animation: gridGlow 6s ease-in-out infinite; }
+    .holo-ring { transform-origin: 800px 450px; animation: ringSpin 60s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .aura-a, .aura-b, .aura-c, .r1, .r2, .r3, .r4, .r5,
+      .m1, .m2, .m3, .grid-glow, .holo-ring { animation: none !important; }
+    }
+  </style>
+
+  <!-- Rich synthwave violet base -->
+  <rect width="1600" height="900" fill="#0F0626"/>
+
+  <!-- Multi-color neon auras -->
+  <rect class="aura-a" width="1600" height="900" fill="url(#glowMagenta)"/>
+  <rect class="aura-b" width="1600" height="900" fill="url(#glowCyan)"/>
+  <rect class="aura-c" width="1600" height="900" fill="url(#glowYellow)"/>
+
+  <!-- Subtle rotating holographic orbital ring -->
+  <g class="holo-ring" fill="none" opacity="0.22">
+    <circle cx="800" cy="450" r="340" stroke="#00F5FF" stroke-width="1.2" stroke-dasharray="28 18 6 18"/>
+    <circle cx="800" cy="450" r="356" stroke="#FF2E97" stroke-width="1" stroke-dasharray="10 26"/>
+  </g>
+
+  <!-- Glowing synthwave horizon grid -->
+  <g class="grid-glow" fill="none" stroke-width="1.2">
+    <path stroke="#FF2E97" stroke-opacity="0.28" d="M0 748 L1600 748 M0 784 L1600 784 M0 830 L1600 830 M0 882 L1600 882"/>
+    <path stroke="#00F5FF" stroke-opacity="0.26" d="M800 730 L60 900 M800 730 L340 900 M800 730 L580 900 M800 730 L800 900 M800 730 L1020 900 M800 730 L1260 900 M800 730 L1540 900"/>
+  </g>
+  <rect y="730" width="1600" height="170" fill="url(#horizonFade)"/>
+
+  <!-- Vivid multi-color neon rain -->
+  <g transform="skewX(-8)" opacity="0.72">
+    <rect class="r1" x="110" y="0" width="1.8" height="125" fill="url(#rainCyan)"/>
+    <rect class="r2" x="250" y="0" width="1.6" height="95" fill="url(#rainMagenta)"/>
+    <rect class="r3" x="410" y="0" width="1.8" height="135" fill="url(#rainYellow)"/>
+    <rect class="r4" x="590" y="0" width="1.6" height="105" fill="url(#rainCyan)"/>
+    <rect class="r5" x="780" y="0" width="1.8" height="125" fill="url(#rainMagenta)"/>
+    <rect class="r2" x="980" y="0" width="1.6" height="100" fill="url(#rainCyan)"/>
+    <rect class="r1" x="1170" y="0" width="1.8" height="130" fill="url(#rainMagenta)"/>
+    <rect class="r4" x="1350" y="0" width="1.6" height="110" fill="url(#rainYellow)"/>
+    <rect class="r3" x="1510" y="0" width="1.8" height="120" fill="url(#rainCyan)"/>
+    <rect class="r5" x="1640" y="0" width="1.5" height="95" fill="url(#rainMagenta)"/>
+  </g>
+
+  <!-- Luminous cyber sparks -->
+  <g>
+    <circle class="m1" cx="180" cy="690" r="2.8" fill="#00F5FF" fill-opacity="0.8"/>
+    <circle class="m2" cx="380" cy="780" r="2.4" fill="#FF2E97" fill-opacity="0.8"/>
+    <circle class="m3" cx="640" cy="820" r="2.2" fill="#FFE600" fill-opacity="0.78"/>
+    <circle class="m1" cx="1160" cy="710" r="2.8" fill="#00FFA3" fill-opacity="0.78"/>
+    <circle class="m2" cx="1390" cy="650" r="2.6" fill="#FF2E97" fill-opacity="0.82"/>
+    <circle class="m3" cx="1480" cy="790" r="2.2" fill="#00F5FF" fill-opacity="0.78"/>
+  </g>
+
+  <!-- CRT scanlines -->
+  <rect width="1600" height="900" fill="url(#scanlines)"/>
+</svg>

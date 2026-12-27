@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skySunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E0B36"/>
+      <stop offset="22%" stop-color="#5B144A"/>
+      <stop offset="44%" stop-color="#C82838"/>
+      <stop offset="64%" stop-color="#F76B1C"/>
+      <stop offset="82%" stop-color="#FFB703"/>
+      <stop offset="100%" stop-color="#1C0C08"/>
+    </linearGradient>
+    <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBE6" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#FFD166" stop-opacity="0.98"/>
+      <stop offset="78%" stop-color="#FF7B00" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#FF4D00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFB703" stop-opacity="0.58"/>
+      <stop offset="50%" stop-color="#FF5400" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF5400" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mesaFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7B2049"/>
+      <stop offset="100%" stop-color="#3E1128"/>
+    </linearGradient>
+    <linearGradient id="mesaMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5A1A18"/>
+      <stop offset="100%" stop-color="#290D0A"/>
+    </linearGradient>
+    <linearGradient id="mesaNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#260D09"/>
+      <stop offset="100%" stop-color="#1C0C08"/>
+    </linearGradient>
+    <linearGradient id="rayGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FFE699" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#FF7B00" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="emberG" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF3B0" stop-opacity="1"/>
+      <stop offset="55%" stop-color="#FFB703" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#FF5400" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <style>
+    @keyframes raysSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.07); opacity: 1; }
+    }
+    @keyframes cloudDrift {
+      0% { transform: translateX(-120px); }
+      100% { transform: translateX(120px); }
+    }
+    @keyframes hawkGlideA {
+      0% { transform: translate(-220px, 40px) scale(0.85); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translate(620px, -70px) scale(1.05); opacity: 0; }
+    }
+    @keyframes hawkGlideB {
+      0% { transform: translate(260px, 20px) scale(0.75); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.8; }
+      100% { transform: translate(-540px, -60px) scale(0.95); opacity: 0; }
+    }
+    @keyframes emberUp {
+      0% { transform: translate(0px, 20px) scale(0.7); opacity: 0; }
+      18% { opacity: 0.95; }
+      80% { opacity: 0.7; }
+      100% { transform: translate(55px, -340px) scale(1.2); opacity: 0; }
+    }
+    @keyframes lanternFlicker {
+      0%, 100% { opacity: 0.65; }
+      35% { opacity: 1; }
+      60% { opacity: 0.78; }
+      80% { opacity: 0.98; }
+    }
+    @keyframes starGlow {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+    @keyframes millSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .sun-rays { transform-origin: 800px 355px; animation: raysSpin 90s linear infinite; }
+    .sun-halo { transform-origin: 800px 355px; animation: sunPulse 7s ease-in-out infinite; }
+    .cloud-a { animation: cloudDrift 28s ease-in-out alternate infinite; }
+    .cloud-b { animation: cloudDrift 34s ease-in-out alternate-reverse infinite; }
+    .hawk-1 { animation: hawkGlideA 16s linear infinite; }
+    .hawk-2 { animation: hawkGlideB 20s linear -6s infinite; }
+    .e1 { animation: emberUp 6.5s ease-out infinite; }
+    .e2 { animation: emberUp 8.2s ease-out -2.2s infinite; }
+    .e3 { animation: emberUp 7.4s ease-out -4.6s infinite; }
+    .e4 { animation: emberUp 9.0s ease-out -1.1s infinite; }
+    .lantern { animation: lanternFlicker 3.2s ease-in-out infinite; }
+    .st1 { animation: starGlow 3.6s ease-in-out infinite; }
+    .st2 { animation: starGlow 4.8s ease-in-out -1.8s infinite; }
+    .windmill { transform-origin: 1032px 468px; animation: millSpin 12s linear infinite; }
+        @keyframes coronaPulse { 0% { transform: scale(0.92); opacity: 0.7; } 100% { transform: scale(1.45); opacity: 0; } }
+    @keyframes homeMeteor { 0% { transform: translate(-180px, -70px) rotate(20deg); opacity: 0; } 8% { opacity: 1; } 26% { transform: translate(420px, 160px) rotate(20deg); opacity: 0; } 100% { transform: translate(420px, 160px) rotate(20deg); opacity: 0; } }
+    @keyframes homeTumble { 0% { transform: translateX(520px) translateY(0px) rotate(0deg); opacity: 0; } 12% { opacity: 0.85; } 30% { transform: translateX(680px) translateY(-14px) rotate(210deg); } 55% { transform: translateX(850px) translateY(0px) rotate(420deg); } 78% { transform: translateX(1010px) translateY(-16px) rotate(620deg); } 90% { opacity: 0.85; } 100% { transform: translateX(1140px) translateY(0px) rotate(760deg); opacity: 0; } }
+    @keyframes homeWind { 0% { transform: translateX(-280px); opacity: 0; } 20% { opacity: 0.55; } 80% { opacity: 0.45; } 100% { transform: translateX(760px); opacity: 0; } }
+    .corona-1 { transform-origin: 800px 355px; animation: coronaPulse 4.2s ease-out infinite; }
+    .corona-2 { transform-origin: 800px 355px; animation: coronaPulse 4.2s ease-out -2.1s infinite; }
+    .hm-1 { animation: homeMeteor 6.5s linear infinite; }
+    .hm-2 { animation: homeMeteor 8.4s linear -3.4s infinite; }
+    .htumble { transform-origin: 0px 0px; animation: homeTumble 8.5s linear infinite; }
+    .hwind-1 { animation: homeWind 7.5s linear infinite; }
+    .hwind-2 { animation: homeWind 9.5s linear -3.8s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .sun-rays, .sun-halo, .cloud-a, .cloud-b, .hawk-1, .hawk-2,
+      .e1, .e2, .e3, .e4, .lantern, .st1, .st2, .windmill { animation: none !important; }
+    }
+  </style>
+
+  <!-- Blazing Technicolor Western sunset sky -->
+  <rect width="1600" height="900" fill="url(#skySunset)"/>
+
+  <!-- Twilight desert stars & turquoise zenith accents -->
+  <g fill="#FFF3B0">
+    <circle class="st1" cx="260" cy="70" r="2.2"/>
+    <circle class="st2" cx="480" cy="48" r="1.8"/>
+    <circle class="st1" cx="650" cy="92" r="2.4"/>
+    <circle class="st2" cx="940" cy="64" r="2.0"/>
+    <circle class="st1" cx="1140" cy="88" r="2.2"/>
+    <circle class="st2" cx="1360" cy="54" r="1.9"/>
+    <circle class="st1" cx="790" cy="42" r="1.7" fill="#48E5D8"/>
+    <circle class="st2" cx="1030" cy="112" r="1.8" fill="#48E5D8"/>
+  </g>
+
+  <!-- Rotating golden sunbeams -->
+  <g class="sun-rays" opacity="0.55">
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(30 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(60 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(90 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(120 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(150 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(210 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(240 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(300 800 355)"/>
+    <polygon points="800,355 755,-80 845,-80" fill="url(#rayGrad)" transform="rotate(330 800 355)"/>
+  </g>
+
+  <!-- Giant blazing desert sun -->
+  <circle class="sun-halo" cx="800" cy="355" r="260" fill="url(#sunHalo)"/>
+  <circle cx="800" cy="355" r="142" fill="url(#sunCore)"/>
+
+  <!-- Painted glowing desert clouds -->
+  <g class="cloud-a" opacity="0.65">
+    <path d="M180 220 Q250 185 330 205 Q410 175 495 210 Q560 200 610 225 L160 225 Z" fill="#FF7B54"/>
+    <path d="M980 185 Q1060 150 1160 175 Q1250 148 1340 182 Q1400 175 1445 198 L955 198 Z" fill="#FF9F1C"/>
+  </g>
+  <g class="cloud-b" opacity="0.5">
+    <path d="M460 155 Q540 128 630 148 Q700 132 765 162 L440 162 Z" fill="#2EC4B6"/>
+    <path d="M840 250 Q920 225 1010 245 Q1080 232 1140 258 L820 258 Z" fill="#FFB703"/>
+  </g>
+
+  <!-- Soaring desert hawks -->
+  <g class="hawk-1" fill="none" stroke="#2B0A16" stroke-width="3" stroke-linecap="round">
+    <path d="M560 230 Q572 216 584 228 Q596 216 608 230"/>
+    <path d="M620 252 Q629 242 638 250 Q647 242 656 252" stroke-width="2.2"/>
+  </g>
+  <g class="hawk-2" fill="none" stroke="#2B0A16" stroke-width="2.6" stroke-linecap="round">
+    <path d="M940 200 Q950 188 960 198 Q970 188 980 200"/>
+  </g>
+
+  <!-- Far Monument Valley mesas -->
+  <path d="M0 510 L95 510 L135 415 L255 415 L295 495 L455 495 L495 435 L580 435 L615 510 L985 510 L1025 410 L1145 410 L1185 495 L1330 495 L1375 430 L1495 430 L1535 510 L1600 510 L1600 900 L0 900 Z" fill="url(#mesaFar)"/>
+
+  <!-- Mid canyon ridge + frontier wooden windmill -->
+  <path d="M0 575 Q220 535 440 565 L510 515 L635 515 L690 565 Q800 545 920 565 L990 520 L1115 520 L1180 570 Q1390 540 1600 575 L1600 900 L0 900 Z" fill="url(#mesaMid)"/>
+
+  <!-- Distant wooden frontier windmill & glowing saloon lanterns -->
+  <g fill="#260D09">
+    <polygon points="1024,522 1030,468 1034,468 1040,522"/>
+    <line x1="1026" y1="498" x2="1038" y2="498" stroke="#260D09" stroke-width="2"/>
+    <!-- Saloon building silhouette -->
+    <rect x="530" y="486" width="58" height="32"/>
+    <rect x="526" y="478" width="66" height="10"/>
+  </g>
+  <g class="windmill" stroke="#260D09" stroke-width="2.6" stroke-linecap="round">
+    <line x1="1032" y1="468" x2="1032" y2="444"/>
+    <line x1="1032" y1="468" x2="1032" y2="492"/>
+    <line x1="1032" y1="468" x2="1008" y2="468"/>
+    <line x1="1032" y1="468" x2="1056" y2="468"/>
+    <line x1="1032" y1="468" x2="1015" y2="451"/>
+    <line x1="1032" y1="468" x2="1049" y2="485"/>
+    <line x1="1032" y1="468" x2="1049" y2="451"/>
+    <line x1="1032" y1="468" x2="1015" y2="485"/>
+  </g>
+  <!-- Flickering warm saloon lanterns -->
+  <g class="lantern" fill="#FFD166">
+    <rect x="539" y="496" width="8" height="11" rx="1"/>
+    <rect x="555" y="496" width="8" height="11" rx="1"/>
+    <rect x="571" y="496" width="8" height="11" rx="1"/>
+  </g>
+
+  <!-- Hero foreground canyon ridge -->
+  <path d="M0 645 Q280 610 580 632 Q800 585 1020 632 Q1320 605 1600 645 L1600 900 L0 900 Z" fill="url(#mesaNear)"/>
+
+  <!-- Heroic Lone Cowboy on Horseback silhouette centered in front of the blazing sun -->
+  <g transform="translate(736, 488) scale(1.06)" fill="#180805">
+    <!-- Horse body & legs -->
+    <path d="M26 78 C30 62 52 56 76 58 C92 59 102 68 106 82 L114 124 L106 124 L98 92 L90 124 L82 124 L84 88 L56 88 L48 124 L40 124 L44 92 L32 124 L24 124 L30 88 Z"/>
+    <!-- Horse neck, head & flowing tail -->
+    <path d="M88 60 L108 32 L124 38 L120 46 L108 46 L98 68 Z"/>
+    <path d="M28 74 Q10 82 6 106 Q16 98 28 86 Z"/>
+    <!-- Cowboy torso & poncho -->
+    <path d="M52 58 L58 26 L78 28 L84 58 Z"/>
+    <path d="M56 32 Q40 44 36 58 L64 56 Z"/>
+    <!-- Cowboy Stetson hat & head -->
+    <circle cx="68" cy="18" r="8.5"/>
+    <ellipse cx="68" cy="12" rx="19" ry="3.8"/>
+    <path d="M57 12 Q60 1 68 2 Q76 1 79 12 Z"/>
+    <!-- Reins -->
+    <line x1="78" y1="42" x2="115" y2="42" stroke="#180805" stroke-width="1.6"/>
+  </g>
+
+  <!-- Classic Saguaro Cacti silhouettes -->
+  <g fill="#180805">
+    <!-- Left Saguaro -->
+    <rect x="468" y="555" width="14" height="90" rx="7"/>
+    <path d="M468 595 L452 595 Q444 595 444 587 L444 568 Q444 561 451 561 Q458 561 458 568 L458 583 L468 583 Z"/>
+    <path d="M482 586 L496 586 Q504 586 504 578 L504 558 Q504 551 497 551 Q490 551 490 558 L490 574 L482 574 Z"/>
+    <!-- Right Saguaro -->
+    <rect x="1095" y="548" width="16" height="98" rx="8"/>
+    <path d="M1095 592 L1078 592 Q1070 592 1070 584 L1070 562 Q1070 555 1077 555 Q1084 555 1084 562 L1084 580 L1095 580 Z"/>
+    <path d="M1111 580 L1128 580 Q1136 580 1136 572 L1136 548 Q1136 541 1129 541 Q1122 541 1122 548 L1122 568 L1111 568 Z"/>
+  </g>
+
+  <!-- Rising glowing golden campfire embers -->
+  <g>
+    <circle class="e1" cx="560" cy="680" r="6" fill="url(#emberG)"/>
+    <circle class="e2" cx="690" cy="700" r="5" fill="url(#emberG)"/>
+    <circle class="e3" cx="840" cy="690" r="6.5" fill="url(#emberG)"/>
+    <circle class="e4" cx="970" cy="710" r="5.5" fill="url(#emberG)"/>
+    <circle class="e1" cx="1090" cy="670" r="5" fill="url(#emberG)"/>
+    <circle class="e3" cx="460" cy="695" r="4.8" fill="url(#emberG)"/>
+  </g>
+
+  <!-- Pulsing fiery sun corona rings -->
+  <circle class="corona-1" cx="800" cy="355" r="145" fill="none" stroke="#FFE699" stroke-width="3"/>
+  <circle class="corona-2" cx="800" cy="355" r="145" fill="none" stroke="#FF7B00" stroke-width="2.5"/>
+
+  <!-- Golden shooting stars across center sky -->
+  <g>
+    <rect class="hm-1" x="580" y="95" width="145" height="2.6" rx="1.3" fill="#FFF3B0"/>
+    <rect class="hm-2" x="720" y="155" width="125" height="2.2" rx="1.1" fill="#48E5D8"/>
+  </g>
+
+  <!-- Swirling golden & turquoise wind ribbons -->
+  <g fill="none" stroke-linecap="round">
+    <path class="hwind-1" d="M480 420 Q620 390 760 420 T1040 420" stroke="#FFE699" stroke-width="2.2" stroke-opacity="0.5"/>
+    <path class="hwind-2" d="M500 560 Q650 532 800 560 T1080 560" stroke="#48E5D8" stroke-width="2" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- Rolling tumbleweed across foreground ridge -->
+  <g transform="translate(0, 622)">
+    <g class="htumble" fill="none" stroke="#FFB703" stroke-width="2" stroke-opacity="0.82">
+      <circle cx="0" cy="0" r="14"/>
+      <path d="M-12 -5 Q0 -15 12 -3 M-13 4 Q0 15 13 3 M-5 -12 Q8 0 -4 13 M5 -12 Q-8 0 5 12"/>
+    </g>
+  </g>
+
+  <!-- Extra dense center campfire embers -->
+  <g>
+    <circle class="e1" cx="620" cy="700" r="7.5" fill="url(#emberG)"/>
+    <circle class="e2" cx="730" cy="720" r="8.0" fill="url(#emberG)"/>
+    <circle class="e3" cx="785" cy="680" r="6.8" fill="url(#emberG)"/>
+    <circle class="e4" cx="875" cy="715" r="8.2" fill="url(#emberG)"/>
+    <circle class="e1" cx="920" cy="690" r="7.0" fill="url(#emberG)"/>
+    <circle class="e2" cx="660" cy="650" r="5.5" fill="url(#emberG)"/>
+    <circle class="e3" cx="815" cy="645" r="6.2" fill="url(#emberG)"/>
+    <circle class="e4" cx="955" cy="660" r="5.8" fill="url(#emberG)"/>
+  </g>
+
+</svg>

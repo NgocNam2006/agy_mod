@@ -1,12 +1,28 @@
 package com.agy.ui;
 
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.text.Spannable;
+import android.text.SpannableStringBuilder;
+import android.text.style.BackgroundColorSpan;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StyleSpan;
+import android.text.style.TypefaceSpan;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.agy.BuildConfig;
@@ -22,20 +38,20 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * GitHub Releases OTA update checker & in-app APK downloader/installer for NgocNam2006/agy_mod.
- * Uses only Android framework APIs (no external libraries) and fails silently offline.
+ * Polished GitHub Releases OTA updater for NgocNam2006/agy_mod.
+ * Renders Markdown release notes cleanly and downloads/installs APKs directly
+ * inside the app via AppFileProvider (never bounces to an external browser).
  */
 public final class UpdateChecker {
 
     private static final String TAG = "UpdateChecker";
     private static final String LATEST_RELEASE_API =
             "https://api.github.com/repos/NgocNam2006/agy_mod/releases/latest";
-    private static final String RELEASES_PAGE =
-            "https://github.com/NgocNam2006/agy_mod/releases";
     private static final Pattern VERSION_RE = Pattern.compile("(\\d+(?:\\.\\d+)*)");
 
     private static volatile boolean checkedThisSession = false;
@@ -75,15 +91,15 @@ public final class UpdateChecker {
                     }
                     URL url = new URL(LATEST_RELEASE_API);
                     conn = (HttpURLConnection) url.openConnection();
-                    conn.setConnectTimeout(6000);
-                    conn.setReadTimeout(6000);
+                    conn.setConnectTimeout(7000);
+                    conn.setReadTimeout(7000);
                     conn.setRequestMethod("GET");
                     conn.setRequestProperty("Accept", "application/vnd.github+json");
                     conn.setRequestProperty("User-Agent", "AntigravityMod/" + BuildConfig.APP_VERSION_NAME);
 
                     if (conn.getResponseCode() != 200) {
                         if (showUpToDate) {
-                            showInfo(activity, "GitHub Update (OTA)",
+                            showSimpleDialog(activity, "GitHub Update (OTA)",
                                     "Cannot reach GitHub Releases (HTTP " + conn.getResponseCode() + ").");
                         }
                         return;
@@ -98,13 +114,13 @@ public final class UpdateChecker {
                     }
 
                     JSONObject json = new JSONObject(sb.toString());
-                    String tagName = json.optString("tag_name", "");
-                    String htmlUrl = json.optString("html_url", RELEASES_PAGE);
-                    String body = json.optString("body", "").trim();
+                    final String tagName = json.optString("tag_name", "");
+                    final String releaseName = json.optString("name", tagName);
+                    final String body = json.optString("body", "").trim();
 
-                    String downloadUrl = htmlUrl;
+                    String downloadUrl = "";
                     String apkFileName = "antigravity-mod-update.apk";
-                    boolean hasDirectApk = false;
+                    long apkSize = 0L;
                     JSONArray assets = json.optJSONArray("assets");
                     if (assets != null) {
                         for (int i = 0; i < assets.length(); i++) {
@@ -114,65 +130,44 @@ public final class UpdateChecker {
                                 if (!dl.isEmpty()) {
                                     downloadUrl = dl;
                                     apkFileName = a.optString("name", apkFileName);
-                                    hasDirectApk = true;
+                                    apkSize = a.optLong("size", 0L);
                                     break;
                                 }
                             }
                         }
                     }
 
-                    String remoteVer = extractVersion(tagName);
-                    String localVer = extractVersion(BuildConfig.APP_VERSION_NAME);
-                    if (remoteVer != null && localVer != null && compareVersions(remoteVer, localVer) > 0) {
-                        final String finalUrl = downloadUrl;
-                        final String finalApkName = apkFileName;
-                        final boolean canOta = hasDirectApk;
-                        final String title = "OTA Update Available: v" + remoteVer;
-                        final String msg = "Current version: v" + localVer
-                                + "\nLatest release: " + tagName
-                                + (body.isEmpty() ? "" : "\n\n" + trimNotes(body));
+                    final String remoteVer = extractVersion(tagName);
+                    final String localVer = extractVersion(BuildConfig.APP_VERSION_NAME);
+                    final String finalUrl = downloadUrl;
+                    final String finalApkName = apkFileName;
+                    final long finalSize = apkSize;
+
+                    if (remoteVer != null && localVer != null && compareVersions(remoteVer, localVer) > 0 && !finalUrl.isEmpty()) {
                         activity.runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
-                                if (activity.isFinishing()) {
-                                    return;
+                                if (!activity.isFinishing()) {
+                                    showStyledOtaDialog(activity, localVer, remoteVer, releaseName, body, finalUrl, finalApkName, finalSize, true);
                                 }
-                                AlertDialog.Builder b = new AlertDialog.Builder(activity)
-                                        .setTitle(title)
-                                        .setMessage(msg)
-                                        .setNegativeButton("Later", null);
-                                if (canOta) {
-                                    b.setPositiveButton("Download & Install OTA", new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface d, int w) {
-                                            downloadAndInstallOta(activity, finalUrl, finalApkName);
-                                        }
-                                    });
-                                    b.setNeutralButton("Browser", new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface d, int w) {
-                                            openUrl(activity, finalUrl);
-                                        }
-                                    });
-                                } else {
-                                    b.setPositiveButton("Open Release", new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface d, int w) {
-                                            openUrl(activity, finalUrl);
-                                        }
-                                    });
-                                }
-                                b.show();
                             }
                         });
                     } else if (showUpToDate) {
-                        showInfo(activity, "GitHub Update (OTA)",
-                                "You are running the latest version (v" + BuildConfig.APP_VERSION_NAME + ").");
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!activity.isFinishing()) {
+                                    showStyledOtaDialog(activity, localVer != null ? localVer : BuildConfig.APP_VERSION_NAME,
+                                            remoteVer != null ? remoteVer : BuildConfig.APP_VERSION_NAME,
+                                            releaseName, body, finalUrl, finalApkName, finalSize, false);
+                                }
+                            }
+                        });
                     }
                 } catch (Exception e) {
                     Log.d(TAG, "Update check skipped: " + e.getMessage());
                     if (showUpToDate) {
-                        showInfo(activity, "GitHub Update (OTA)", "Update check failed: " + e.getMessage());
+                        showSimpleDialog(activity, "GitHub Update (OTA)", "Update check failed: " + e.getMessage());
                     }
                 } finally {
                     if (conn != null) {
@@ -183,16 +178,212 @@ public final class UpdateChecker {
         }, "AgyUpdateChecker").start();
     }
 
-    @SuppressWarnings("deprecation")
+    private static void showStyledOtaDialog(
+            final MainActivity activity,
+            String localVer,
+            String remoteVer,
+            String releaseName,
+            String markdownBody,
+            final String apkUrl,
+            final String apkName,
+            long apkSize,
+            boolean hasUpdate) {
+
+        int dp = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 1, activity.getResources().getDisplayMetrics());
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(18 * dp, 16 * dp, 18 * dp, 8 * dp);
+
+        // Header banner card
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(14 * dp, 12 * dp, 14 * dp, 12 * dp);
+        GradientDrawable headerBg = new GradientDrawable();
+        headerBg.setColor(hasUpdate ? Color.parseColor("#1E293B") : Color.parseColor("#182230"));
+        headerBg.setCornerRadius(12 * dp);
+        headerBg.setStroke(dp, Color.parseColor(hasUpdate ? "#38BDF8" : "#334155"));
+        header.setBackground(headerBg);
+
+        TextView titleView = new TextView(activity);
+        titleView.setText(hasUpdate ? "OTA Update Available" : "Up to Date");
+        titleView.setTextColor(Color.WHITE);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        titleView.setTypeface(null, Typeface.BOLD);
+        header.addView(titleView);
+
+        TextView badgeRow = new TextView(activity);
+        String sizeStr = apkSize > 0 ? String.format("  •  %.1f MB", apkSize / (1024.0 * 1024.0)) : "";
+        badgeRow.setText(hasUpdate
+                ? ("v" + localVer + "  →  v" + remoteVer + sizeStr)
+                : ("Current: v" + localVer + "  (Latest: v" + remoteVer + ")"));
+        badgeRow.setTextColor(Color.parseColor(hasUpdate ? "#38BDF8" : "#4ADE80"));
+        badgeRow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        badgeRow.setTypeface(null, Typeface.BOLD);
+        badgeRow.setPadding(0, 4 * dp, 0, 0);
+        header.addView(badgeRow);
+
+        if (releaseName != null && !releaseName.isEmpty()) {
+            TextView sub = new TextView(activity);
+            sub.setText(releaseName);
+            sub.setTextColor(Color.parseColor("#CBD5E1"));
+            sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            sub.setPadding(0, 3 * dp, 0, 0);
+            header.addView(sub);
+        }
+
+        root.addView(header);
+
+        // Markdown changelog area
+        ScrollView scroll = new ScrollView(activity);
+        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 240 * dp);
+        scrollLp.topMargin = 12 * dp;
+        scroll.setLayoutParams(scrollLp);
+
+        TextView notesView = new TextView(activity);
+        notesView.setText(renderMarkdown(markdownBody.isEmpty() ? "_No release notes provided._" : markdownBody));
+        notesView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        notesView.setLineSpacing(3 * dp, 1.15f);
+        notesView.setPadding(4 * dp, 2 * dp, 4 * dp, 4 * dp);
+        scroll.addView(notesView);
+        root.addView(scroll);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
+                .setView(root);
+
+        if (hasUpdate && !apkUrl.isEmpty()) {
+            builder.setPositiveButton("Download & Install", new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface d, int w) {
+                    downloadAndInstallOta(activity, apkUrl, apkName);
+                }
+            });
+            builder.setNegativeButton("Later", null);
+        } else {
+            if (!apkUrl.isEmpty()) {
+                builder.setNeutralButton("Reinstall v" + remoteVer, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        downloadAndInstallOta(activity, apkUrl, apkName);
+                    }
+                });
+            }
+            builder.setPositiveButton("Close", null);
+        }
+        builder.show();
+    }
+
+    /** Lightweight Markdown renderer for GitHub Release notes (headings, bullets, bold, inline code, links). */
+    private static CharSequence renderMarkdown(String md) {
+        SpannableStringBuilder out = new SpannableStringBuilder();
+        String[] lines = md.replace("\r\n", "\n").split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.isEmpty()) {
+                out.append("\n");
+                continue;
+            }
+            boolean isHeading = false;
+            if (line.startsWith("### ")) {
+                line = line.substring(4).trim();
+                isHeading = true;
+            } else if (line.startsWith("## ")) {
+                line = line.substring(3).trim();
+                isHeading = true;
+            } else if (line.startsWith("# ")) {
+                line = line.substring(2).trim();
+                isHeading = true;
+            } else if (line.startsWith("- ") || line.startsWith("* ")) {
+                line = "•  " + line.substring(2).trim();
+            }
+
+            // Convert markdown links [label](url) -> label
+            line = line.replaceAll("\\[([^\\]]+)\\]\\([^\\)]+\\)", "$1");
+
+            int lineStart = out.length();
+            appendInlineMarkdown(out, line);
+            int lineEnd = out.length();
+
+            if (isHeading && lineEnd > lineStart) {
+                out.setSpan(new StyleSpan(Typeface.BOLD), lineStart, lineEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                out.setSpan(new RelativeSizeSpan(1.12f), lineStart, lineEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                out.setSpan(new ForegroundColorSpan(Color.parseColor("#38BDF8")), lineStart, lineEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            if (i < lines.length - 1) {
+                out.append("\n");
+            }
+        }
+        return out;
+    }
+
+    private static void appendInlineMarkdown(SpannableStringBuilder out, String text) {
+        Pattern token = Pattern.compile("(\\*\\*(.+?)\\*\\*|`([^`]+)`)");
+        Matcher m = token.matcher(text);
+        int last = 0;
+        while (m.find()) {
+            if (m.start() > last) {
+                out.append(text.substring(last, m.start()));
+            }
+            if (m.group(2) != null) {
+                int s = out.length();
+                out.append(m.group(2));
+                out.setSpan(new StyleSpan(Typeface.BOLD), s, out.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } else if (m.group(3) != null) {
+                int s = out.length();
+                out.append(" " + m.group(3) + " ");
+                out.setSpan(new TypefaceSpan("monospace"), s, out.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                out.setSpan(new BackgroundColorSpan(Color.parseColor("#2638BDF8")), s, out.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            last = m.end();
+        }
+        if (last < text.length()) {
+            out.append(text.substring(last));
+        }
+    }
+
     private static void downloadAndInstallOta(final MainActivity activity, final String urlStr, final String apkName) {
-        final ProgressDialog progress = new ProgressDialog(activity);
-        progress.setTitle("Downloading OTA Update");
-        progress.setMessage("Connecting to GitHub...");
-        progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
-        progress.setMax(100);
-        progress.setIndeterminate(true);
-        progress.setCancelable(false);
-        progress.show();
+        int dp = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 1, activity.getResources().getDisplayMetrics());
+
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(20 * dp, 16 * dp, 20 * dp, 12 * dp);
+
+        final TextView statusText = new TextView(activity);
+        statusText.setText("Connecting to GitHub...");
+        statusText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        box.addView(statusText);
+
+        final ProgressBar bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        bar.setIndeterminate(true);
+        LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        barLp.topMargin = 10 * dp;
+        bar.setLayoutParams(barLp);
+        box.addView(bar);
+
+        final TextView speedText = new TextView(activity);
+        speedText.setText(apkName);
+        speedText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        speedText.setGravity(Gravity.END);
+        speedText.setPadding(0, 6 * dp, 0, 0);
+        box.addView(speedText);
+
+        final AtomicBoolean cancelled = new AtomicBoolean(false);
+        final AlertDialog dlg = new AlertDialog.Builder(activity)
+                .setTitle("Downloading OTA Update")
+                .setView(box)
+                .setCancelable(false)
+                .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        cancelled.set(true);
+                    }
+                })
+                .show();
 
         new Thread(new Runnable() {
             @Override
@@ -231,30 +422,41 @@ public final class UpdateChecker {
                     final File outFile = new File(otaDir, apkName);
                     File tmpFile = new File(otaDir, apkName + ".part");
 
+                    long startMs = System.currentTimeMillis();
                     try (InputStream in = conn.getInputStream();
                          FileOutputStream out = new FileOutputStream(tmpFile)) {
-                        byte[] buf = new byte[16384];
+                        byte[] buf = new byte[32768];
                         long downloaded = 0;
-                        int lastPct = -1;
+                        long lastUiMs = 0;
                         int read;
                         while ((read = in.read(buf)) != -1) {
+                            if (cancelled.get()) {
+                                tmpFile.delete();
+                                return;
+                            }
                             out.write(buf, 0, read);
                             downloaded += read;
-                            if (total > 0) {
-                                final int pct = (int) ((downloaded * 100L) / total);
-                                if (pct != lastPct) {
-                                    lastPct = pct;
-                                    final long dlMb = downloaded / (1024 * 1024);
-                                    final long totMb = Math.max(1, total / (1024 * 1024));
-                                    activity.runOnUiThread(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            progress.setIndeterminate(false);
-                                            progress.setProgress(pct);
-                                            progress.setMessage(dlMb + " MB / " + totMb + " MB");
+                            long now = System.currentTimeMillis();
+                            if (now - lastUiMs >= 200 || downloaded == total) {
+                                lastUiMs = now;
+                                final long dl = downloaded;
+                                final double elapsedSec = Math.max(0.2, (now - startMs) / 1000.0);
+                                final double mbPerSec = (dl / (1024.0 * 1024.0)) / elapsedSec;
+                                final int pct = total > 0 ? (int) ((dl * 100L) / total) : 0;
+                                activity.runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if (total > 0) {
+                                            bar.setIndeterminate(false);
+                                            bar.setProgress(pct);
+                                            statusText.setText(String.format("%.1f MB / %.1f MB (%d%%)",
+                                                    dl / (1024.0 * 1024.0), total / (1024.0 * 1024.0), pct));
+                                        } else {
+                                            statusText.setText(String.format("Downloaded %.1f MB...", dl / (1024.0 * 1024.0)));
                                         }
-                                    });
-                                }
+                                        speedText.setText(String.format("%.2f MB/s", mbPerSec));
+                                    }
+                                });
                             }
                         }
                     }
@@ -269,24 +471,25 @@ public final class UpdateChecker {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            try { progress.dismiss(); } catch (Exception ignored) {}
-                            launchApkInstaller(activity, outFile, urlStr);
+                            try { dlg.dismiss(); } catch (Exception ignored) {}
+                            launchApkInstaller(activity, outFile);
                         }
                     });
                 } catch (final Exception e) {
+                    if (cancelled.get()) return;
                     Log.w(TAG, "OTA download failed: " + e.getMessage());
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            try { progress.dismiss(); } catch (Exception ignored) {}
+                            try { dlg.dismiss(); } catch (Exception ignored) {}
                             if (activity.isFinishing()) return;
                             new AlertDialog.Builder(activity)
                                     .setTitle("OTA Download Failed")
-                                    .setMessage(e.getMessage() + "\n\nOpen download link in browser instead?")
-                                    .setPositiveButton("Open Browser", new DialogInterface.OnClickListener() {
+                                    .setMessage("Error: " + e.getMessage())
+                                    .setPositiveButton("Retry", new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface d, int w) {
-                                            openUrl(activity, urlStr);
+                                            downloadAndInstallOta(activity, urlStr, apkName);
                                         }
                                     })
                                     .setNegativeButton("Close", null)
@@ -302,7 +505,7 @@ public final class UpdateChecker {
         }, "AgyOtaDownloader").start();
     }
 
-    private static void launchApkInstaller(MainActivity activity, File apkFile, String fallbackUrl) {
+    private static void launchApkInstaller(MainActivity activity, File apkFile) {
         try {
             Uri uri = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                     ? AppFileProvider.getUriForFile(activity, apkFile)
@@ -313,12 +516,11 @@ public final class UpdateChecker {
             activity.startActivity(intent);
         } catch (Exception e) {
             Log.w(TAG, "APK installer launch failed: " + e.getMessage());
-            Toast.makeText(activity, "Opening in browser...", Toast.LENGTH_SHORT).show();
-            openUrl(activity, fallbackUrl);
+            Toast.makeText(activity, "Install failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
-    private static void showInfo(final MainActivity activity, final String title, final String msg) {
+    private static void showSimpleDialog(final MainActivity activity, final String title, final String msg) {
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -333,20 +535,8 @@ public final class UpdateChecker {
         });
     }
 
-    private static void openUrl(MainActivity activity, String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            activity.startActivity(intent);
-        } catch (Exception e) {
-            Log.w(TAG, "Failed to open update URL: " + e.getMessage());
-        }
-    }
-
     private static String extractVersion(String raw) {
-        if (raw == null) {
-            return null;
-        }
+        if (raw == null) return null;
         Matcher m = VERSION_RE.matcher(raw);
         return m.find() ? m.group(1) : null;
     }
@@ -371,9 +561,5 @@ public final class UpdateChecker {
         } catch (Exception e) {
             return 0;
         }
-    }
-
-    private static String trimNotes(String body) {
-        return body.length() > 450 ? body.substring(0, 450) + "..." : body;
     }
 }

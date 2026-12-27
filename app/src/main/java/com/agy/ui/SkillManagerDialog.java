@@ -2,7 +2,10 @@ package com.agy.ui;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.text.InputType;
 import android.util.Log;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import org.json.JSONArray;
@@ -12,12 +15,13 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Native Quick Skills installer & Junk Skill Cleaner dialog.
- * Backs onto $PREFIX/bin/agy-skills so skills are installed directly into
- * ~/.gemini/config/skills/<id>/SKILL.md and junk skills require explicit confirmation.
+ * Native Quick Skills installer (category/individual picker, custom URL installer,
+ * installed skills manager, and interactive Junk Skill Cleaner).
  */
 public final class SkillManagerDialog {
 
@@ -30,7 +34,45 @@ public final class SkillManagerDialog {
         if (activity == null || activity.isFinishing()) {
             return;
         }
-        Toast.makeText(activity, "Loading Quick Skills catalog...", Toast.LENGTH_SHORT).show();
+        final String[] modes = new String[]{
+                "Install Individual Skills (All 17+)",
+                "Browse by Category (Code / DB / GitHub / Gemini...)",
+                "Install Custom Skill from URL (SKILL.md)",
+                "Manage Installed Skills (View / Uninstall)",
+                "Clean Junk Skills (Scan & Confirm)"
+        };
+        new AlertDialog.Builder(activity)
+                .setTitle("Quick Skills Manager")
+                .setItems(modes, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        switch (which) {
+                            case 0:
+                                loadAndShowCatalog(activity, null);
+                                break;
+                            case 1:
+                                loadAndShowCategoryPicker(activity);
+                                break;
+                            case 2:
+                                showCustomUrlInstaller(activity);
+                                break;
+                            case 3:
+                                showInstalledSkillsManager(activity);
+                                break;
+                            case 4:
+                                showJunkCleaner(activity);
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+                })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private static void loadAndShowCatalog(final MainActivity activity, final String categoryFilter) {
+        Toast.makeText(activity, "Loading skills catalog...", Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -39,11 +81,180 @@ public final class SkillManagerDialog {
                     @Override
                     public void run() {
                         if (activity.isFinishing()) return;
-                        showCatalogDialog(activity, out);
+                        showCatalogDialog(activity, out, categoryFilter);
                     }
                 });
             }
         }, "agy-skills-list").start();
+    }
+
+    private static void loadAndShowCategoryPicker(final MainActivity activity) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String out = runCli(activity, "list");
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (activity.isFinishing()) return;
+                        try {
+                            JSONArray arr = new JSONArray(out);
+                            Set<String> cats = new LinkedHashSet<String>();
+                            for (int i = 0; i < arr.length(); i++) {
+                                String c = arr.getJSONObject(i).optString("category", "Other");
+                                if (!c.isEmpty()) cats.add(c);
+                            }
+                            final String[] catArr = cats.toArray(new String[0]);
+                            new AlertDialog.Builder(activity)
+                                    .setTitle("Select Skill Category")
+                                    .setItems(catArr, new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int which) {
+                                            showCatalogDialog(activity, out, catArr[which]);
+                                        }
+                                    })
+                                    .setNegativeButton("Back", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int w) {
+                                            show(activity);
+                                        }
+                                    })
+                                    .show();
+                        } catch (Exception e) {
+                            Toast.makeText(activity, "Failed to load categories", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+        }, "agy-skills-cats").start();
+    }
+
+    private static void showCustomUrlInstaller(final MainActivity activity) {
+        final EditText nameInput = new EditText(activity);
+        nameInput.setHint("Skill name (e.g. my-nextjs-skill)");
+        nameInput.setInputType(InputType.TYPE_CLASS_TEXT);
+
+        final EditText urlInput = new EditText(activity);
+        urlInput.setHint("https://raw.githubusercontent.com/.../SKILL.md");
+        urlInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(44, 20, 44, 8);
+        box.addView(nameInput);
+        box.addView(urlInput);
+
+        new AlertDialog.Builder(activity)
+                .setTitle("Install Single Skill from URL")
+                .setMessage("Download any raw SKILL.md directly into ~/.gemini/config/skills/:")
+                .setView(box)
+                .setPositiveButton("Install", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        final String name = nameInput.getText().toString().trim();
+                        final String url = urlInput.getText().toString().trim();
+                        if (name.isEmpty() || url.isEmpty()) {
+                            Toast.makeText(activity, "Please enter both name and URL", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        Toast.makeText(activity, "Downloading skill " + name + "...", Toast.LENGTH_SHORT).show();
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                final String res = runCli(activity, "install-url", name, url);
+                                activity.runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if (activity.isFinishing()) return;
+                                        new AlertDialog.Builder(activity)
+                                                .setTitle("Custom Skill")
+                                                .setMessage(res.isEmpty() ? "Done." : res)
+                                                .setPositiveButton("OK", null)
+                                                .show();
+                                    }
+                                });
+                            }
+                        }, "agy-skill-url").start();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private static void showInstalledSkillsManager(final MainActivity activity) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String out = runCli(activity, "installed");
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (activity.isFinishing()) return;
+                        try {
+                            JSONArray arr = new JSONArray(out);
+                            final int n = arr.length();
+                            if (n == 0) {
+                                new AlertDialog.Builder(activity)
+                                        .setTitle("Installed User Skills")
+                                        .setMessage("No custom skills installed in ~/.gemini/config/skills/ yet.")
+                                        .setPositiveButton("OK", null)
+                                        .show();
+                                return;
+                            }
+                            final String[] paths = new String[n];
+                            final String[] labels = new String[n];
+                            final boolean[] checked = new boolean[n];
+                            for (int i = 0; i < n; i++) {
+                                JSONObject o = arr.getJSONObject(i);
+                                paths[i] = o.getString("path");
+                                long kb = Math.max(1, o.optLong("size", 0) / 1024);
+                                labels[i] = o.optString("name", "?") + " (" + kb + " KB)";
+                                checked[i] = false;
+                            }
+                            new AlertDialog.Builder(activity)
+                                    .setTitle("Installed Skills (" + n + ") — Select to Uninstall")
+                                    .setMultiChoiceItems(labels, checked, new DialogInterface.OnMultiChoiceClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int which, boolean isChecked) {
+                                            checked[which] = isChecked;
+                                        }
+                                    })
+                                    .setPositiveButton("Uninstall Selected", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d, int w) {
+                                            final List<String> rm = new ArrayList<String>();
+                                            for (int i = 0; i < n; i++) {
+                                                if (checked[i]) rm.add(paths[i]);
+                                            }
+                                            if (rm.isEmpty()) return;
+                                            new Thread(new Runnable() {
+                                                @Override
+                                                public void run() {
+                                                    List<String> cmd = new ArrayList<String>();
+                                                    cmd.add("remove");
+                                                    cmd.addAll(rm);
+                                                    final String res = runCli(activity, cmd.toArray(new String[0]));
+                                                    activity.runOnUiThread(new Runnable() {
+                                                        @Override
+                                                        public void run() {
+                                                            Toast.makeText(activity,
+                                                                    res.isEmpty() ? "Uninstalled selected skills" : res,
+                                                                    Toast.LENGTH_LONG).show();
+                                                        }
+                                                    });
+                                                }
+                                            }, "agy-skill-uninst").start();
+                                        }
+                                    })
+                                    .setNegativeButton("Close", null)
+                                    .show();
+                        } catch (Exception e) {
+                            Toast.makeText(activity, "Failed to list installed skills", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+        }, "agy-skills-installed").start();
     }
 
     public static void showJunkCleaner(final MainActivity activity) {
@@ -66,26 +277,37 @@ public final class SkillManagerDialog {
         }, "agy-skills-scan").start();
     }
 
-    private static void showCatalogDialog(final MainActivity activity, String jsonOut) {
+    private static void showCatalogDialog(final MainActivity activity, String jsonOut, String categoryFilter) {
         try {
-            JSONArray arr = new JSONArray(jsonOut);
-            final int n = arr.length();
+            JSONArray rawArr = new JSONArray(jsonOut);
+            List<JSONObject> filtered = new ArrayList<JSONObject>();
+            for (int i = 0; i < rawArr.length(); i++) {
+                JSONObject o = rawArr.getJSONObject(i);
+                if (categoryFilter == null || categoryFilter.equalsIgnoreCase(o.optString("category", ""))) {
+                    filtered.add(o);
+                }
+            }
+            final int n = filtered.size();
             final String[] ids = new String[n];
             final String[] labels = new String[n];
             final boolean[] checked = new boolean[n];
 
             for (int i = 0; i < n; i++) {
-                JSONObject o = arr.getJSONObject(i);
+                JSONObject o = filtered.get(i);
                 ids[i] = o.getString("id");
                 String cat = o.optString("category", "");
                 String title = o.optString("title", ids[i]);
                 boolean inst = o.optBoolean("installed", false);
-                labels[i] = "[" + cat + "] " + title + (inst ? " (Installed)" : "");
+                labels[i] = (categoryFilter == null ? "[" + cat + "] " : "") + title + (inst ? " ✓" : "");
                 checked[i] = false;
             }
 
+            String dialogTitle = categoryFilter == null
+                    ? "Select Skills to Install"
+                    : "Category: " + categoryFilter;
+
             new AlertDialog.Builder(activity)
-                    .setTitle("Quick Skills Installer")
+                    .setTitle(dialogTitle)
                     .setMultiChoiceItems(labels, checked, new DialogInterface.OnMultiChoiceClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which, boolean isChecked) {

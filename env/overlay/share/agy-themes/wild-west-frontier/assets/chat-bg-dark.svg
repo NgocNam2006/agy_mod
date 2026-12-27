@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sunsetGlow" cx="50%" cy="94%" r="70%">
+      <stop offset="0%" stop-color="#FF7B00" stop-opacity="0.48"/>
+      <stop offset="42%" stop-color="#D92638" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#1C0C08" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="goldTop" cx="72%" cy="16%" r="55%">
+      <stop offset="0%" stop-color="#FFB703" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#FB5607" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#1C0C08" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="turqSky" cx="28%" cy="22%" r="56%">
+      <stop offset="0%" stop-color="#2EC4B6" stop-opacity="0.3"/>
+      <stop offset="55%" stop-color="#0D9488" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#1C0C08" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rayG" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FFB703" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FF5400" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="meteorGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#FFB703" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="canyonSil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A1D12" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#1C0C08" stop-opacity="0.92"/>
+    </linearGradient>
+    <radialGradient id="emberGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBE6" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#FFB703" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FF5400" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emberRed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE699" stop-opacity="1"/>
+      <stop offset="48%" stop-color="#FF4D00" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#D90429" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emberTurq" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="50%" stop-color="#48E5D8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#0D9488" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <style>
+    @keyframes auraPulse {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+    @keyframes spinRays {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes emberA {
+      0% { transform: translate(0px, 20px) scale(0.6); opacity: 0; }
+      12% { opacity: 1; }
+      78% { opacity: 0.85; }
+      100% { transform: translate(85px, -580px) scale(1.3); opacity: 0; }
+    }
+    @keyframes emberB {
+      0% { transform: translate(0px, 20px) scale(0.7); opacity: 0; }
+      14% { opacity: 0.95; }
+      80% { opacity: 0.75; }
+      100% { transform: translate(-75px, -620px) scale(1.2); opacity: 0; }
+    }
+    @keyframes emberC {
+      0% { transform: translate(0px, 20px) scale(0.65); opacity: 0; }
+      15% { opacity: 1; }
+      75% { opacity: 0.8; }
+      100% { transform: translate(35px, -680px) scale(1.1); opacity: 0; }
+    }
+    @keyframes meteorShoot {
+      0% { transform: translate(-220px, -90px) rotate(22deg); opacity: 0; }
+      8% { opacity: 1; }
+      24% { transform: translate(520px, 210px) rotate(22deg); opacity: 0; }
+      100% { transform: translate(520px, 210px) rotate(22deg); opacity: 0; }
+    }
+    @keyframes tumbleRoll {
+      0% { transform: translateX(460px) translateY(0px) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.75; }
+      25% { transform: translateX(640px) translateY(-14px) rotate(180deg); }
+      50% { transform: translateX(820px) translateY(0px) rotate(360deg); }
+      75% { transform: translateX(990px) translateY(-16px) rotate(540deg); }
+      88% { opacity: 0.75; }
+      100% { transform: translateX(1160px) translateY(0px) rotate(720deg); opacity: 0; }
+    }
+    @keyframes hawkFly {
+      0% { transform: translate(-240px, 30px); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.85; }
+      100% { transform: translate(560px, -85px); opacity: 0; }
+    }
+    @keyframes windSweep {
+      0% { transform: translateX(-340px); opacity: 0; }
+      20% { opacity: 0.55; }
+      80% { opacity: 0.45; }
+      100% { transform: translateX(920px); opacity: 0; }
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+    .aura-1 { animation: auraPulse 7s ease-in-out infinite; }
+    .aura-2 { animation: auraPulse 9s ease-in-out -3s infinite; }
+    .aura-3 { animation: auraPulse 8s ease-in-out -5s infinite; }
+    .rays { transform-origin: 800px 880px; animation: spinRays 70s linear infinite; }
+    .meteor-1 { animation: meteorShoot 7.5s linear infinite; }
+    .meteor-2 { animation: meteorShoot 9.5s linear -4.2s infinite; }
+    .tumble { transform-origin: 0px 0px; animation: tumbleRoll 9s linear infinite; }
+    .hawk-1 { animation: hawkFly 12s linear infinite; }
+    .hawk-2 { animation: hawkFly 15s linear -6s infinite; }
+    .w1 { animation: windSweep 8s linear infinite; }
+    .w2 { animation: windSweep 10.5s linear -3.5s infinite; }
+    .w3 { animation: windSweep 9.2s linear -6.2s infinite; }
+    .st1 { animation: starTwinkle 2.8s ease-in-out infinite; }
+    .st2 { animation: starTwinkle 3.8s ease-in-out -1.4s infinite; }
+    .st3 { animation: starTwinkle 3.2s ease-in-out -2.2s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .aura-1, .aura-2, .aura-3, .rays, .meteor-1, .meteor-2, .tumble,
+      .hawk-1, .hawk-2, .w1, .w2, .w3, .st1, .st2, .st3, circle { animation: none !important; }
+    }
+  </style>
+
+  <rect width="1600" height="900" fill="#1C0C08"/>
+  <rect class="aura-1" width="1600" height="900" fill="url(#sunsetGlow)"/>
+  <rect class="aura-2" width="1600" height="900" fill="url(#goldTop)"/>
+  <rect class="aura-3" width="1600" height="900" fill="url(#turqSky)"/>
+
+  <!-- Rotating horizon golden sunbeams -->
+  <g class="rays" opacity="0.45">
+    <polygon points="800,880 730,100 870,100" fill="url(#rayG)"/>
+    <polygon points="800,880 730,100 870,100" fill="url(#rayG)" transform="rotate(30 800 880)"/>
+    <polygon points="800,880 730,100 870,100" fill="url(#rayG)" transform="rotate(60 800 880)"/>
+    <polygon points="800,880 730,100 870,100" fill="url(#rayG)" transform="rotate(-30 800 880)"/>
+    <polygon points="800,880 730,100 870,100" fill="url(#rayG)" transform="rotate(-60 800 880)"/>
+  </g>
+
+  <!-- Twinkling desert stars (concentrated in center + sides) -->
+  <g fill="#FFF3B0">
+    <circle class="st1" cx="580" cy="88" r="2.6"/>
+    <circle class="st2" cx="670" cy="145" r="2.2" fill="#48E5D8"/>
+    <circle class="st3" cx="760" cy="72" r="2.8"/>
+    <circle class="st1" cx="850" cy="128" r="2.4" fill="#FFB703"/>
+    <circle class="st2" cx="930" cy="84" r="2.6"/>
+    <circle class="st3" cx="1010" cy="155" r="2.2" fill="#48E5D8"/>
+    <circle class="st1" cx="280" cy="110" r="2.2"/>
+    <circle class="st2" cx="1320" cy="105" r="2.4"/>
+  </g>
+
+  <!-- Shooting stars / golden meteors -->
+  <g>
+    <rect class="meteor-1" x="560" y="130" width="150" height="2.4" rx="1.2" fill="url(#meteorGrad)"/>
+    <rect class="meteor-2" x="720" y="210" width="130" height="2.0" rx="1" fill="url(#meteorGrad)"/>
+  </g>
+
+  <!-- Soaring hawks -->
+  <g class="hawk-1" fill="none" stroke="#FFB703" stroke-opacity="0.55" stroke-width="2.6" stroke-linecap="round">
+    <path d="M620 340 Q634 324 648 338 Q662 324 676 340"/>
+  </g>
+  <g class="hawk-2" fill="none" stroke="#48E5D8" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round">
+    <path d="M720 430 Q731 418 742 428 Q753 418 764 430"/>
+  </g>
+
+  <!-- Swirling desert wind ribbons -->
+  <g fill="none" stroke-linecap="round">
+    <path class="w1" d="M460 520 Q600 485 740 520 T1020 520" stroke="#FFB703" stroke-width="2.2" stroke-opacity="0.45"/>
+    <path class="w2" d="M480 650 Q640 618 800 650 T1100 650" stroke="#2EC4B6" stroke-width="2.0" stroke-opacity="0.4"/>
+    <path class="w3" d="M440 310 Q590 282 740 310 T1040 310" stroke="#FF6B1A" stroke-width="1.8" stroke-opacity="0.38"/>
+  </g>
+
+  <!-- Monument Valley canyon silhouettes -->
+  <path d="M0 845 L140 845 L175 785 L295 785 L335 840 L540 840 L590 785 L675 785 L715 842 L860 842 L900 792 L975 792 L1015 842 L1130 770 L1275 770 L1320 835 L1600 835 L1600 900 L0 900 Z" fill="url(#canyonSil)"/>
+
+  <!-- Rolling desert tumbleweed -->
+  <g transform="translate(0, 825)">
+    <g class="tumble" fill="none" stroke="#E9C46A" stroke-width="1.8" stroke-opacity="0.72">
+      <circle cx="0" cy="0" r="16"/>
+      <path d="M-14 -6 Q0 -18 14 -4 M-15 5 Q0 18 15 4 M-6 -14 Q10 0 -5 15 M6 -14 Q-10 0 6 14"/>
+    </g>
+  </g>
+
+  <!-- Dense rising campfire embers & turquoise sparks -->
+  <g>
+    <circle cx="560" cy="880" r="7.5" fill="url(#emberGold)" style="animation: emberA 4.8s ease-out -0.4s infinite;"/>
+    <circle cx="610" cy="900" r="5.5" fill="url(#emberRed)" style="animation: emberB 5.6s ease-out -2.1s infinite;"/>
+    <circle cx="655" cy="860" r="8.5" fill="url(#emberGold)" style="animation: emberC 4.4s ease-out -3.5s infinite;"/>
+    <circle cx="700" cy="895" r="6.0" fill="url(#emberTurq)" style="animation: emberA 6.2s ease-out -1.2s infinite;"/>
+    <circle cx="745" cy="875" r="9.0" fill="url(#emberGold)" style="animation: emberB 5.0s ease-out -4.0s infinite;"/>
+    <circle cx="790" cy="900" r="6.5" fill="url(#emberRed)" style="animation: emberA 4.6s ease-out -0.8s infinite;"/>
+    <circle cx="835" cy="865" r="8.0" fill="url(#emberGold)" style="animation: emberC 5.4s ease-out -2.9s infinite;"/>
+    <circle cx="880" cy="890" r="5.8" fill="url(#emberTurq)" style="animation: emberB 6.0s ease-out -4.7s infinite;"/>
+    <circle cx="925" cy="870" r="9.2" fill="url(#emberGold)" style="animation: emberA 4.7s ease-out -1.6s infinite;"/>
+    <circle cx="970" cy="900" r="6.8" fill="url(#emberRed)" style="animation: emberC 5.2s ease-out -3.3s infinite;"/>
+    <circle cx="1015" cy="880" r="7.2" fill="url(#emberGold)" style="animation: emberB 4.9s ease-out -0.2s infinite;"/>
+    <circle cx="1055" cy="895" r="5.5" fill="url(#emberRed)" style="animation: emberA 5.8s ease-out -2.5s infinite;"/>
+    <circle cx="680" cy="760" r="5.0" fill="url(#emberGold)" style="animation: emberB 5.1s ease-out -1.9s infinite;"/>
+    <circle cx="810" cy="780" r="6.2" fill="url(#emberRed)" style="animation: emberA 4.5s ease-out -3.8s infinite;"/>
+    <circle cx="940" cy="750" r="5.4" fill="url(#emberTurq)" style="animation: emberC 5.9s ease-out -0.6s infinite;"/>
+    <circle cx="180" cy="880" r="7.0" fill="url(#emberGold)" style="animation: emberA 5.5s ease-out -1.1s infinite;"/>
+    <circle cx="320" cy="890" r="6.0" fill="url(#emberRed)" style="animation: emberB 6.1s ease-out -3.0s infinite;"/>
+    <circle cx="450" cy="870" r="7.8" fill="url(#emberGold)" style="animation: emberC 5.0s ease-out -4.2s infinite;"/>
+    <circle cx="1180" cy="885" r="7.2" fill="url(#emberRed)" style="animation: emberA 5.4s ease-out -2.0s infinite;"/>
+    <circle cx="1320" cy="875" r="6.5" fill="url(#emberGold)" style="animation: emberB 5.9s ease-out -0.9s infinite;"/>
+    <circle cx="1460" cy="890" r="7.5" fill="url(#emberTurq)" style="animation: emberC 6.2s ease-out -3.7s infinite;"/>
+  </g>
+</svg>

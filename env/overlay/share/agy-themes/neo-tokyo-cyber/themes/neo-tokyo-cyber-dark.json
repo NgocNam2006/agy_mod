@@ -1,0 +1,62 @@
+{
+  "id": "neo-tokyo-cyber-dark",
+  "label": "Neo-Tokyo Cyber",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0F0626",
+    "foreground": "#F5F3FF",
+    "primary": "#FF2E97",
+    "primaryForeground": "#0A0318",
+    "codeForeground": "#FFE600",
+    "sidebar": "#180A3D",
+    "card": "#200E4D",
+    "homeGlow": "#FF00AA8A",
+    "border": "#00F5FF70",
+    "cardBorder": "#FF2E9794",
+    "link": "#00F5FF",
+    "success": "#00FFA3",
+    "warning": "#FFE600",
+    "error": "#FF3B6B",
+    "sidebarStrong": "#12062E",
+    "cardStrong": "#28115E",
+    "borderStrong": "#00F5FFAA",
+    "cardBorderStrong": "#FF2E97C4"
+  },
+  "syntax": {
+    "comment": "#A78BFA",
+    "punctuation": "#67E8F9",
+    "property": "#00F5FF",
+    "deleted": "#FF3B6B",
+    "inserted": "#00FFA3",
+    "tag": "#FF38A8",
+    "constant": "#FF77E9",
+    "number": "#FFE600",
+    "string": "#00FFA3",
+    "attrName": "#C084FC",
+    "builtin": "#38BDF8",
+    "operator": "#FF2E97",
+    "variable": "#F5F3FF",
+    "attrValue": "#2DD4BF",
+    "keyword": "#FF2E97",
+    "function": "#00F5FF",
+    "className": "#FFE600",
+    "regex": "#FB7185"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-endfield-animated.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-bg-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    },
+    "chatColumn": {
+      "src": "assets/chat-hud-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.95
+    }
+  }
+}

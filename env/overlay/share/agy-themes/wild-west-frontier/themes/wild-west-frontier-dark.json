@@ -1,0 +1,62 @@
+{
+  "id": "wild-west-frontier-dark",
+  "label": "Wild West Frontier",
+  "mode": "dark",
+  "seeds": {
+    "background": "#1C0C08",
+    "foreground": "#FFF6E5",
+    "primary": "#FFB703",
+    "primaryForeground": "#1A0A05",
+    "codeForeground": "#38E4D6",
+    "sidebar": "#2C120B",
+    "card": "#38170E",
+    "homeGlow": "#FF6B1A8C",
+    "border": "#FFB70370",
+    "cardBorder": "#2EC4B68A",
+    "link": "#48E5D8",
+    "success": "#52E39A",
+    "warning": "#FFD166",
+    "error": "#FF5A5F",
+    "sidebarStrong": "#220D07",
+    "cardStrong": "#441C11",
+    "borderStrong": "#FFB703B0",
+    "cardBorderStrong": "#2EC4B6BF"
+  },
+  "syntax": {
+    "comment": "#C49A76",
+    "punctuation": "#E9C46A",
+    "property": "#48E5D8",
+    "deleted": "#FF5A5F",
+    "inserted": "#52E39A",
+    "tag": "#FF7B54",
+    "constant": "#FFB703",
+    "number": "#FFD166",
+    "string": "#80ED99",
+    "attrName": "#F4A261",
+    "builtin": "#38BDF8",
+    "operator": "#FF8C42",
+    "variable": "#FFF6E5",
+    "attrValue": "#80ED99",
+    "keyword": "#FF5A5F",
+    "function": "#48E5D8",
+    "className": "#FFB703",
+    "regex": "#F4A261"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-hutao-animated.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-bg-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chatColumn": {
+      "src": "assets/chat-hud-dark.svg",
+      "rendering": "auto",
+      "opacity": 1
+    }
+  }
+}

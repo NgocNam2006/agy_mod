@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="lightRailL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0.15"/>
+      <stop offset="25%" stop-color="#06B6D4" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#9333EA" stop-opacity="0.52"/>
+      <stop offset="80%" stop-color="#EC4899" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="lightRailR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.18"/>
+      <stop offset="25%" stop-color="#EC4899" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#9333EA" stop-opacity="0.52"/>
+      <stop offset="80%" stop-color="#06B6D4" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="lightPulseC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#0284C7" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#9333EA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lightPulseM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EC4899" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#D90368" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    @keyframes scanDownL {
+      0% { transform: translateY(-200px); opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateY(1080px); opacity: 0; }
+    }
+    @keyframes scanUpL {
+      0% { transform: translateY(1080px); opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateY(-200px); opacity: 0; }
+    }
+    @keyframes hudPulseL {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    .p-down { animation: scanDownL 7s ease-in-out infinite; }
+    .p-up { animation: scanUpL 8.5s ease-in-out -3s infinite; }
+    .b-a { animation: hudPulseL 3.2s ease-in-out infinite; }
+    .b-b { animation: hudPulseL 4s ease-in-out -1.8s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .p-down, .p-up, .b-a, .b-b { animation: none !important; }
+    }
+  </style>
+
+  <!-- Vibrant hologram edge rails -->
+  <line x1="2" y1="20" x2="2" y2="980" stroke="url(#lightRailL)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  <line x1="998" y1="20" x2="998" y2="980" stroke="url(#lightRailR)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+
+  <!-- Animated holo pulses -->
+  <rect class="p-down" x="0" y="0" width="4" height="165" fill="url(#lightPulseC)"/>
+  <rect class="p-up" x="996" y="0" width="4" height="165" fill="url(#lightPulseM)"/>
+
+  <!-- Undistorted corner HUD brackets -->
+  <svg x="0" y="0" width="120" height="120" viewBox="0 0 120 120" preserveAspectRatio="xMinYMin meet">
+    <path d="M3 52 L3 10 L10 3 L56 3" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-opacity="0.88"/>
+    <path d="M12 20 L34 20" fill="none" stroke="#D90368" stroke-width="2" stroke-opacity="0.8"/>
+    <rect class="b-a" x="12" y="10" width="5" height="5" fill="#D90368"/>
+    <rect x="21" y="10" width="5" height="5" fill="#06B6D4" fill-opacity="0.75"/>
+    <rect x="30" y="10" width="5" height="5" fill="#9333EA" fill-opacity="0.6"/>
+  </svg>
+
+  <svg x="880" y="0" width="120" height="120" viewBox="0 0 120 120" preserveAspectRatio="xMaxYMin meet">
+    <path d="M117 52 L117 10 L110 3 L64 3" fill="none" stroke="#D90368" stroke-width="2.5" stroke-opacity="0.88"/>
+    <path d="M108 20 L86 20" fill="none" stroke="#0284C7" stroke-width="2" stroke-opacity="0.8"/>
+    <rect class="b-b" x="103" y="10" width="5" height="5" fill="#0284C7"/>
+    <rect x="94" y="10" width="5" height="5" fill="#EC4899" fill-opacity="0.75"/>
+    <rect x="85" y="10" width="5" height="5" fill="#F59E0B" fill-opacity="0.65"/>
+  </svg>
+
+  <svg x="0" y="880" width="120" height="120" viewBox="0 0 120 120" preserveAspectRatio="xMinYMax meet">
+    <path d="M3 68 L3 110 L10 117 L56 117" fill="none" stroke="#D90368" stroke-width="2.5" stroke-opacity="0.85"/>
+    <circle class="b-b" cx="15" cy="105" r="2.8" fill="#0284C7"/>
+    <circle cx="25" cy="105" r="2.2" fill="#9333EA" fill-opacity="0.75"/>
+  </svg>
+
+  <svg x="880" y="880" width="120" height="120" viewBox="0 0 120 120" preserveAspectRatio="xMaxYMax meet">
+    <path d="M117 68 L117 110 L110 117 L64 117" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-opacity="0.85"/>
+    <circle class="b-a" cx="105" cy="105" r="2.8" fill="#D90368"/>
+    <circle cx="95" cy="105" r="2.2" fill="#10B981" fill-opacity="0.75"/>
+  </svg>
+</svg>
