@@ -62,11 +62,23 @@ public final class ModToolsDialog {
         int dp = sheet.dp(1);
         LinearLayout list = sheet.body();
 
-        addSectionHeader(activity, list, dp, "SKILLS & GITHUB");
+        addSectionHeader(activity, list, dp, "PRODUCTIVITY & SKILLS");
+        addToolCard(activity, list, dp, sheet, ">_", "#22C55E",
+                "Quick Shell (Mini Terminal)",
+                "Run bash/git/pkg/rish commands directly in-app", "Bash",
+                new Runnable() { public void run() { QuickShellDialog.show(activity); } });
+        addToolCard(activity, list, dp, sheet, "✎", "#F59E0B",
+                "Prompt Snippets (Mẫu lệnh nhanh)",
+                "1-tap insert saved prompts directly into chat", "Fast",
+                new Runnable() { public void run() { PromptSnippetsDialog.show(activity); } });
         addToolCard(activity, list, dp, sheet, "⚡", "#0EA5E9",
                 "Quick Skills & Clean Junk",
                 "Individual/category skills, custom URL, or clean junk", "17+",
                 new Runnable() { public void run() { SkillManagerDialog.show(activity); } });
+        addToolCard(activity, list, dp, sheet, "🔌", "#8B5CF6",
+                "MCP Server Quick Manager",
+                "Enable/disable Filesystem, GitHub, Context7, SQLite MCP", "MCP",
+                new Runnable() { public void run() { McpManagerDialog.show(activity); } });
         if (hasGitHubSkill) {
             addToolCard(activity, list, dp, sheet, "🔑", "#22C55E",
                     "GitHub Access Token",
@@ -121,6 +133,20 @@ public final class ModToolsDialog {
                 new Runnable() { public void run() { DeviceInfoDialog.showShizukuConnector(activity); } });
 
         addSectionHeader(activity, list, dp, "SYSTEM, CORE & OTA");
+        boolean appLock = DesktopModePrefs.isAppLockEnabled(activity);
+        addToolCard(activity, list, dp, sheet, "🔒", "#EF4444",
+                "App Lock (Vân tay / PIN)",
+                "Protect projects, GitHub Token & Shizuku on launch",
+                appLock ? "ON" : "OFF",
+                new Runnable() {
+                    public void run() {
+                        activity.setAppLockEnabled(!DesktopModePrefs.isAppLockEnabled(activity));
+                    }
+                });
+        addToolCard(activity, list, dp, sheet, "⚙", "#14B8A6",
+                "Background Daemon (agy-daemon)",
+                "Manage scheduled background tasks, logs & status", "Tasks",
+                new Runnable() { public void run() { DaemonManagerDialog.show(activity); } });
         addToolCard(activity, list, dp, sheet, "ℹ", "#38BDF8",
                 "Device Info & System Health",
                 "Hardware, RAM, storage, Core status & temp cleanup", "Info",

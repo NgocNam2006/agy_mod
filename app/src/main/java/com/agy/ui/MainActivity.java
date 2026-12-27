@@ -78,6 +78,8 @@ public class MainActivity extends Activity
     private int loadedGeneration = -1;
     private long splashDeadline;
     private long lastPausedAtMs = 0L;
+    private boolean appUnlockedThisSession = false;
+    private boolean awaitingAppLock = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -171,8 +173,10 @@ public class MainActivity extends Activity
 
         startCoreService();
         applyKeepScreenOn(DesktopModePrefs.isKeepScreenOn(this));
+        applyImmersiveMode(DesktopModePrefs.isImmersiveMode(this));
         UpdateChecker.checkOnce(this);
         handleQuickActionIntent(getIntent());
+        maybePromptAppLock(true);
     }
 
     private void startCoreService() {
@@ -464,6 +468,144 @@ public class MainActivity extends Activity
         });
     }
 
+    public void openQuickShell() {
+        runOnUiThread(new Runnable() { public void run() { QuickShellDialog.show(MainActivity.this); } });
+    }
+
+    public void openPromptSnippets() {
+        runOnUiThread(new Runnable() { public void run() { PromptSnippetsDialog.show(MainActivity.this); } });
+    }
+
+    public void openMcpManager() {
+        runOnUiThread(new Runnable() { public void run() { McpManagerDialog.show(MainActivity.this); } });
+    }
+
+    public void openDaemonManager() {
+        runOnUiThread(new Runnable() { public void run() { DaemonManagerDialog.show(MainActivity.this); } });
+    }
+
+    public void applyImmersiveMode(final boolean enabled) {
+        DesktopModePrefs.setImmersiveMode(this, enabled);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                View decor = getWindow().getDecorView();
+                if (enabled) {
+                    decor.setSystemUiVisibility(
+                            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                                    | View.SYSTEM_UI_FLAG_FULLSCREEN
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                } else {
+                    decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                }
+            }
+        });
+    }
+
+    public void setAppLockEnabled(boolean enabled) {
+        if (enabled) {
+            android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            if (km == null || !km.isKeyguardSecure()) {
+                android.widget.Toast.makeText(this,
+                        "Thiết bị chưa cài đặt khóa màn hình (PIN / Vân tay)", android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+        DesktopModePrefs.setAppLockEnabled(this, enabled);
+        appUnlockedThisSession = true;
+        android.widget.Toast.makeText(this,
+                "App Lock (Vân tay / PIN): " + (enabled ? "ON" : "OFF"), android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private void maybePromptAppLock(boolean coldStart) {
+        if (!DesktopModePrefs.isAppLockEnabled(this) || awaitingAppLock) return;
+        if (!coldStart && appUnlockedThisSession && lastPausedAtMs > 0L
+                && (System.currentTimeMillis() - lastPausedAtMs) < 15000L) {
+            return;
+        }
+        android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        if (km == null || !km.isKeyguardSecure()) return;
+        @SuppressWarnings("deprecation")
+        Intent intent = km.createConfirmDeviceCredentialIntent(
+                "Unlock Antigravity Mod",
+                "Xác thực vân tay hoặc mã PIN để mở ứng dụng");
+        if (intent != null) {
+            awaitingAppLock = true;
+            try {
+                startActivityForResult(intent, REQUEST_APP_LOCK);
+            } catch (Exception e) {
+                awaitingAppLock = false;
+            }
+        }
+    }
+
+    public void insertChatPrompt(final String text) {
+        if (webViewHost == null || webViewHost.getWebView() == null || text == null) return;
+        webViewHost.getWebView().post(new Runnable() {
+            @Override
+            public void run() {
+                String q = org.json.JSONObject.quote(text);
+                String js = "(function(t){try{"
+                        + "var el=document.querySelector('textarea,[contenteditable=\"true\"][role=\"textbox\"],[contenteditable=\"true\"]');"
+                        + "if(!el)return;"
+                        + "el.focus();"
+                        + "if(el.tagName==='TEXTAREA'||el.tagName==='INPUT'){"
+                        + "var setter=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value')?.set;"
+                        + "if(setter)setter.call(el,t);else el.value=t;"
+                        + "el.dispatchEvent(new Event('input',{bubbles:true}));"
+                        + "}else{"
+                        + "document.execCommand('insertText',false,t);"
+                        + "}"
+                        + "}catch(_){}})(" + q + ");";
+                webViewHost.getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    public void launchWallpaperPicker() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            startActivityForResult(i, REQUEST_WALLPAPER_PICKER);
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "Cannot open Gallery: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public void clearCustomWallpaper() {
+        java.io.File f = new java.io.File(getFilesDir(), "custom_wallpaper.jpg");
+        if (f.exists()) f.delete();
+        applyUiCustomLive(DesktopModePrefs.getUiCustomJson(this), false);
+        android.widget.Toast.makeText(this, "Đã xóa hình nền tùy chỉnh", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    public String getCustomWallpaperDataUrl() {
+        java.io.File f = new java.io.File(getFilesDir(), "custom_wallpaper.jpg");
+        if (!f.isFile() || f.length() > 6 * 1024 * 1024) return "";
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            byte[] buf = new byte[(int) f.length()];
+            int off = 0, r;
+            while (off < buf.length && (r = in.read(buf, off, buf.length - off)) != -1) off += r;
+            return "data:image/jpeg;base64," + android.util.Base64.encodeToString(buf, android.util.Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    public void launchThemeZipPicker() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
+            startActivityForResult(i, REQUEST_THEME_ZIP_PICKER);
+        } catch (Exception e) {
+            android.widget.Toast.makeText(this, "Cannot open file picker: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
     public void setDesktopLayoutModded(boolean modded) {
         DesktopModePrefs.setDesktopLayoutModded(this, modded);
         if (webViewHost != null && webViewHost.getWebView() != null) {
@@ -551,6 +693,7 @@ public class MainActivity extends Activity
         handler.removeCallbacks(pollServer);
         handler.post(pollServer);
         runDozeWatchdogIfNeeded();
+        maybePromptAppLock(false);
     }
 
     private void runDozeWatchdogIfNeeded() {
@@ -704,6 +847,9 @@ public class MainActivity extends Activity
     }
 
     public static final int REQUEST_DIR_CHOOSER = 2002;
+    public static final int REQUEST_WALLPAPER_PICKER = 2003;
+    public static final int REQUEST_THEME_ZIP_PICKER = 2004;
+    public static final int REQUEST_APP_LOCK = 2005;
 
     public void launchDirectoryPicker() {
         try {
@@ -722,6 +868,27 @@ public class MainActivity extends Activity
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_APP_LOCK) {
+            awaitingAppLock = false;
+            if (resultCode == RESULT_OK) {
+                appUnlockedThisSession = true;
+            } else {
+                finish();
+            }
+            return;
+        }
+        if (requestCode == REQUEST_WALLPAPER_PICKER) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                importCustomWallpaper(data.getData());
+            }
+            return;
+        }
+        if (requestCode == REQUEST_THEME_ZIP_PICKER) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                importThemeZip(data.getData());
+            }
+            return;
+        }
         if (requestCode == REQUEST_DIR_CHOOSER) {
             String realPath = null;
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
@@ -793,5 +960,105 @@ public class MainActivity extends Activity
             WebView wv = (webViewHost != null) ? webViewHost.getWebView() : null;
             com.agy.ui.download.FileDownloader.onPermissionResult(this, wv, requestCode, grantResults);
         }
+    }
+
+    private void importCustomWallpaper(final Uri uri) {
+        android.widget.Toast.makeText(this, "Đang nhập hình nền...", android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                    if (in == null) throw new Exception("Cannot open image");
+                    android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(in);
+                    if (bmp == null) throw new Exception("Unsupported image format");
+                    int maxDim = 1440;
+                    int w = bmp.getWidth(), h = bmp.getHeight();
+                    if (w > maxDim || h > maxDim) {
+                        float scale = Math.min((float) maxDim / w, (float) maxDim / h);
+                        android.graphics.Bitmap scaled = android.graphics.Bitmap.createScaledBitmap(
+                                bmp, Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
+                        if (scaled != bmp) bmp.recycle();
+                        bmp = scaled;
+                    }
+                    java.io.File out = new java.io.File(getFilesDir(), "custom_wallpaper.jpg");
+                    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 86, fos);
+                    }
+                    bmp.recycle();
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            applyUiCustomLive(DesktopModePrefs.getUiCustomJson(MainActivity.this), false);
+                            android.widget.Toast.makeText(MainActivity.this,
+                                    "Đã áp dụng hình nền tùy chỉnh!", android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            android.widget.Toast.makeText(MainActivity.this,
+                                    "Import failed: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            }
+        }, "agy-wp-import").start();
+    }
+
+    private void importThemeZip(final Uri uri) {
+        android.widget.Toast.makeText(this, "Đang giải nén Theme .zip...", android.widget.Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try (java.io.InputStream rawIn = getContentResolver().openInputStream(uri);
+                     java.util.zip.ZipInputStream zis = new java.util.zip.ZipInputStream(rawIn)) {
+                    java.io.File pluginsDir = new java.io.File(getFilesDir(), ".gemini/config/plugins");
+                    pluginsDir.mkdirs();
+                    String baseCanon = pluginsDir.getCanonicalPath();
+                    String fallbackFolder = "custom-theme-" + (System.currentTimeMillis() % 10000);
+                    int count = 0;
+                    java.util.zip.ZipEntry ze;
+                    while ((ze = zis.getNextEntry()) != null) {
+                        String name = ze.getName();
+                        if (name == null || name.isEmpty() || name.startsWith("__MACOSX")) continue;
+                        java.io.File out = name.contains("/")
+                                ? new java.io.File(pluginsDir, name)
+                                : new java.io.File(new java.io.File(pluginsDir, fallbackFolder), name);
+                        String outCanon = out.getCanonicalPath();
+                        if (!outCanon.startsWith(baseCanon + java.io.File.separator)) continue;
+                        if (ze.isDirectory()) {
+                            out.mkdirs();
+                        } else {
+                            java.io.File parent = out.getParentFile();
+                            if (parent != null) parent.mkdirs();
+                            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                                byte[] buf = new byte[8192];
+                                int r;
+                                while ((r = zis.read(buf)) != -1) fos.write(buf, 0, r);
+                            }
+                            count++;
+                        }
+                    }
+                    final int finalCount = count;
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            AgySheet.showMessage(MainActivity.this,
+                                    "Theme Imported",
+                                    "~/.gemini/config/plugins/",
+                                    "Đã giải nén " + finalCount + " file theme thành công. Khởi động lại Core để áp dụng theme mới trong Cài đặt → Giao diện!",
+                                    "Restart Core", new Runnable() {
+                                        public void run() { ModToolsDialog.restartCore(MainActivity.this); }
+                                    });
+                        }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            AgySheet.showMessage(MainActivity.this, "Theme Import Failed", null,
+                                    e.getMessage(), null, null);
+                        }
+                    });
+                }
+            }
+        }, "agy-theme-zip").start();
     }
 }

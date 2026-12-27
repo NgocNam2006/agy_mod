@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.5-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.6-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-идентификаторы-и-сетевые-порты)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,17 @@
 
 ---
 
-## 2. Что нового в Antigravity Mod v3.5 (Core `2.43.1`)
+## 2. Что нового в Antigravity Mod v3.6 (Core `2.43.1`)
 
-### Новое в v3.5 — UI Studio (Гибкая настройка интерфейса):
+### Новое в v3.6 — Инструменты Power-User:
+* **Quick Shell (Мини-терминал):** выполнение команд `bash`, `git`, `pkg`, `rish` прямо в HyperOS Bottom Sheet с быстрыми кнопками и копированием вывода.
+* **Prompt Snippets (Быстрые промпты):** сохранение и вставка часто используемых промптов в чат в 1 клик.
+* **Импорт обоев и тем `.zip` (в UI Studio):** выбор фото из галереи для фона Home/Chat и распаковка `.zip`-тем прямо в `~/.gemini/config/plugins/`.
+* **Менеджер MCP-серверов (`agy-mcp`):** быстрое включение `Filesystem`, `GitHub` (с `$GITHUB_TOKEN`), `Context7`, `Memory`, `Fetch`, `SQLite` в `mcp_config.json`.
+* **Визуальный менеджер `agy-daemon`:** просмотр статуса и управление фоновыми задачами (**Run Now / Pause / Resume / Logs / Remove**).
+* **Безопасность и батарея:** **App Lock (Отпечаток / PIN)**, **Eco Mode**, **Immersive Full-Screen** и **автобэкап `.tar.gz` перед OTA-обновлением**.
+
+### Улучшения v3.5 — UI Studio (Гибкая настройка интерфейса):
 * **UI Studio (`Система → Mod app → UI Studio` и `Mod Tools`):** живая настройка для **Mobile**, **Desktop Classic** и **Desktop Mod**:
   * **Пресеты в 1 клик:** `Cyber Glass`, `Compact Coder`, `Mobile Comfort`, `Reset Default`.
   * **Ширина экрана и боковой панели Desktop Mod:** `760px / 860px / 960px / 1024px / 1280px` и сайдбар `175px / 210px / 250px`.
@@ -119,7 +127,7 @@
   * **Восстановление раздела `Customizations` (`Trình bổ trợ`) в Настройках (⚙️):** удалены 2 фильтра, скрывавшие `"Customizations"` при включённом флаге Plugins (`YGc()` и список меню Настроек), возвращая диаграмму **Token Usage** (Rules / Skills / Subagents / MCP Tools) и полный список Skills/Rules/MCP прямо в Настройках.
 * **Автоматическая сборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Автоматически скачивает актуальный пакет `antigravity-app` Linux ARM64 из официального APT-репозитория Google (обход лимита Git 100 МБ на файл).
-  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.5.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
+  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.6.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
 
 ---
 

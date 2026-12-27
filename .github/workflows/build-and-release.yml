@@ -14,9 +14,9 @@ on:
         required: false
         default: '2.43.1'
       tag_name:
-        description: 'Release Tag (e.g. v3.5-core-2.43.1)'
+        description: 'Release Tag (e.g. v3.6-core-2.43.1)'
         required: false
-        default: 'v3.5-core-2.43.1'
+        default: 'v3.6-core-2.43.1'
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -179,28 +179,28 @@ jobs:
       - name: Compute Cryptographic Checksums
         run: |
           cd dist
-          mv antigravity.apk antigravity-mod-3.5.apk
-          sha256sum antigravity-mod-3.5.apk > SHA256SUMS.txt
+          mv antigravity.apk antigravity-mod-3.6.apk
+          sha256sum antigravity-mod-3.6.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.5-core-2.43.1' }}
-          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.5') }}
+          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.6-core-2.43.1' }}
+          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.6') }}
           draft: ${{ github.event.inputs.draft || false }}
           prerelease: ${{ github.event.inputs.prerelease || false }}
           make_latest: true
           files: |
-            dist/antigravity-mod-3.5.apk
+            dist/antigravity-mod-3.6.apk
             dist/SHA256SUMS.txt
           body: |
-            ### Antigravity Mod (`com.agy.mod`) v3.5 — UI Studio: Tùy biến Giao diện Toàn diện (Core `2.43.1`)
-            - **`antigravity-mod-3.5.apk`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **UI Studio (`Cài đặt → Hệ thống → Mod app → UI Studio` & `Mod Tools`)** dùng HyperOS Bottom Sheet, áp dụng trực tiếp ngay lập tức cho **Mobile**, **Desktop Classic** và **Desktop Mod**:
-              - **1-tap Presets:** `Cyber Glass`, `Compact Coder`, `Mobile Comfort` và `Reset Default`
-              - **Desktop Mod Viewport Width:** chọn linh hoạt `760px` (Compact), `860px` (Balanced), `960px` (Spacious), `1024px` (Tablet) hoặc `1280px` (Laptop/DeX)
-              - **Desktop Sidebar Width:** `175px` (Slim), `210px` (Normal) hoặc `250px` (Wide)
-              - **Mobile Home Default:** chọn mở thẳng danh sách hội thoại hoặc **Full Home Wallpaper** (hình nền & lời chào như Desktop) ngay khi vào app
-              - **Tùy biến thị giác sâu:** **Layout Density** (`Compact / Normal / Cozy`), **Chat & Code Font Size** (`90%–124%`), **Glassmorphism Blur** (`Off / Subtle / Medium / Strong`), **Corner Radius** (`6px–24px`), **Accent Color Tint** (6 màu nhấn + Theme Default) và **Wallpaper Dim Overlay** (`0%–55%`)
+            ### Antigravity Mod (`com.agy.mod`) v3.6 — Bộ Công cụ Power-User Toàn diện (Core `2.43.1`)
+            - **`antigravity-mod-3.6.apk`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
+            - **Quick Shell (Mini Terminal):** chạy trực tiếp lệnh `bash`, `git`, `pkg`, `rish` ngay trong HyperOS Bottom Sheet kèm nút lệnh nhanh và Copy output
+            - **Prompt Snippets (Mẫu lệnh nhanh):** lưu sẵn các câu prompt thường dùng (kèm thêm/xóa tùy chỉnh) và bấm 1 chạm để chèn thẳng vào ô chat
+            - **Custom Wallpaper & Theme `.zip` Importer (trong UI Studio):** chọn ảnh trực tiếp từ Thư viện ảnh làm hình nền Home/Chat hoặc chọn file `.zip` theme để cài thẳng vào `~/.gemini/config/plugins/`
+            - **MCP Server Quick Manager (`agy-mcp`):** bật/tắt nhanh các MCP phổ biến (`Filesystem`, `GitHub` tự gắn `$GITHUB_TOKEN`, `Context7`, `Memory`, `Fetch`, `SQLite`) ghi thẳng vào `mcp_config.json`
+            - **Quản lý `agy-daemon` trực quan:** xem trạng thái daemon, danh sách tác vụ nền, bấm **Run Now / Pause / Resume / View Logs / Remove** bằng HyperOS Bottom Sheet
+            - **Bảo mật & Tiết kiệm pin:** thêm **App Lock (Vân tay / PIN)** khi mở ứng dụng, **Eco / Low-Power Mode** (tắt blur & animation SVG giúp mát máy/bền pin), **Immersive Full-Screen Mode** (ẩn thanh trạng thái) và **Auto-Backup `.tar.gz` tự động trước khi cập nhật OTA**
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256

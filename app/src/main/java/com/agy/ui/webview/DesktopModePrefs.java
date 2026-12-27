@@ -12,6 +12,10 @@ public final class DesktopModePrefs {
     private static final String KEY_SKILLS_SYNC_REPO = "skills_sync_repo";
     private static final String KEY_DESKTOP_LAYOUT_MODDED = "desktop_layout_modded";
     private static final String KEY_UI_CUSTOM_JSON = "ui_custom_json";
+    private static final String KEY_IMMERSIVE_MODE = "immersive_mode";
+    private static final String KEY_APP_LOCK = "app_lock_enabled";
+    private static final String KEY_AUTO_BACKUP_OTA = "auto_backup_ota";
+    private static final String KEY_PROMPT_SNIPPETS = "prompt_snippets_json";
 
     private DesktopModePrefs() {
     }
@@ -76,5 +80,45 @@ public final class DesktopModePrefs {
     public static void setUiCustomJson(Context context, String json) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY_UI_CUSTOM_JSON, json == null ? "{}" : json).apply();
+    }
+
+    public static boolean isImmersiveMode(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_IMMERSIVE_MODE, false);
+    }
+
+    public static void setImmersiveMode(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_IMMERSIVE_MODE, enabled).apply();
+    }
+
+    public static boolean isAppLockEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_APP_LOCK, false);
+    }
+
+    public static void setAppLockEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_APP_LOCK, enabled).apply();
+    }
+
+    public static boolean isAutoBackupBeforeOta(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_AUTO_BACKUP_OTA, true);
+    }
+
+    public static void setAutoBackupBeforeOta(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_AUTO_BACKUP_OTA, enabled).apply();
+    }
+
+    public static String getPromptSnippetsJson(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_PROMPT_SNIPPETS, "");
+    }
+
+    public static void setPromptSnippetsJson(Context context, String json) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_PROMPT_SNIPPETS, json == null ? "" : json).apply();
     }
 }

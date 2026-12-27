@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# agy-mcp - Quick MCP Server Manager for Antigravity Mod (~/.gemini/config/mcp_config.json)
+# Usage:
+#   agy-mcp list
+#   agy-mcp apply <id1> [id2 ...]   (enables listed curated servers, disables unchecked curated ones, preserves custom servers)
+set -euo pipefail
+
+CMD="${1:-list}"
+shift || true
+
+HOME_DIR="${HOME:-$(cd "$(dirname "$0")/../.." && pwd)}"
+export AGY_MCP_HOME="$HOME_DIR"
+export AGY_MCP_CMD="$CMD"
+
+exec python3 - "$@" <<'PY'
+import json
+import os
+import sys
+
+home_dir = os.path.realpath(os.environ["AGY_MCP_HOME"])
+cmd = os.environ["AGY_MCP_CMD"]
+args = sys.argv[1:]
+
+cfg_path = os.path.join(home_dir, ".gemini", "config", "mcp_config.json")
+os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
+
+def read_token():
+    p = os.path.join(home_dir, ".gemini", "config", "github_token")
+    if os.path.isfile(p):
+        try:
+            return open(p, "r", encoding="utf-8").read().strip()
+        except Exception:
+            return ""
+    return ""
+
+CATALOG = [
+    {
+        "id": "filesystem",
+        "title": "Filesystem MCP",
+        "description": "Read/write files inside $HOME via official MCP server",
+        "spec": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-filesystem", home_dir],
+        },
+    },
+    {
+        "id": "github",
+        "title": "GitHub MCP",
+        "description": "Repos, issues, PRs & Actions (auto-uses saved GitHub Token)",
+        "spec": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-github"],
+            "env": {"GITHUB_PERSONAL_ACCESS_TOKEN": read_token()},
+        },
+    },
+    {
+        "id": "context7",
+        "title": "Context7 Docs MCP",
+        "description": "Up-to-date library & framework documentation lookup",
+        "spec": {
+            "command": "npx",
+            "args": ["-y", "@upstash/context7-mcp"],
+        },
+    },
+    {
+        "id": "memory",
+        "title": "Knowledge Graph Memory MCP",
+        "description": "Persistent cross-session memory graph",
+        "spec": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-memory"],
+        },
+    },
+    {
+        "id": "fetch",
+        "title": "Web Fetch MCP",
+        "description": "Fetch and convert web pages to Markdown",
+        "spec": {
+            "command": "uvx",
+            "args": ["mcp-server-fetch"],
+        },
+    },
+    {
+        "id": "sqlite",
+        "title": "SQLite Database MCP",
+        "description": "Query & inspect local SQLite databases",
+        "spec": {
+            "command": "uvx",
+            "args": ["mcp-server-sqlite", "--db-path", os.path.join(home_dir, "data.db")],
+        },
+    },
+]
+
+CATALOG_BY_ID = {c["id"]: c for c in CATALOG}
+
+
+def load_cfg():
+    if os.path.isfile(cfg_path):
+        try:
+            data = json.load(open(cfg_path, "r", encoding="utf-8"))
+            if isinstance(data, dict):
+                data.setdefault("mcpServers", {})
+                return data
+        except Exception:
+            pass
+    return {"mcpServers": {}}
+
+
+def cmd_list():
+    data = load_cfg()
+    servers = data.get("mcpServers", {})
+    out = []
+    for item in CATALOG:
+        out.append({
+            "id": item["id"],
+            "title": item["title"],
+            "description": item["description"],
+            "enabled": item["id"] in servers,
+        })
+    print(json.dumps(out, ensure_ascii=False))
+
+
+def cmd_apply(enabled_ids):
+    enabled_set = set(enabled_ids)
+    data = load_cfg()
+    servers = data.setdefault("mcpServers", {})
+    added, removed = [], []
+    for cid, item in CATALOG_BY_ID.items():
+        if cid in enabled_set:
+            if cid not in servers:
+                added.append(cid)
+            servers[cid] = item["spec"]
+        else:
+            if cid in servers:
+                del servers[cid]
+                removed.append(cid)
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"Updated mcp_config.json (enabled={len(enabled_set)}, +{len(added)} / -{len(removed)})")
+
+
+if cmd == "list":
+    cmd_list()
+elif cmd == "apply":
+    cmd_apply(args)
+else:
+    print(f"Unknown command: {cmd}", file=sys.stderr)
+    sys.exit(2)
+PY

@@ -367,6 +367,37 @@ public final class UpdateChecker {
             public void run() {
                 HttpURLConnection conn = null;
                 try {
+                    if (com.agy.ui.webview.DesktopModePrefs.isAutoBackupBeforeOta(activity)) {
+                        activity.runOnUiThread(new Runnable() {
+                            public void run() {
+                                statusText.setText("Auto-backing up projects & config (.tar.gz)...");
+                            }
+                        });
+                        try {
+                            File filesDir = activity.getFilesDir();
+                            File prefix = new File(filesDir, "usr");
+                            File bash = new File(prefix, "bin/bash");
+                            File script = new File(prefix, "bin/agy-backup");
+                            if (script.exists()) {
+                                ProcessBuilder pb = new ProcessBuilder(
+                                        bash.exists() ? bash.getAbsolutePath() : "/system/bin/sh",
+                                        script.getAbsolutePath(), "export");
+                                pb.environment().put("HOME", filesDir.getAbsolutePath());
+                                pb.environment().put("PREFIX", prefix.getAbsolutePath());
+                                pb.environment().put("PATH", new File(prefix, "bin").getAbsolutePath() + ":/system/bin");
+                                pb.environment().put("LD_LIBRARY_PATH", new File(prefix, "lib").getAbsolutePath());
+                                pb.redirectErrorStream(true);
+                                Process bp = pb.start();
+                                bp.waitFor();
+                            }
+                        } catch (Exception ignored) {
+                        }
+                        activity.runOnUiThread(new Runnable() {
+                            public void run() {
+                                statusText.setText("Connecting to GitHub...");
+                            }
+                        });
+                    }
                     String currentUrl = urlStr;
                     for (int hops = 0; hops < 6; hops++) {
                         conn = (HttpURLConnection) new URL(currentUrl).openConnection();

@@ -155,6 +155,21 @@ function installMobilePolish(doc) {
           css.push('.agy-home::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: rgba(7, 10, 18, ' + alpha + '); z-index: 0; }');
         }
 
+        // Eco / Low-Power Mode: disable heavy blur & animated SVG/CSS motion
+        if (cfg.ecoMode) {
+          css.push('*, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }');
+        }
+
+        // Custom Gallery Wallpaper override (data URL from AndroidBridge)
+        try {
+          var wpData = (window.Android && typeof window.Android.getCustomWallpaperDataUrl === 'function')
+            ? window.Android.getCustomWallpaperDataUrl() : '';
+          if (wpData && wpData.indexOf('data:image/') === 0) {
+            css.push('body, .agy-home { background-image: url("' + wpData + '") !important; background-size: cover !important; background-position: center !important; background-attachment: fixed !important; }');
+            css.push('[data-testid="plugin-theme-home-wallpaper"] { opacity: 0 !important; }');
+          }
+        } catch (_) {}
+
         var dyn = doc.querySelector('style[data-agy="ui-studio"]');
         if (!dyn) {
           dyn = doc.createElement('style');

@@ -302,6 +302,65 @@ public final class UiStudioDialog {
                     }
                 });
 
+        // Wallpaper, Theme Importer, Eco & Immersive
+        addSection(activity, list, dp, "WALLPAPER, THEMES & PERFORMANCE");
+        boolean hasCustomWp = new java.io.File(activity.getFilesDir(), "custom_wallpaper.jpg").isFile();
+        addOptionCard(activity, list, dp, sheet, "🖼", "#EC4899",
+                "Custom Wallpaper (Từ Thư viện ảnh)",
+                "Đặt ảnh cá nhân làm hình nền Home / Chat ngay lập tức",
+                hasCustomWp ? "Active" : "Pick",
+                new Runnable() {
+                    public void run() {
+                        AgySheet.showActionList(activity, "Custom Wallpaper", null,
+                                new String[]{"Pick Image from Gallery", "Clear Custom Wallpaper"},
+                                new String[]{"Chọn ảnh JPG/PNG từ máy", "Khôi phục hình nền theo theme"},
+                                new AgySheet.OnIndexClick() {
+                                    public void onClick(int w) {
+                                        if (w == 0) activity.launchWallpaperPicker();
+                                        else activity.clearCustomWallpaper();
+                                    }
+                                });
+                    }
+                });
+
+        addOptionCard(activity, list, dp, sheet, "📦", "#0EA5E9",
+                "Import Theme Plugin (.zip)",
+                "Cài nhanh file theme .zip vào ~/.gemini/config/plugins/",
+                ".zip",
+                new Runnable() {
+                    public void run() {
+                        activity.launchThemeZipPicker();
+                    }
+                });
+
+        boolean eco = cfg.optBoolean("ecoMode", false);
+        addOptionCard(activity, list, dp, sheet, "🍃", "#22C55E",
+                "Eco / Low-Power Mode (Tiết kiệm pin)",
+                "Tắt blur & hiệu ứng động SVG giúp máy mát và bền pin hơn",
+                eco ? "ON" : "OFF",
+                new Runnable() {
+                    public void run() {
+                        boolean next = !cfg.optBoolean("ecoMode", false);
+                        saveField(activity, "ecoMode", next, false);
+                        Toast.makeText(activity, "Eco Mode: " + (next ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
+                        show(activity);
+                    }
+                });
+
+        boolean immersive = DesktopModePrefs.isImmersiveMode(activity);
+        addOptionCard(activity, list, dp, sheet, "⛶", "#6366F1",
+                "Immersive Full-Screen Mode",
+                "Ẩn thanh trạng thái Android để tăng không gian code & chat",
+                immersive ? "ON" : "OFF",
+                new Runnable() {
+                    public void run() {
+                        boolean next = !DesktopModePrefs.isImmersiveMode(activity);
+                        activity.applyImmersiveMode(next);
+                        Toast.makeText(activity, "Full-Screen Mode: " + (next ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
+                        show(activity);
+                    }
+                });
+
         sheet.show();
     }
 

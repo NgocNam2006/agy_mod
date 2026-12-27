@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.5-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.6-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,17 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v3.5 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v3.6 (Core `2.43.1`)
 
-### Nâng cấp mới trong v3.5 — UI Studio (Tùy biến Giao diện Toàn diện):
+### Nâng cấp mới trong v3.6 — Bộ Công cụ Power-User:
+* **Quick Shell (Mini Terminal):** chạy trực tiếp lệnh `bash`, `git`, `pkg`, `rish` trong HyperOS Bottom Sheet kèm nút lệnh nhanh và Copy output.
+* **Prompt Snippets (Mẫu lệnh nhanh):** lưu & chèn 1 chạm các mẫu prompt hay dùng thẳng vào ô chat.
+* **Custom Wallpaper & Theme `.zip` Importer (trong UI Studio):** chọn ảnh trực tiếp từ Thư viện ảnh làm hình nền hoặc giải nén cài nhanh file theme `.zip` vào `~/.gemini/config/plugins/`.
+* **MCP Server Quick Manager (`agy-mcp`):** bật/tắt nhanh `Filesystem`, `GitHub` (tự gắn `$GITHUB_TOKEN`), `Context7`, `Memory`, `Fetch`, `SQLite` vào `mcp_config.json`.
+* **Quản lý `agy-daemon` trực quan:** xem trạng thái, chạy ngay, tạm dừng, xem log hoặc xóa tác vụ nền bằng giao diện thẻ.
+* **Bảo mật & Tiết kiệm pin:** khóa ứng dụng bằng **Vân tay / PIN (App Lock)**, **Eco / Low-Power Mode**, **Immersive Full-Screen Mode** và **Auto-Backup `.tar.gz` tự động trước khi cập nhật OTA**.
+
+### Nâng cấp trong v3.5 — UI Studio (Tùy biến Giao diện Toàn diện):
 * **UI Studio (`Hệ thống → Mod app → UI Studio` & `Mod Tools`):** tùy biến sâu và áp dụng trực tiếp cho cả **Mobile**, **Desktop Classic** và **Desktop Mod**:
   * **Gói giao diện 1 chạm (Presets):** `Cyber Glass`, `Compact Coder`, `Mobile Comfort`, `Reset Default`.
   * **Desktop Mod Viewport Width & Sidebar:** chọn độ rộng khung hình (`760px / 860px / 960px / 1024px / 1280px`) và độ rộng thanh Sidebar (`175px / 210px / 250px`).
@@ -119,7 +127,7 @@
   * **Khôi phục mục `Trình bổ trợ (Customizations)` ngay trong Cài đặt (⚙️):** gỡ 2 bộ lọc ẩn `"Customizations"` khi bật Plugins mới (`YGc()` và danh sách menu Cài đặt), giúp xem lại **Token Usage** (biểu đồ phân tích Rules / Skills / Subagents / MCP Tools) và toàn bộ danh sách Skills/Rules/MCP trực tiếp trong Cài đặt.
 * **Tự động hóa Build & Release bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Tự động tải `antigravity-app` Linux ARM64 mới nhất từ kho APT chính thức của Google (tránh giới hạn 100 MB/file trên Git).
-  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.5.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
+  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.6.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
 
 ---
 

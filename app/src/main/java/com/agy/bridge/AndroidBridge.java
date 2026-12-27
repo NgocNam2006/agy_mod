@@ -199,6 +199,79 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public String getCustomWallpaperDataUrl() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act != null ? act.getCustomWallpaperDataUrl() : "";
+    }
+
+    @JavascriptInterface
+    public void openQuickShell(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openQuickShell();
+    }
+
+    @JavascriptInterface
+    public void openPromptSnippets(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openPromptSnippets();
+    }
+
+    @JavascriptInterface
+    public void openMcpManager(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openMcpManager();
+    }
+
+    @JavascriptInterface
+    public void openDaemonManager(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openDaemonManager();
+    }
+
+    @JavascriptInterface
+    public boolean isAppLockEnabled() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act != null && com.agy.ui.webview.DesktopModePrefs.isAppLockEnabled(act);
+    }
+
+    @JavascriptInterface
+    public void setAppLockEnabled(String token, boolean enabled) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.setAppLockEnabled(enabled);
+    }
+
+    @JavascriptInterface
+    public boolean isImmersiveMode() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act != null && com.agy.ui.webview.DesktopModePrefs.isImmersiveMode(act);
+    }
+
+    @JavascriptInterface
+    public void setImmersiveMode(String token, boolean enabled) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.applyImmersiveMode(enabled);
+    }
+
+    @JavascriptInterface
+    public boolean isAutoBackupBeforeOta() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act == null || com.agy.ui.webview.DesktopModePrefs.isAutoBackupBeforeOta(act);
+    }
+
+    @JavascriptInterface
+    public void setAutoBackupBeforeOta(String token, boolean enabled) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) com.agy.ui.webview.DesktopModePrefs.setAutoBackupBeforeOta(act, enabled);
+    }
+
+    @JavascriptInterface
     public boolean isDesktopLayoutModded() {
         final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);
