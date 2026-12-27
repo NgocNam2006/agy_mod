@@ -83,7 +83,7 @@ def patch_mod_app_tab_v243(content):
 
     # 2. Ensure Mod app always passes visibility filter in gHc
     ghc_pat = re.compile(
-        r'(function\s+[A-Za-z0-9_$]+\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\)\{return\s+[A-Za-z0-9_$]+\.map\(([A-Za-z0-9_$]+)=>\4\.screen\)\.filter\(\4=>\([^\)]+\)&&)(\2\(\4\))(\)\})'
+        r'(function\s+[A-Za-z0-9_$]+\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\)\{return\s+[A-Za-z0-9_$]+\.map\(([A-Za-z0-9_$]+)=>\4\.screen\)\.filter\(\4=>\([^\n;]+?\)&&)(\2\(\4\))(\)\})'
     )
     content, ghc_n = ghc_pat.subn(r'\1(\4==="Mod app"||\5)\6', content, count=1)
     if ghc_n == 0:
@@ -164,11 +164,11 @@ def patch_mod_app_tab_v243(content):
         f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
         f"{r}.createElement({toggle_row},{{label:\"Desktop Mode\","
         "description:\"Use desktop viewport and user agent for the workspace\","
-        "checked:isDesktop,onCheckedChange:onDesktopToggle}}))),"
+        "checked:isDesktop,onCheckedChange:onDesktopToggle}))),"
         f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
         f"{r}.createElement({toggle_row},{{label:\"Desktop Layout (Modded)\","
         "description:\"ON = Optimized 860px layout; OFF = Original classic layout\","
-        "checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}}))),"
+        "checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}))),"
         + action_card("agy-mod-tools", "Mod Tools", "Backup/Restore .tar.gz, Git Sync, UI Scale, Power, Proxy, Core & Logs", "Open \\u203a", "openModTools") + ","
         + quick_skills_card + ","
         + gh_token_card + ","
