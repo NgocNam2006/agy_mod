@@ -145,7 +145,7 @@
 ## 4. Быстрый старт (Quick Start)
 
 1. **Скачайте актуальный APK** на странице [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
-   * `antigravity-mod-3.0.apk` (`com.agy.mod`, порт `45167`).
+   * `antigravity-mod-3.6.apk` (`com.agy.mod`, порт `45167`).
    * *Устанавливается параллельно с оригинальным `com.agy` и поддерживает обновление поверх предыдущих версий `com.agy.mod` без потери данных.*
 2. **Выдайте разрешение на доступ к памяти** (`All Files Access`). *(Опционально: включите **Shizuku** для доступа к `rish` уровня ADB).*
 3. **Установите необходимые рантаймы** в терминале или попросите агента выполнить:
@@ -165,7 +165,7 @@
 | :--- | :--- | :--- |
 | **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
 | **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
-| **App Version** | `3.0` (`versionCode 30`) | `3.0` (`versionCode 30`) |
+| **App Version** | `3.6` (`versionCode 39`) | `3.6` (`versionCode 39`) |
 | **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
 | **HTTPS Port** | `45167` | `45168` |
 | **Gateway Port** | `45170` | `45171` |
@@ -182,7 +182,7 @@ agy_mod/
 ├── .github/workflows/
 │   └── build-and-release.yml  # CI/CD: загрузка ядра ARM64, тесты, сборка и релиз
 ├── config/
-│   ├── app.env                # Package name (com.agy.mod), версия (3.0), порты
+│   ├── app.env                # Package name (com.agy.mod), версия (3.6), порты
 │   └── AGENTS.md              # Правила окружения Android для ИИ-агента
 ├── modules/                   # 6 независимых подсистем (оригинальная архитектура v2.4+)
 │   ├── core/                  # Распаковка ядра, glibc loader, шимы, SHA-256 манифест
@@ -208,7 +208,7 @@ agy_mod/
 ### Способ 1: Автоматическая сборка через GitHub Actions *(рекомендуется)*
 1. Сделайте fork или push репозитория на GitHub.
 2. Откройте вкладку **Actions** → выберите **Build and Release Antigravity APKs** → **Run workflow**.
-3. *(Опционально)* Укажите `core_version` (например, `2.43.1` или `latest`) и `tag_name` (например, `v3.0-core-2.43.1`).
+3. *(Опционально)* Укажите `core_version` (например, `2.43.1` или `latest`) и `tag_name` (например, `v3.6-core-2.43.1`).
 4. Примерно через ~3 минуты скачайте APK и `SHA256SUMS.txt` на странице **Releases**.
 
 ### Способ 2: Локальная сборка (Linux / Android ARM64)
@@ -240,7 +240,7 @@ bash build.sh --dev
   * Оригинальный репозиторий: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(оригинальная версия v2.4.1 / Core 2.11.0)*
   * Вся базовая архитектура нативного Bionic/ARM64-запуска, 6 модулей ядра (`modules/*`), эмулятор `liblse_compat.so`, микро-демон `agy-daemon`, мост Shizuku (`rish`), менеджер пакетов `pkg` и сборщик APK без Gradle являются работой оригинального автора.
 * **Автор модификации (Mod Author):** [**NgocNam2006**](https://github.com/NgocNam2006)
-  * Репозиторий мода: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(от v2.5.x → v3.0 / Core 2.43.1)*
+  * Репозиторий мода: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(от v2.5.x → v3.6 / Core 2.43.1)*
   * Обновление ядра `language_server` и Web UI до `2.43.1`, выделение пакета `com.agy.mod`, адаптация бинарных/ARMv8.0-патчей, HTTP/2 мультиплексирование и loopback TLS warmup, исправление локализации `/i18n/`, восстановление раздела **Customizations** в Настройках и настройка CI/CD в GitHub Actions.
 
 <div align="center">
