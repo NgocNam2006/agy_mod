@@ -158,7 +158,8 @@ def patch_mod_app_tab_v243(content):
         f"var onDesktopLayoutToggle=(0,{r}.useCallback)(v=>{{"
         "setIsDesktopModded(v);try{localStorage.setItem('ag_desktop_layout_modded',String(v));"
         "if(window.Android&&typeof window.Android.setDesktopLayoutModded==='function')window.Android.setDesktopLayoutModded(v)}catch(_){}},[]);"
-        "var hasGhSkill=!1;try{hasGhSkill=!!(window.Android&&typeof window.Android.isGitHubSkillInstalled==='function'&&window.Android.isGitHubSkillInstalled())}catch(_){}"
+        "var [hasGhSkill,setHasGhSkill]=(0," + r + ".useState)(()=>{try{return!!(window.Android&&typeof window.Android.isGitHubSkillInstalled==='function'&&window.Android.isGitHubSkillInstalled())}catch(_){return !1}});"
+        f"(0,{r}.useEffect)(()=>{{var rf=()=>{{try{{if(window.Android&&typeof window.Android.isGitHubSkillInstalled==='function')setHasGhSkill(!!window.Android.isGitHubSkillInstalled())}}catch(_){{}}}};window.addEventListener('focus',rf);var t=setInterval(rf,3000);return()=>{{window.removeEventListener('focus',rf);clearInterval(t)}}}},[]);"
         f"return {r}.createElement({screen_wrap},{{title:\"Mod app\",description:\"Antigravity Mod (com.agy.mod) — C\\u00f4ng c\\u1ee5, giao di\\u1ec7n, Quick Skills, Shizuku & OTA\"}},"
         f"{r}.createElement(\"div\",{{className:\"space-y-4\"}},"
         f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
@@ -184,7 +185,7 @@ def patch_mod_app_tab_v243(content):
         return content, False, "v243_appearance_relocate_failed"
     content = content[:app_m2.start()] + mod_screen_def + content[app_m2.start():]
 
-    # Wire case "Mod app" into the Settings screen switch right next to case "Appearance"
+    # Wire case "Mod app" into the standalone Settings screen switch
     switch_needle = f'case "Appearance":return {r}.createElement({app_comp},null);'
     if switch_needle not in content:
         return content, False, "screen_switch_not_found"
@@ -193,6 +194,21 @@ def patch_mod_app_tab_v243(content):
         switch_needle + f'case "Mod app":return {r}.createElement(AgyModAppScreen,null);',
         1,
     )
+
+    # Wire Mod app into the Settings Modal screen renderer (display: d==="Appearance"?"block":"none")
+    modal_pat = re.compile(
+        r'(' + re.escape(r) + r'\.createElement\("div",\{style:\{display:([A-Za-z0-9_$]+)==="Appearance"\?"block":"none"\}\},'
+        + re.escape(r) + r'\.createElement\(' + re.escape(app_comp) + r',null\)\))'
+    )
+    content, modal_n = modal_pat.subn(
+        r'\1,' + r + r'.createElement("div",{style:{display:\2==="Mod app"?"block":"none"}},'
+        + r + r'.createElement(AgyModAppScreen,null))',
+        content,
+        count=1,
+    )
+    if modal_n == 0:
+        return content, False, "settings_modal_renderer_not_found"
+
     return content, True, "patched_mod_app_tab_v243"
 
 

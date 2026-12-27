@@ -172,7 +172,12 @@ public final class AgySheet {
             lp.dimAmount = 0.62f;
             lp.windowAnimations = android.R.style.Animation_InputMethod;
             win.setAttributes(lp);
+            win.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
+    }
+
+    private static boolean isActivityAlive(Activity activity) {
+        return activity != null && !activity.isFinishing() && !activity.isDestroyed();
     }
 
     public static AgySheet create(Activity activity, String title, String subtitle) {
@@ -262,7 +267,10 @@ public final class AgySheet {
     }
 
     public void show() {
-        dialog.show();
+        try {
+            dialog.show();
+        } catch (Exception ignored) {
+        }
     }
 
     public void dismiss() {
@@ -285,7 +293,7 @@ public final class AgySheet {
     /** Convenience: styled message sheet. */
     public static void showMessage(Activity activity, String title, String subtitle,
                                    CharSequence message, String primaryLabel, Runnable onPrimary) {
-        if (activity == null || activity.isFinishing()) return;
+        if (!isActivityAlive(activity)) return;
         AgySheet sheet = create(activity, title, subtitle);
         TextView tv = new TextView(activity);
         tv.setText(message);
@@ -311,7 +319,7 @@ public final class AgySheet {
 
     public static void showActionList(Activity activity, String title, String subtitle,
                                       String[] titles, String[] subtitles, final OnIndexClick listener) {
-        if (activity == null || activity.isFinishing()) return;
+        if (!isActivityAlive(activity)) return;
         final AgySheet sheet = create(activity, title, subtitle);
         int d = sheet.dp(1);
         for (int i = 0; i < titles.length; i++) {
@@ -355,7 +363,7 @@ public final class AgySheet {
     /** Convenience: styled single-choice sheet (e.g. UI Scale). */
     public static void showSingleChoice(Activity activity, String title, String subtitle,
                                         String[] labels, int selectedIdx, final OnIndexClick listener) {
-        if (activity == null || activity.isFinishing()) return;
+        if (!isActivityAlive(activity)) return;
         final AgySheet sheet = create(activity, title, subtitle);
         int d = sheet.dp(1);
         for (int i = 0; i < labels.length; i++) {
@@ -408,7 +416,7 @@ public final class AgySheet {
                                        String primaryLabel, boolean dangerPrimary,
                                        String secondaryLabel, final Runnable onSecondary,
                                        final OnMultiConfirm onConfirm) {
-        if (activity == null || activity.isFinishing()) return;
+        if (!isActivityAlive(activity)) return;
         final AgySheet sheet = create(activity, title, subtitle);
         int d = sheet.dp(1);
         for (int i = 0; i < labels.length; i++) {

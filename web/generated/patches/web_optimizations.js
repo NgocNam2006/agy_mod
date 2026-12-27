@@ -169,7 +169,8 @@ function installMobilePolish(doc) {
         '  box-shadow: 0 2px 8px rgba(0,0,0,0.28);' +
         '  cursor: pointer;' +
         '}' +
-        '#agy-mobile-new-chat-btn:active { transform: scale(0.95); }';
+        '#agy-mobile-new-chat-btn:active { transform: scale(0.95); }' +
+        'body:has([role="dialog"]) #agy-mobile-new-chat-btn { display: none !important; }';
       (doc.head || doc.documentElement).appendChild(style);
     }
 

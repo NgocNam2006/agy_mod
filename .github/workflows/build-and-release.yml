@@ -14,9 +14,9 @@ on:
         required: false
         default: '2.43.1'
       tag_name:
-        description: 'Release Tag (e.g. v3.4-core-2.43.1)'
+        description: 'Release Tag (e.g. v3.4.1-core-2.43.1)'
         required: false
-        default: 'v3.4-core-2.43.1'
+        default: 'v3.4.1-core-2.43.1'
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -179,26 +179,26 @@ jobs:
       - name: Compute Cryptographic Checksums
         run: |
           cd dist
-          mv antigravity.apk antigravity-mod-3.4.apk
-          sha256sum antigravity-mod-3.4.apk > SHA256SUMS.txt
+          mv antigravity.apk antigravity-mod-3.4.1.apk
+          sha256sum antigravity-mod-3.4.1.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.4-core-2.43.1' }}
-          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.4') }}
+          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.4.1-core-2.43.1' }}
+          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.4.1') }}
           draft: ${{ github.event.inputs.draft || false }}
           prerelease: ${{ github.event.inputs.prerelease || false }}
           make_latest: true
           files: |
-            dist/antigravity-mod-3.4.apk
+            dist/antigravity-mod-3.4.1.apk
             dist/SHA256SUMS.txt
           body: |
-            ### Antigravity Mod (`com.agy.mod`) v3.4 — Core & Web UI `2.43.1`
-            - **`antigravity-mod-3.4.apk`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Chuyển toàn bộ giao diện Mod sang HyperOS Bottom Sheet (`AgySheet`)**: loại bỏ hoàn toàn khung `AlertDialog` xám mặc định của Android, thay bằng bảng trượt từ đáy lên bo góc, thanh kéo drag handle, thẻ tùy chọn và nút bấm bo tròn đồng nhất cho **Mod Tools**, **OTA**, **Quick Skills**, **Device Info**, **Shizuku** và **Backup/Restore**
-            - **Tab riêng `Hệ thống → Mod app` trong Cài đặt**: gom gọn toàn bộ các mục đã mod (**Desktop Mode**, **Desktop Layout Modded/Classic**, **Mod Tools**, **Quick Skills + Dọn skill rác**, **Shizuku**, **Device Info**, **GitHub Update (OTA)**) về một tab riêng ngay dưới `Các môi trường`, giữ các mục Cài đặt gốc gọn gàng
-            - **Quản lý `GitHub Access Token` theo điều kiện**: chỉ hiển thị khi đã cài đặt skill/plugin GitHub; lưu an toàn tại `~/.gemini/config/github_token` và tự động export `$GITHUB_TOKEN` / `$GH_TOKEN` để mọi dự án cần token GitHub tự lấy dùng ngay (kèm nút **Test** xác thực tài khoản)
-            - **Cải thiện bộ đọc Markdown của OTA**: xử lý gọn định dạng lồng nhau (ví dụ ``**`code`**``), hiển thị đẹp và tải trực tiếp APK trong app
+            ### Antigravity Mod (`com.agy.mod`) v3.4.1 — Bản vá lỗi ổn định (Core `2.43.1`)
+            - **`antigravity-mod-3.4.1.apk`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
+            - **Sửa lỗi tab `Hệ thống → Mod app` bị trống:** bổ sung nhánh render trực tiếp vào Settings Modal (`display: d==="Mod app"`) giúp toàn bộ mục trong `Mod app` hiển thị ngay lập tức trên cả Mobile và Desktop Mode
+            - **Tự cập nhật trạng thái `GitHub Access Token` theo thời gian thực:** tự hiện thẻ nhập token ngay sau khi cài skill GitHub mà không cần khởi động lại app
+            - **Vá lỗi bàn phím & vòng đời trên HyperOS Bottom Sheet (`AgySheet`):** thêm `SOFT_INPUT_ADJUST_RESIZE` tránh bàn phím che ô nhập liệu (GitHub Token, Proxy, Custom Skill URL) và bảo vệ chống crash `BadTokenException` khi đóng app trong lúc tác vụ nền đang chạy
+            - **Tự ẩn nút `+ New` trên Mobile khi mở hộp thoại Cài đặt:** tránh đè lên thanh tiêu đề/nút đóng của Settings Modal
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256
