@@ -56,9 +56,8 @@ function installGpu(doc) {
 }
 
 /**
- * patches/web_optimizations/mobile_polish.js - Mobile portrait UI polish,
- * switchable Desktop Mode layout (Optimized Modded vs Original Classic),
- * and Mobile "New Conversation" quick button matching Desktop UX.
+ * patches/web_optimizations/mobile_polish.js - Mobile portrait UI polish and
+ * switchable Desktop Mode layout (Optimized 860px Modded vs Original Classic).
  */
 function installMobilePolish(doc) {
   try {
@@ -147,82 +146,8 @@ function installMobilePolish(doc) {
         '  button, [role="button"], [role="menuitem"], [role="switch"] {' +
         '    touch-action: manipulation;' +
         '  }' +
-        '}' +
-        '#agy-mobile-new-chat-btn {' +
-        '  position: fixed;' +
-        '  top: 10px;' +
-        '  right: 92px;' +
-        '  z-index: 9998;' +
-        '  display: inline-flex;' +
-        '  align-items: center;' +
-        '  gap: 4px;' +
-        '  padding: 5px 10px;' +
-        '  border-radius: 999px;' +
-        '  border: 1px solid rgba(148, 163, 184, 0.35);' +
-        '  background: rgba(15, 23, 42, 0.78);' +
-        '  color: #f8fafc;' +
-        '  font-size: 12px;' +
-        '  font-weight: 600;' +
-        '  line-height: 1.2;' +
-        '  backdrop-filter: blur(8px);' +
-        '  -webkit-backdrop-filter: blur(8px);' +
-        '  box-shadow: 0 2px 8px rgba(0,0,0,0.28);' +
-        '  cursor: pointer;' +
-        '}' +
-        '#agy-mobile-new-chat-btn:active { transform: scale(0.95); }' +
-        'body:has([role="dialog"]) #agy-mobile-new-chat-btn { display: none !important; }';
+        '}';
       (doc.head || doc.documentElement).appendChild(style);
-    }
-
-    // Mobile-only quick "New Conversation" button (matching Desktop UX)
-    if (!isDesktop) {
-      var mountNewChatBtn = function () {
-        if (!doc.body || doc.getElementById('agy-mobile-new-chat-btn')) return;
-        var btn = doc.createElement('button');
-        btn.id = 'agy-mobile-new-chat-btn';
-        btn.type = 'button';
-        btn.setAttribute('aria-label', 'New Conversation');
-        btn.textContent = '+ New';
-        btn.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          try {
-            var candidates = doc.querySelectorAll('button, [role="button"], a');
-            for (var i = 0; i < candidates.length; i++) {
-              var el = candidates[i];
-              if (el === btn) continue;
-              var label = ((el.getAttribute('aria-label') || '') + ' ' +
-                           (el.getAttribute('title') || '') + ' ' +
-                           (el.getAttribute('data-testid') || '') + ' ' +
-                           (el.textContent || '')).toLowerCase();
-              if (label.indexOf('new conversation') !== -1 ||
-                  label.indexOf('new chat') !== -1 ||
-                  label.indexOf('cuộc trò chuyện mới') !== -1 ||
-                  label.indexOf('new-conversation') !== -1 ||
-                  label.indexOf('new_conversation') !== -1) {
-                el.click();
-                return;
-              }
-            }
-            // Fallback: dispatch keyboard shortcut or reset to root conversation view
-            doc.dispatchEvent(new KeyboardEvent('keydown', {
-              key: 'n', code: 'KeyN', ctrlKey: true, shiftKey: true, bubbles: true
-            }));
-            if (window.location && window.location.pathname && window.location.pathname !== '/') {
-              window.location.hash = '';
-              window.history.pushState({}, '', '/');
-              window.dispatchEvent(new PopStateEvent('popstate'));
-            }
-          } catch (_) {}
-        });
-        doc.body.appendChild(btn);
-      };
-      if (doc.readyState === 'loading') {
-        doc.addEventListener('DOMContentLoaded', mountNewChatBtn, { once: true });
-      } else {
-        mountNewChatBtn();
-      }
-      setTimeout(mountNewChatBtn, 1500);
     }
   } catch (e) {}
 }

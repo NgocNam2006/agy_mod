@@ -212,6 +212,15 @@ def patch_mod_app_tab_v243(content):
     return content, True, "patched_mod_app_tab_v243"
 
 
+def enable_mobile_new_conversation(content):
+    """Enable native '+ New Conversation' button at top of Mobile sidebar (matching Desktop)."""
+    pat = re.compile(
+        r'(showNewConversation:)!1(,compact:!0,className:"px-2",conciergeTestId:"mobile-home-concierge")'
+    )
+    content, count = pat.subn(r'\1!0\2', content, count=1)
+    return content, count
+
+
 def patch_main(file_path):
     if not os.path.isfile(file_path):
         print(f"[web-patch] file not found: {file_path}", file=sys.stderr)
@@ -230,6 +239,14 @@ def patch_main(file_path):
         changed = True
     else:
         results["customizations"] = "already_ok"
+
+    # Patch 1b: Enable native '+ New Conversation' button in Mobile sidebar
+    content, mobile_nc = enable_mobile_new_conversation(content)
+    if mobile_nc > 0:
+        results["mobile_new_chat"] = "enabled"
+        changed = True
+    else:
+        results["mobile_new_chat"] = "already_ok"
 
     # Patch 2: Dedicated Settings -> System -> Mod app tab (all modded controls)
     content, mod_ok, mod_status = patch_mod_app_tab_v243(content)
