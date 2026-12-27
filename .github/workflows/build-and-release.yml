@@ -321,11 +321,12 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Localhost Port Radar & LAN Preview:** quét các cổng dev server đang chạy trên máy, mở xem trước, copy link mạng LAN (`http://192.168.x.x:PORT`) xem trên PC/máy khác cùng Wi-Fi hoặc kill cổng bị kẹt
-            - **Dev Package Store (`pkg` Store):** giao diện HyperOS Bottom Sheet cài 1 chạm các công cụ lập trình phổ biến (`nodejs`, `python`, `git`, `gh`, `clang`, `golang`, `php`, `rust`, `openssh`, `ffmpeg`, `jq`, `ripgrep`)
-            - **SSH Key Manager (`ed25519`):** tạo cặp khóa SSH và Copy Public Key trong 1 chạm để dán lên GitHub/GitLab
-            - **Quick Assistive Dot (Nút bóng nổi mini — tùy chọn bật/tắt):** chạm 1 cái mở nhanh **Prompt Snippets**, **Quick Shell**, **Port Radar**, **Xuất hội thoại `.md`** và **Mod Tools**
-            - **Global Rules Editor (`AGENTS.md`) & Chat Export (`.md`):** chỉnh sửa luật toàn cục cho AI kèm mẫu sẵn và lưu nội dung hội thoại ra `/storage/emulated/0/Documents/agy_exports/`
-            - **Đồng bộ ngôn ngữ Mod (`Auto / Tiếng Việt / English`) & Xuất gói chẩn đoán (`.zip`):** tự động ẩn token nhạy cảm khi xuất `core.log` + thông số thiết bị
+            - **In-App Live Web Preview + Console Catcher:** xem trước trực tiếp web dev server (`localhost:3000`, `5173`, `8000`, `8080`) ngay trong HyperOS Bottom Sheet, tự động bắt lỗi JS `console.error` / `console.warn` và có nút **Gửi lỗi cho AI** chèn thẳng vào ô chat để sửa ngay
+            - **Git Checkpoint & 1-Tap Rollback:** chọn repo Git trên máy, xem nhanh `git status` / `diff --stat` / lịch sử commit, **Lưu Checkpoint**, **Rollback 1 chạm** (`git reset --hard`) khi AI sửa lỗi ngoài ý muốn, và **Push** tự dùng `$GITHUB_TOKEN`
+            - **1-Tap Project Scaffolder:** khởi tạo dự án mới trong 1 chạm với 5 bộ khung chuẩn (**HTML + Tailwind**, **React + Vite**, **Node.js Express API**, **Python FastAPI**, **Static Portfolio**), tự tạo `.gitignore`, `README.md`, `git init` và mở sẵn prompt vào chat
+            - **`.env` & API Keys Vault:** lưu trữ an toàn các API key (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_URL`, `DATABASE_URL`...) trong `env_vault.json` (`chmod 600`) và bơm 1 chạm vào `.env` của dự án (tự đảm bảo `.env` có trong `.gitignore`)
+            - **Mini API Tester (Postman thu gọn):** gửi nhanh `GET / POST / PUT / DELETE` kèm header `Authorization` và JSON body, đo độ trễ `ms`, format JSON đẹp và **Gửi cho AI** phân tích lỗi
+            - **Android Crash / Logcat Catcher (Shizuku `rish`):** lọc `FATAL EXCEPTION` / `AndroidRuntime` / `E/` theo tên package và 1 chạm **Gửi Crash cho AI**
+            - **Clipboard History (12 mục gần nhất):** tự động lưu 12 đoạn code / lỗi vừa copy trong phiên làm việc, chạm 1 cái để chèn thẳng vào ô chat (tích hợp sẵn trong Mod app, Mod Tools và Quick Assistive Dot)
             - **Daily Auto-Build:** tự động kiểm tra bản Core ARM64 mới từ Google mỗi ngày và phát hành thẳng khi toàn bộ 3 lớp test pass 100%
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256

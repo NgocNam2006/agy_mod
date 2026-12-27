@@ -177,6 +177,13 @@ def patch_mod_app_tab_v243(content):
         "description:\"ON = Optimized 860px layout; OFF = Original classic layout\","
         "checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}))),"
         + action_card("agy-mod-ui-studio", "UI Studio (T\\u00f9y bi\\u1ebfn Giao di\\u1ec7n)", "Presets, Desktop Width, Sidebar, Wallpaper/Theme .zip, Eco Mode & Full-Screen", "Studio \\u203a", "openUiStudio") + ","
+        + action_card("agy-mod-web-preview", "Live Web Preview & Console Catcher", "Xem tr\\u01b0\\u1edbc localhost trong app, t\\u1ef1 b\\u1eaft l\\u1ed7i JS Console & g\\u1eedi cho AI 1 ch\\u1ea1m", "Preview \\u203a", "openWebPreview") + ","
+        + action_card("agy-mod-git-checkpoint", "Git Checkpoint & 1-Tap Rollback", "Xem status/diff, l\\u01b0u checkpoint, quay lui an to\\u00e0n (reset --hard) & Push", "Git \\u203a", "openGitCheckpoint") + ","
+        + action_card("agy-mod-scaffolder", "1-Tap Project Scaffolder", "Kh\\u1edfi t\\u1ea1o nhanh HTML/Tailwind, React+Vite, Express API, FastAPI + git init", "New \\u203a", "openProjectScaffolder") + ","
+        + action_card("agy-mod-env-vault", ".env & API Keys Vault", "L\\u01b0u kh\\u00f3a b\\u1ea3o m\\u1eadt (chmod 600) & b\\u01a1m 1 ch\\u1ea1m v\\u00e0o .env + .gitignore d\\u1ef1 \\u00e1n", ".env \\u203a", "openEnvVault") + ","
+        + action_card("agy-mod-api-tester", "Mini API Tester (Postman thu g\\u1ecdn)", "G\\u1eedi GET/POST/PUT/DELETE, xem JSON & g\\u1eedi th\\u1eb3ng cho AI debug", "API \\u203a", "openApiTester") + ","
+        + action_card("agy-mod-logcat", "Android Crash / Logcat Catcher", "L\\u1ecdc FATAL EXCEPTION / Error qua Shizuku (rish) & g\\u1eedi Crash cho AI", "Logcat \\u203a", "openLogcatCatcher") + ","
+        + action_card("agy-mod-clipboard", "Clipboard History (12 m\\u1ee5c g\\u1ea7n nh\\u1ea5t)", "Ch\\u1ea1m \\u0111\\u1ec3 ch\\u00e8n nhanh \\u0111o\\u1ea1n code ho\\u1eb7c l\\u1ed7i v\\u1eeba copy th\\u1eb3ng v\\u00e0o \\u00f4 chat", "Clip \\u203a", "openClipboardHistory") + ","
         + action_card("agy-mod-shell", "Quick Shell (Mini Terminal)", "Ch\\u1ea1y nhanh l\\u1ec7nh bash / git / pkg / rish ngay trong app", "Shell \\u203a", "openQuickShell") + ","
         + action_card("agy-mod-ports", "Port Radar & LAN Preview", "Qu\\u00e9t c\\u1ed5ng localhost, copy link LAN xem tr\\u00ean PC ho\\u1eb7c kill c\\u1ed5ng k\\u1eb9t", "Ports \\u203a", "openPortRadar") + ","
         + action_card("agy-mod-pkg", "Dev Package Store (pkg)", "C\\u00e0i 1 ch\\u1ea1m Node, Python, Git, Go, Rust, PHP, Clang, OpenSSH, gh...", "pkg \\u203a", "openPkgStore") + ","
@@ -297,6 +304,51 @@ def enable_mobile_new_conversation(content):
     return content, changed
 
 
+def patch_copyright_tab(content):
+    """Add Copyright item directly under Provide Feedback in both Mobile and Desktop Settings."""
+    if 'openCopyright(' in content:
+        return content, 0
+    changed = 0
+
+    # 1. Mobile Settings sidebar (kYc) - anchor on literal key:"Provide Feedback"
+    mob_anchor = '{key:"Provide Feedback",text:"Provide Feedback"'
+    idx = content.find(mob_anchor)
+    if idx != -1:
+        win = content[max(0, idx - 60):idx + 220]
+        m = re.search(
+            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{key:"Provide Feedback",text:"Provide Feedback",label:[A-Za-z0-9_$]+\("Provide Feedback"\),onClick:\(\)=>\{[^\}]+\}\}\)',
+            win,
+        )
+        if m:
+            r_id, item_comp = m.group(1), m.group(2)
+            ins_pos = max(0, idx - 60) + m.end()
+            inject = (
+                f',{r_id}.createElement({item_comp},{{key:"Copyright",text:"Copyright",label:"Copyright",'
+                'onClick:()=>{try{window.Android&&window.Android.openCopyright(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}}})'
+            )
+            content = content[:ins_pos] + inject + content[ins_pos:]
+            changed += 1
+
+    # 2. Desktop Settings modal sidebar (a1c) - anchor on literal {text:"Provide Feedback",label:
+    desk_anchor = '{text:"Provide Feedback",label:'
+    idx2 = content.find(desk_anchor)
+    if idx2 != -1:
+        win2 = content[max(0, idx2 - 60):idx2 + 900]
+        m_head = re.search(r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{text:"Provide Feedback",label:', win2)
+        m_tail = re.search(r'void 0\}\)(?=,[A-Za-z0-9_$]+&&[A-Za-z0-9_$]+\.createElement\([A-Za-z0-9_$]+,\{versionInfo:)', win2)
+        if m_head and m_tail:
+            r_id, item_comp = m_head.group(1), m_head.group(2)
+            ins_pos = max(0, idx2 - 60) + m_tail.end()
+            inject = (
+                f',{r_id}.createElement({item_comp},{{text:"Copyright",label:"Copyright",icon:"info",'
+                'onClick:()=>{try{window.Android&&window.Android.openCopyright(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},isActive:!1})'
+            )
+            content = content[:ins_pos] + inject + content[ins_pos:]
+            changed += 1
+
+    return content, changed
+
+
 def patch_main(file_path):
     if not os.path.isfile(file_path):
         print(f"[web-patch] file not found: {file_path}", file=sys.stderr)
@@ -332,6 +384,14 @@ def patch_main(file_path):
     elif mod_status != "already_present":
         print(f"[web-patch] ERROR: mod_app_tab patch failed ({mod_status})", file=sys.stderr)
         return False
+
+    # Patch 3: Copyright item below Provide Feedback in Settings sidebars
+    content, cp_n = patch_copyright_tab(content)
+    if cp_n > 0:
+        results["copyright_tab"] = f"added({cp_n})"
+        changed = True
+    else:
+        results["copyright_tab"] = "already_ok"
 
     if changed:
         with open(file_path, "w", encoding="utf-8") as f:

@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.StatFs;
@@ -347,6 +348,60 @@ public final class DeviceInfoDialog {
                 });
             }
         }, "agy-shizuku-check").start();
+    }
+
+    public static void showCopyrightSheet(final MainActivity activity) {
+        if (activity == null || activity.isFinishing()) return;
+        final String zaloPhone = "0338152548";
+        final String zaloUrl = "https://zalo.me/" + zaloPhone;
+
+        AgySheet sheet = AgySheet.create(
+                activity,
+                "Copyright",
+                "Antigravity Mod v" + BuildConfig.APP_VERSION_NAME + "  •  " + BuildConfig.APPLICATION_ID);
+        int d = sheet.dp(1);
+
+        TextView card = new TextView(activity);
+        card.setText(
+                "Antigravity Mod for Android\n"
+                + "Package: " + BuildConfig.APPLICATION_ID + "\n"
+                + "Mod Maintainer: NgocNam2006\n"
+                + "Upstream Base: werdio325-png/antigravity-android\n"
+                + "License: Apache-2.0\n\n"
+                + "Liên hệ Zalo: " + zaloPhone + "\n"
+                + zaloUrl);
+        card.setTextColor(AgySheet.COLOR_TEXT);
+        card.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        card.setLineSpacing(3 * d, 1.15f);
+        card.setPadding(13 * d, 12 * d, 13 * d, 12 * d);
+        card.setBackground(AgySheet.cardBg(activity, AgySheet.COLOR_CARD, AgySheet.COLOR_BORDER));
+        sheet.body().addView(card);
+
+        sheet.addSecondaryButton(activity, "Copy SĐT", new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("Zalo", zaloPhone));
+                        Toast.makeText(activity, "Đã copy: " + zaloPhone, Toast.LENGTH_SHORT).show();
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        });
+        sheet.addPrimaryButton(activity, "Mở Zalo (" + zaloPhone + ")", new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(zaloUrl));
+                    activity.startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(activity, "Không thể mở Zalo: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        sheet.show();
     }
 
     static String probeShizuku(File filesDir) {

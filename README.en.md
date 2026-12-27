@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.7-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.8-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-identifiers--network-ports)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,18 @@ No PRoot, chroot, or virtualization overhead:
 
 ---
 
-## 2. What's New in Antigravity Mod v3.7 (Core `2.43.1`)
+## 2. What's New in Antigravity Mod v3.8 (Core `2.43.1`)
 
-### New in v3.7 — Dev Tools & AI Workflow Suite:
+### New in v3.8 — Full Vibe Coding & Dev Suite:
+* **In-App Live Web Preview + Console Catcher:** preview local dev servers (`localhost:3000`, `5173`, `8000`, `8080`) directly inside a HyperOS Bottom Sheet with live JS `console.error` / `console.warn` capture and 1-tap **Send Errors to AI**.
+* **Git Checkpoint & 1-Tap Rollback:** inspect `git status` / `diff --stat` / recent commits, **Save Checkpoint**, **1-Tap Rollback** (`git reset --hard`), and **Push** (auto-using `$GITHUB_TOKEN`).
+* **1-Tap Project Scaffolder:** scaffold starter projects in 1 tap (**HTML + Tailwind**, **React + Vite**, **Node.js Express API**, **Python FastAPI**, **Static Portfolio**) with `.gitignore`, `README.md`, `git init`, and a ready-to-code chat prompt.
+* **`.env` & API Keys Vault:** securely store API keys in `env_vault.json` (`chmod 600`) and 1-tap inject into any project's `.env` while ensuring `.env` is in `.gitignore`.
+* **Mini API Tester (Postman-lite):** send `GET / POST / PUT / DELETE` with `Authorization` header & JSON body, inspect status + latency (`ms`) + pretty JSON, and **Send to AI** for debugging.
+* **Android Crash / Logcat Catcher (Shizuku `rish`):** filter `FATAL EXCEPTION` / `AndroidRuntime` / `E/` by package and 1-tap **Send Crash to AI**.
+* **Clipboard History (Last 12):** records the last 12 copied text/code snippets in-session for 1-tap insertion directly into chat.
+
+### Highlights from v3.7 — Dev Tools & AI Workflow Suite:
 * **Localhost Port Radar & LAN Preview:** scan listening dev servers, open preview, copy Wi-Fi LAN URL (`http://192.168.x.x:PORT`), or kill stuck ports.
 * **Dev Package Store (`pkg` Store):** 1-tap installer for 12 toolchains (`nodejs`, `python`, `git`, `gh`, `clang`, `golang`, `php`, `rust`, `openssh`, `ffmpeg`, `jq`, `ripgrep`).
 * **SSH Key Manager (`ed25519`):** generate & copy SSH Public Key in 1 tap for GitHub/GitLab.
@@ -153,7 +162,7 @@ No PRoot, chroot, or virtualization overhead:
 ## 4. Quick Start
 
 1. **Download the latest APK** from [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
-   * `antigravity-mod-3.7.apk` (`com.agy.mod`, port `45167`).
+   * `antigravity-mod-3.8.apk` (`com.agy.mod`, port `45167`).
    * *Installs side-by-side with the original `com.agy` app and supports seamless in-place upgrades across `com.agy.mod` releases without losing data.*
 2. **Grant Storage Permission** (`All Files Access`). *(Optional: enable **Shizuku** for ADB-level `rish` access).*
 3. **Install CLI runtimes** via terminal or ask the agent to run:
@@ -173,7 +182,7 @@ No PRoot, chroot, or virtualization overhead:
 | :--- | :--- | :--- |
 | **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
 | **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
-| **App Version** | `3.7` (`versionCode 40`) | `3.7` (`versionCode 40`) |
+| **App Version** | `3.8` (`versionCode 41`) | `3.8` (`versionCode 41`) |
 | **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
 | **HTTPS Port** | `45167` | `45168` |
 | **Gateway Port** | `45170` | `45171` |
@@ -190,7 +199,7 @@ agy_mod/
 ├── .github/workflows/
 │   └── build-and-release.yml  # CI/CD: fetch ARM64 core, test, build & publish Release
 ├── config/
-│   ├── app.env                # Package name (com.agy.mod), version (3.7), network ports
+│   ├── app.env                # Package name (com.agy.mod), version (3.8), network ports
 │   └── AGENTS.md              # Android environment rules for AI agents
 ├── modules/                   # 6 standalone subsystems (original v2.4+ architecture)
 │   ├── core/                  # Core unpacking, glibc loader, shims, SHA-256 manifest
@@ -216,7 +225,7 @@ agy_mod/
 ### Option 1: Automated Build on GitHub Actions *(Recommended)*
 1. Fork or push the repository to GitHub.
 2. Open the **Actions** tab → select **Build and Release Antigravity APKs** → **Run workflow**.
-3. *(Optional)* Enter `core_version` (e.g. `2.43.1` or `latest`) and `tag_name` (e.g. `v3.7-core-2.43.1`).
+3. *(Optional)* Enter `core_version` (e.g. `2.43.1` or `latest`) and `tag_name` (e.g. `v3.8-core-2.43.1`).
 4. After ~3 minutes, download the APK and `SHA256SUMS.txt` from the **Releases** page.
 
 ### Option 2: Local Build (Linux / Android ARM64)
@@ -248,7 +257,7 @@ bash build.sh --dev
   * Original Repository: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(original v2.4.1 / Core 2.11.0)*
   * The native Bionic/ARM64 architecture, all 6 core modules (`modules/*`), `liblse_compat.so` emulator, `agy-daemon` micro-daemon, Shizuku (`rish`) bridge, `pkg` manager, and Gradle-free APK builder are the original work of the upstream author.
 * **Mod Author:** [**NgocNam2006**](https://github.com/NgocNam2006)
-  * Mod Repository: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(v2.5.x → v3.7 / Core 2.43.1)*
+  * Mod Repository: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(v2.5.x → v3.8 / Core 2.43.1)*
   * Responsible for upgrading `language_server` and Web UI to `2.43.1`, separating the `com.agy.mod` package, updating binary/ARMv8.0 patches, implementing HTTP/2 multiplexing & loopback TLS warmup, fixing `/i18n/` multilingual labels, restoring **Customizations** in Settings, and setting up automated GitHub Actions CI/CD.
 
 <div align="center">

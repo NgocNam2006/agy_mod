@@ -62,6 +62,36 @@ public final class ModToolsDialog {
         int dp = sheet.dp(1);
         LinearLayout list = sheet.body();
 
+        addSectionHeader(activity, list, dp, "VIBE CODING & DEV SUITE (v3.8)");
+        addToolCard(activity, list, dp, sheet, "🖥", "#0EA5E9",
+                ModLang.t(activity, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console Catcher"),
+                ModLang.t(activity, "Xem localhost trực tiếp & gửi lỗi JS cho AI sửa 1 chạm", "Preview localhost & 1-tap send JS console errors to AI"), "Web",
+                new Runnable() { public void run() { WebPreviewDialog.show(activity); } });
+        addToolCard(activity, list, dp, sheet, "⎇", "#22C55E",
+                ModLang.t(activity, "Git Checkpoint & Rollback 1 chạm", "Git Checkpoint & 1-Tap Rollback"),
+                ModLang.t(activity, "Xem diff, lưu checkpoint, quay lui an toàn hoặc Push", "Status, diff, save checkpoint, hard rollback & push"), "Git",
+                new Runnable() { public void run() { VibeToolsDialog.showGitCheckpoint(activity); } });
+        addToolCard(activity, list, dp, sheet, "🚀", "#8B5CF6",
+                ModLang.t(activity, "Khởi tạo dự án nhanh (Scaffolder)", "1-Tap Project Scaffolder"),
+                ModLang.t(activity, "Tạo khung HTML/Tailwind, React+Vite, Express, FastAPI + git init", "Generate HTML/Tailwind, React+Vite, Express, FastAPI"), "New",
+                new Runnable() { public void run() { VibeToolsDialog.showProjectScaffolder(activity); } });
+        addToolCard(activity, list, dp, sheet, "🗝", "#F59E0B",
+                ModLang.t(activity, "Kho .env & API Keys Vault", ".env & API Keys Vault"),
+                ModLang.t(activity, "Lưu khóa bảo mật (chmod 600) & bơm 1 chạm vào dự án .env", "Store keys (chmod 600) & 1-tap inject into project .env"), ".env",
+                new Runnable() { public void run() { VibeToolsDialog.showEnvVault(activity); } });
+        addToolCard(activity, list, dp, sheet, "⚡", "#06B6D4",
+                ModLang.t(activity, "Mini API Tester (Postman thu gọn)", "Mini API Tester (Postman-lite)"),
+                ModLang.t(activity, "Gửi GET/POST/PUT/DELETE, xem JSON & gửi cho AI debug", "Send GET/POST/PUT/DELETE, inspect JSON & send to AI"), "API",
+                new Runnable() { public void run() { ApiTesterDialog.showApiTester(activity); } });
+        addToolCard(activity, list, dp, sheet, "🐞", "#EF4444",
+                ModLang.t(activity, "Bắt lỗi Android Crash / Logcat", "Android Crash / Logcat Catcher"),
+                ModLang.t(activity, "Lọc FATAL EXCEPTION qua Shizuku & gửi thẳng cho AI", "Capture FATAL EXCEPTION via Shizuku & send to AI"), "Log",
+                new Runnable() { public void run() { ApiTesterDialog.showLogcatCatcher(activity); } });
+        addToolCard(activity, list, dp, sheet, "📋", "#EC4899",
+                ModLang.t(activity, "Lịch sử Clipboard (12 mục)", "Clipboard History (Last 12)"),
+                ModLang.t(activity, "Chạm để dán nhanh đoạn code / văn bản vừa copy vào chat", "Tap any recent copy to insert straight into chat"), "Clip",
+                new Runnable() { public void run() { activity.openClipboardHistory(); } });
+
         addSectionHeader(activity, list, dp, "PRODUCTIVITY & SKILLS");
         addToolCard(activity, list, dp, sheet, ">_", "#22C55E",
                 ModLang.t(activity, "Quick Shell (Mini Terminal)", "Quick Shell (Mini Terminal)"),

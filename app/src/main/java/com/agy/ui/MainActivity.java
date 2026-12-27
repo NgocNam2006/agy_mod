@@ -80,6 +80,8 @@ public class MainActivity extends Activity
     private long lastPausedAtMs = 0L;
     private boolean appUnlockedThisSession = false;
     private boolean awaitingAppLock = false;
+    private final List<String> clipboardHistory = new ArrayList<>();
+    private android.content.ClipboardManager.OnPrimaryClipChangedListener clipboardListener;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -177,6 +179,38 @@ public class MainActivity extends Activity
         UpdateChecker.checkOnce(this);
         handleQuickActionIntent(getIntent());
         maybePromptAppLock(true);
+        registerClipboardHistoryListener();
+    }
+
+    private void registerClipboardHistoryListener() {
+        try {
+            final android.content.ClipboardManager cm =
+                    (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (cm == null) return;
+            clipboardListener = new android.content.ClipboardManager.OnPrimaryClipChangedListener() {
+                @Override
+                public void onPrimaryClipChanged() {
+                    try {
+                        ClipData clip = cm.getPrimaryClip();
+                        if (clip == null || clip.getItemCount() == 0) return;
+                        CharSequence cs = clip.getItemAt(0).coerceToText(MainActivity.this);
+                        if (cs == null) return;
+                        String text = cs.toString().trim();
+                        if (text.isEmpty() || text.length() > 4000) return;
+                        synchronized (clipboardHistory) {
+                            clipboardHistory.remove(text);
+                            clipboardHistory.add(0, text);
+                            while (clipboardHistory.size() > 12) {
+                                clipboardHistory.remove(clipboardHistory.size() - 1);
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            };
+            cm.addPrimaryClipChangedListener(clipboardListener);
+        } catch (Exception ignored) {
+        }
     }
 
     private void startCoreService() {
@@ -242,6 +276,15 @@ public class MainActivity extends Activity
     @Override
     protected void onDestroy() {
         activityResumed = false;
+        if (clipboardListener != null) {
+            try {
+                android.content.ClipboardManager cm =
+                        (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) cm.removePrimaryClipChangedListener(clipboardListener);
+            } catch (Exception ignored) {
+            }
+            clipboardListener = null;
+        }
         if (activeActivity == this) {
             activeActivity = null;
         }
@@ -508,6 +551,38 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { ModLang.showPicker(MainActivity.this); } });
     }
 
+    public void openWebPreview() {
+        runOnUiThread(new Runnable() { public void run() { WebPreviewDialog.show(MainActivity.this); } });
+    }
+
+    public void openGitCheckpoint() {
+        runOnUiThread(new Runnable() { public void run() { VibeToolsDialog.showGitCheckpoint(MainActivity.this); } });
+    }
+
+    public void openProjectScaffolder() {
+        runOnUiThread(new Runnable() { public void run() { VibeToolsDialog.showProjectScaffolder(MainActivity.this); } });
+    }
+
+    public void openEnvVault() {
+        runOnUiThread(new Runnable() { public void run() { VibeToolsDialog.showEnvVault(MainActivity.this); } });
+    }
+
+    public void openApiTester() {
+        runOnUiThread(new Runnable() { public void run() { ApiTesterDialog.showApiTester(MainActivity.this); } });
+    }
+
+    public void openLogcatCatcher() {
+        runOnUiThread(new Runnable() { public void run() { ApiTesterDialog.showLogcatCatcher(MainActivity.this); } });
+    }
+
+    public void openClipboardHistory() {
+        runOnUiThread(new Runnable() { public void run() { ApiTesterDialog.showClipboardHistory(MainActivity.this, clipboardHistory); } });
+    }
+
+    public void openCopyright() {
+        runOnUiThread(new Runnable() { public void run() { DeviceInfoDialog.showCopyrightSheet(MainActivity.this); } });
+    }
+
     public void setQuickDotEnabled(final boolean enabled) {
         DesktopModePrefs.setQuickDotEnabled(this, enabled);
         if (webViewHost != null && webViewHost.getWebView() != null) {
@@ -528,20 +603,24 @@ public class MainActivity extends Activity
                         ModLang.t(MainActivity.this, "Menu nhanh (Quick Dot)", "Quick Assistive Menu"),
                         "Antigravity Mod v" + com.agy.BuildConfig.APP_VERSION_NAME,
                         new String[]{
+                                ModLang.t(MainActivity.this, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console"),
+                                ModLang.t(MainActivity.this, "Lịch sử Clipboard (12 mục)", "Clipboard History"),
+                                ModLang.t(MainActivity.this, "Git Checkpoint & Rollback", "Git Checkpoint & Rollback"),
                                 ModLang.t(MainActivity.this, "Prompt Snippets (Chèn nhanh)", "Prompt Snippets"),
                                 ModLang.t(MainActivity.this, "Quick Shell (Mini Terminal)", "Quick Shell"),
                                 ModLang.t(MainActivity.this, "Port Radar (Localhost & LAN)", "Port Radar (Localhost)"),
-                                ModLang.t(MainActivity.this, "Xuất hội thoại ra Markdown (.md)", "Export Chat to Markdown (.md)"),
                                 ModLang.t(MainActivity.this, "Mở toàn bộ Mod Tools", "Open All Mod Tools")
                         },
                         null,
                         new AgySheet.OnIndexClick() {
                             @Override
                             public void onClick(int which) {
-                                if (which == 0) PromptSnippetsDialog.show(MainActivity.this);
-                                else if (which == 1) QuickShellDialog.show(MainActivity.this);
-                                else if (which == 2) PortRadarDialog.show(MainActivity.this);
-                                else if (which == 3) exportCurrentChatMarkdown();
+                                if (which == 0) WebPreviewDialog.show(MainActivity.this);
+                                else if (which == 1) ApiTesterDialog.showClipboardHistory(MainActivity.this, clipboardHistory);
+                                else if (which == 2) VibeToolsDialog.showGitCheckpoint(MainActivity.this);
+                                else if (which == 3) PromptSnippetsDialog.show(MainActivity.this);
+                                else if (which == 4) QuickShellDialog.show(MainActivity.this);
+                                else if (which == 5) PortRadarDialog.show(MainActivity.this);
                                 else ModToolsDialog.show(MainActivity.this);
                             }
                         });
