@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 public final class CoreServerService extends Service {
 
     private static final String TAG = "CoreServer";
+    public static final String ACTION_RESTART_CORE = "com.agy.ACTION_RESTART_CORE";
 
     private RuntimeManager runtime;
     private WakeLockHolder wakeLock;
@@ -158,7 +159,39 @@ public final class CoreServerService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_RESTART_CORE.equals(intent.getAction())) {
+            restartCoreProcess();
+        }
         return START_STICKY;
+    }
+
+    private void restartCoreProcess() {
+        if (destroyed) {
+            return;
+        }
+        Log.i(TAG, "Manual core restart requested");
+        CoreRuntimeState.restarting = true;
+        CoreRuntimeState.lastError = "Restarting core...";
+        CoreRuntimeState.serverUrl = null;
+        ForegroundNotification.update(this, "Restarting core...");
+        if (supervisor != null) {
+            supervisor.stop();
+        }
+        mainHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (destroyed) {
+                    return;
+                }
+                CoreRuntimeState.restarting = false;
+                CoreRuntimeState.lastError = null;
+                supervisor = new CoreProcessSupervisor(
+                        CoreServerService.this, runtime, openUrlWatcher, logBuffer,
+                        CoreServerService.this::onSupervisorTerminated);
+                supervisor.start();
+                ForegroundNotification.update(CoreServerService.this, "Core running");
+            }
+        }, 400);
     }
 
     @Override

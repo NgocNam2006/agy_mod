@@ -50,6 +50,8 @@ public class MainActivity extends Activity
         implements WebViewHost.Listener, AgyWebChromeClient.FileChooserCallback {
 
     private static final String TAG = "MainActivity";
+    public static final String EXTRA_SHOW_LOGS = "com.agy.EXTRA_SHOW_LOGS";
+    public static final String EXTRA_CLEAR_CACHE = "com.agy.EXTRA_CLEAR_CACHE";
     private static final int REQUEST_STORAGE = 100;
     private static final int REQUEST_FILE_CHOOSER = 1002;
     private static final long SPLASH_TIMEOUT_MS = 60000;
@@ -165,6 +167,8 @@ public class MainActivity extends Activity
         requestStoragePermissions();
 
         startCoreService();
+        UpdateChecker.checkOnce(this);
+        handleQuickActionIntent(getIntent());
     }
 
     private void startCoreService() {
@@ -267,6 +271,53 @@ public class MainActivity extends Activity
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        handleQuickActionIntent(intent);
+    }
+
+    private void handleQuickActionIntent(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        if (intent.getBooleanExtra(EXTRA_SHOW_LOGS, false)) {
+            intent.removeExtra(EXTRA_SHOW_LOGS);
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    ModToolsDialog.showCoreLogs(MainActivity.this);
+                }
+            });
+        } else if (intent.getBooleanExtra(EXTRA_CLEAR_CACHE, false)) {
+            intent.removeExtra(EXTRA_CLEAR_CACHE);
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    clearWebCacheAndReload();
+                }
+            });
+        }
+    }
+
+    public void openModTools() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                ModToolsDialog.show(MainActivity.this);
+            }
+        });
+    }
+
+    public void clearWebCacheAndReload() {
+        if (webViewHost != null && webViewHost.getWebView() != null) {
+            WebView wv = webViewHost.getWebView();
+            try {
+                wv.clearCache(true);
+                android.widget.Toast.makeText(this, "WebView cache cleared, reloading...",
+                        android.widget.Toast.LENGTH_SHORT).show();
+                webViewHost.loadApp();
+            } catch (Exception e) {
+                Log.w(TAG, "clearWebCacheAndReload failed: " + e.getMessage());
+            }
+        }
     }
 
     @Override

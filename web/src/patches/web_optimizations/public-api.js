@@ -12,5 +12,6 @@ if (!doc) return;
 installTaps(doc);
 installViewport(global, doc);
 installGpu(doc);
+installMobilePolish(doc);
 
 global.__agWebOptimizations = { installed: true };

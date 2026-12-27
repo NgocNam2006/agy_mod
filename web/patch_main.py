@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """
-web/patch_main.py - Dynamic patcher for web/main.js.
+web/patch_main.py - Dynamic, resilient patcher for web/main.js.
 
-Locates the Appearance settings block and injects the Desktop Mode toggle
-if not already present, and restores the Customizations (Trình bổ trợ)
-screen inside Settings on 2.43.1+ when plugins are enabled.
-Safe, idempotent, and resilient to upstream changes.
+Applies modular, idempotent patches to the upstream Antigravity Web UI bundle:
+  1. Restore Customizations (Trình bổ trợ) screen in Settings on 2.43.1+.
+  2. Inject Desktop Mode toggle into Appearance settings.
+  3. Inject Antigravity Mod Tools entry (Backup, Restore, Restart Core, Logs,
+     Clear Cache, Check Updates) right below Desktop Mode in Appearance settings.
+
+Prints a structured per-patch summary so upstream bundle changes are easy to diagnose.
 """
 
-import sys
 import os
 import re
+import sys
 
 
 def restore_customizations(content):
@@ -28,44 +31,91 @@ def restore_customizations(content):
     return content, total_removed
 
 
-def patch_main(file_path):
-    if not os.path.isfile(file_path):
-        print(f"[web-patch] file not found: {file_path}", file=sys.stderr)
-        return False
+def build_mod_tools_callback(react_id):
+    return (
+        f"var onOpenModTools=(0,{react_id}.useCallback)(()=>{{"
+        "try{if(window.Android&&typeof window.Android.openModTools==='function')"
+        "window.Android.openModTools(window.__AG_NATIVE_BRIDGE_TOKEN__||'')}catch(_){}},[]);"
+    )
 
-    with open(file_path, "r", encoding="utf-8") as f:
-        content = f.read()
 
-    changed = False
+def build_mod_tools_card_v243(react_id, card_outer, card_inner):
+    return (
+        f",{react_id}.createElement({card_outer},null,"
+        f"{react_id}.createElement({card_inner},null,"
+        f'{react_id}.createElement("div",{{role:"button",tabIndex:0,onClick:onOpenModTools,'
+        'style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",'
+        'width:"100%",padding:"12px 16px",cursor:"pointer",textAlign:"left"}},'
+        f'{react_id}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
+        f'{react_id}.createElement("div",{{style:{{fontSize:"14px",fontWeight:500}}}},"Mod Tools"),'
+        f'{react_id}.createElement("div",{{style:{{fontSize:"12px",opacity:0.72,marginTop:"2px"}}}},'
+        '"Backup, restore, restart core, view logs, and check updates")),'
+        f'{react_id}.createElement("span",{{style:{{fontSize:"13px",fontWeight:600,opacity:0.85,flexShrink:0}}}},"Open \u203a"))))'
+    )
 
-    content, removed_count = restore_customizations(content)
-    if removed_count > 0:
-        print(f"[web-patch] Restored Customizations screen in Settings (removed {removed_count} filter(s))")
-        changed = True
-    else:
-        print("[web-patch] Customizations visibility already restored in main.js")
 
-    if "Desktop Mode" in content or "ag_desktop_mode" in content:
-        print("[web-patch] Desktop Mode toggle already present in main.js")
-        if changed:
-            with open(file_path, "w", encoding="utf-8") as f:
-                f.write(content)
-        return True
+def patch_appearance_v243(content):
+    """Patch 2.43.1+ Appearance screen with Desktop Mode toggle and Mod Tools card."""
+    app_pat = re.compile(
+        r'(\(\)=>\{)(var\s+[A-Za-z0-9_$]+=[^;]+?get\("getThemeCustomizer"\).*?return\s+([A-Za-z0-9_$]+)\.createElement\([A-Za-z0-9_$]+,\{title:[^}]+?\},)([A-Za-z0-9_$]+\.createElement\([A-Za-z0-9_$]+,\{screen:"Appearance"\}\))',
+        re.S,
+    )
+    m = app_pat.search(content)
+    if not m:
+        return content, False, "v243_appearance_not_found"
 
-    # 1. State hook injection pattern in Appearance component:
-    # Matches: var C=g!==3,D=g!==2,E=F=>G=>{F===t&&v(G)}; or legacy var B=f!==3,C=f!==2,D=E=>G=>{E===r&&u(G)};
-    hook_pattern = re.compile(r'(var\s+[A-Za-z0-9_$]+=[A-Za-z0-9_$]+!==3,\s*[A-Za-z0-9_$]+=[A-Za-z0-9_$]+!==2,\s*[A-Za-z0-9_$]+=[A-Za-z0-9_$]+=>\s*[A-Za-z0-9_$]+=>\{.*?\};)')
+    react_id = m.group(3)
+    pre_window = content[max(0, m.start() - 1200):m.start()]
+    wrap_m = re.search(
+        r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),null,\1\.createElement\(([A-Za-z0-9_$]+),null,\1\.createElement\([A-Za-z0-9_$]+,null\)\)\)',
+        pre_window,
+    )
+    row_m = re.search(
+        r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:[A-Za-z0-9_$]+,description:[A-Za-z0-9_$]+,checked:[A-Za-z0-9_$]+,onCheckedChange:[A-Za-z0-9_$]+\}\)',
+        pre_window,
+    )
+    if not wrap_m or not row_m:
+        return content, False, f"v243_components_missing(wrap={bool(wrap_m)},row={bool(row_m)})"
+
+    card_outer = wrap_m.group(2)
+    card_inner = wrap_m.group(3)
+    toggle_row = row_m.group(2)
+
+    injected_hook = (
+        f"var [isDesktop,setIsDesktop]=(0,{react_id}.useState)(()=>{{"
+        "try{if(window.Android&&typeof window.Android.isDesktopMode==='function')return window.Android.isDesktopMode();"
+        "var s=localStorage.getItem('ag_desktop_mode');return s===null?!1:s==='true'}catch(_){return !1}});"
+        f"var onDesktopToggle=(0,{react_id}.useCallback)(v=>{{"
+        "setIsDesktop(v);try{localStorage.setItem('ag_desktop_mode',String(v));"
+        "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(v)}catch(_){}},[]);"
+        + build_mod_tools_callback(react_id)
+    )
+    injected_elem = (
+        f',{react_id}.createElement({card_outer},null,'
+        f'{react_id}.createElement({card_inner},null,'
+        f'{react_id}.createElement({toggle_row},{{label:"Desktop Mode",'
+        'description:"Use desktop viewport and user agent for the workspace",'
+        'checked:isDesktop,onCheckedChange:onDesktopToggle})))'
+        + build_mod_tools_card_v243(react_id, card_outer, card_inner)
+    )
+
+    replacement = m.group(1) + injected_hook + m.group(2) + m.group(4) + injected_elem
+    content = content[:m.start()] + replacement + content[m.end():]
+    return content, True, "patched_v243"
+
+
+def patch_appearance_legacy(content):
+    """Patch legacy (<2.43.1) Appearance screen with Desktop Mode toggle."""
+    hook_pattern = re.compile(
+        r'(var\s+[A-Za-z0-9_$]+=[A-Za-z0-9_$]+!==3,\s*[A-Za-z0-9_$]+=[A-Za-z0-9_$]+!==2,\s*[A-Za-z0-9_$]+=[A-Za-z0-9_$]+=>\s*[A-Za-z0-9_$]+=>\{.*?\};)'
+    )
     hook_match = hook_pattern.search(content)
 
-    # 2. JSX Theme element injection: find Theme element in Appearance
     theme_idx = content.find('{label:"Theme"')
     theme_match = None
     react_id = "A"
     if theme_idx != -1:
-        # Search backwards within a reasonable window (e.g. 100 chars) for createElement
-        window_start = max(0, theme_idx - 100)
-        window_end = min(len(content), theme_idx + 500)
-        window_text = content[window_start:window_end]
+        window_text = content[max(0, theme_idx - 100):min(len(content), theme_idx + 500)]
         theme_pattern = re.compile(
             r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:"Theme",.*?onSelect:[A-Za-z0-9_$]+\}\)'
         )
@@ -74,64 +124,7 @@ def patch_main(file_path):
             react_id = theme_match.group(1)
 
     if not hook_match or not theme_match:
-        # 2.43.1+ Appearance screen pattern:
-        # var JKc=()=>{var a=wk().get("getThemeCustomizer"),...;return I.createElement(NW,{title:g,description:h},I.createElement(bX,{screen:"Appearance"}),...)}
-        app_pat = re.compile(
-            r'([A-Za-z0-9_$]+)=>\s*\{\s*var\s+[A-Za-z0-9_$]+=[^;]+get\("getThemeCustomizer"\).*?return\s+([A-Za-z0-9_$]+)\.createElement\([A-Za-z0-9_$]+,\{title:[^}]+?\},([A-Za-z0-9_$]+\.createElement\([A-Za-z0-9_$]+,\{screen:"Appearance"\}\))',
-            re.S,
-        )
-        # Match `()=>{var a=...get("getThemeCustomizer")...return R.createElement(...,{title:...},R.createElement(bX,{screen:"Appearance"})`
-        app_pat2 = re.compile(
-            r'(\(\)=>\{)(var\s+[A-Za-z0-9_$]+=[^;]+?get\("getThemeCustomizer"\).*?return\s+([A-Za-z0-9_$]+)\.createElement\([A-Za-z0-9_$]+,\{title:[^}]+?\},)([A-Za-z0-9_$]+\.createElement\([A-Za-z0-9_$]+,\{screen:"Appearance"\}\))',
-            re.S,
-        )
-        m2 = app_pat2.search(content)
-        if not m2:
-            print(f"[web-patch] patterns not matched: hook={bool(hook_match)}, theme={bool(theme_match)}, v243=False", file=sys.stderr)
-            return False
-
-        react_id = m2.group(3)
-        # Detect card wrapper (xW, vW) and toggle row (yKc) from nearby IKc / GKc definitions
-        pre_window = content[max(0, m2.start() - 1200):m2.start()]
-        wrap_m = re.search(
-            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),null,\1\.createElement\(([A-Za-z0-9_$]+),null,\1\.createElement\([A-Za-z0-9_$]+,null\)\)\)',
-            pre_window,
-        )
-        row_m = re.search(
-            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:[A-Za-z0-9_$]+,description:[A-Za-z0-9_$]+,checked:[A-Za-z0-9_$]+,onCheckedChange:[A-Za-z0-9_$]+\}\)',
-            pre_window,
-        )
-        if not wrap_m or not row_m:
-            print(f"[web-patch] 2.43.1 card/row components not found: wrap={bool(wrap_m)}, row={bool(row_m)}", file=sys.stderr)
-            return False
-
-        card_outer = wrap_m.group(2)
-        card_inner = wrap_m.group(3)
-        toggle_row = row_m.group(2)
-
-        injected_hook = (
-            f"var [isDesktop,setIsDesktop]=(0,{react_id}.useState)(()=>{{"
-            "try{if(window.Android&&typeof window.Android.isDesktopMode==='function')return window.Android.isDesktopMode();"
-            "var s=localStorage.getItem('ag_desktop_mode');return s===null?!1:s==='true'}catch(_){return !1}});"
-            f"var onDesktopToggle=(0,{react_id}.useCallback)(v=>{{"
-            "setIsDesktop(v);try{localStorage.setItem('ag_desktop_mode',String(v));"
-            "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(v)}catch(_){}},[]);"
-        )
-        injected_elem = (
-            f',{react_id}.createElement({card_outer},null,'
-            f'{react_id}.createElement({card_inner},null,'
-            f'{react_id}.createElement({toggle_row},{{label:"Desktop Mode",'
-            'description:"Use desktop viewport and user agent for the workspace",'
-            'checked:isDesktop,onCheckedChange:onDesktopToggle})))'
-        )
-        replacement = m2.group(1) + injected_hook + m2.group(2) + m2.group(4) + injected_elem
-        content = content[:m2.start()] + replacement + content[m2.end():]
-
-        with open(file_path, "w", encoding="utf-8") as f:
-            f.write(content)
-
-        print("[web-patch] Successfully patched Desktop Mode toggle into main.js (2.43.1+ Appearance screen)")
-        return True
+        return content, False, f"legacy_not_matched(hook={bool(hook_match)},theme={bool(theme_match)})"
 
     orig_hook = hook_match.group(1)
     injected_hook = (
@@ -144,14 +137,15 @@ def patch_main(file_path):
         + orig_hook
     )
 
-    # Detect switch and setting item components
-    # Look for setting item component used with rightElement or contrast setting
     item_comp = "v3"
     switch_comp = "dX"
     re_idx = content.find('rightElement:')
     if re_idx != -1:
         re_window = content[max(0, re_idx - 150):min(len(content), re_idx + 150)]
-        item_m = re.search(r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:[^,]+,description:[^,]+,rightElement:', re_window)
+        item_m = re.search(
+            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:[^,]+,description:[^,]+,rightElement:',
+            re_window,
+        )
         if item_m:
             item_comp = item_m.group(2)
         sw_m = re.search(r'rightElement:[A-Za-z0-9_$]+\.createElement\(([A-Za-z0-9_$]+),\{checked:', re_window)
@@ -167,12 +161,51 @@ def patch_main(file_path):
 
     content = content.replace(orig_hook, injected_hook, 1)
     content = content.replace(orig_theme, injected_theme, 1)
+    return content, True, "patched_legacy"
 
-    with open(file_path, "w", encoding="utf-8") as f:
-        f.write(content)
 
-    print("[web-patch] Successfully patched Desktop Mode toggle into main.js (mobile by default, English)")
+def patch_main(file_path):
+    if not os.path.isfile(file_path):
+        print(f"[web-patch] file not found: {file_path}", file=sys.stderr)
+        return False
+
+    with open(file_path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    results = {}
+    changed = False
+
+    # Patch 1: Restore Customizations (Trình bổ trợ) in Settings
+    content, removed_count = restore_customizations(content)
+    if removed_count > 0:
+        results["customizations"] = f"restored({removed_count})"
+        changed = True
+    else:
+        results["customizations"] = "already_ok"
+
+    # Patch 2 & 3: Desktop Mode + Mod Tools in Appearance Settings
+    if "Desktop Mode" in content or "ag_desktop_mode" in content:
+        results["appearance"] = "already_present"
+    else:
+        content, ok, status = patch_appearance_v243(content)
+        if not ok:
+            content, ok, legacy_status = patch_appearance_legacy(content)
+            status = legacy_status if ok else f"{status};{legacy_status}"
+        results["appearance"] = status
+        if ok:
+            changed = True
+        else:
+            print(f"[web-patch] ERROR: appearance patch failed ({status})", file=sys.stderr)
+            return False
+
+    if changed:
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(content)
+
+    summary = ", ".join(f"{k}={v}" for k, v in results.items())
+    print(f"[web-patch] summary: {summary}")
     return True
+
 
 if __name__ == "__main__":
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "main.js")

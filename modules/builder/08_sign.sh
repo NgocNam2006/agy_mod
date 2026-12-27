@@ -9,7 +9,7 @@ KEY_ALIAS="${4:-androiddebugkey}"
 KEY_PASS="${5:-android}"
 STORE_PASS="${6:-android}"
 
-echo "[*] [08_sign] Signing APK with debug.keystore..."
+echo "[*] [08_sign] Signing APK with $(basename "$KEYSTORE") (alias=$KEY_ALIAS)..."
 mkdir -p "$(dirname "$OUT_APK")"
 
 apksigner sign \

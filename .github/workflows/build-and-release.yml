@@ -14,9 +14,9 @@ on:
         required: false
         default: '2.43.1'
       tag_name:
-        description: 'Release Tag (e.g. v3.0-core-2.43.1)'
+        description: 'Release Tag (e.g. v3.1-core-2.43.1)'
         required: false
-        default: 'v3.0-core-2.43.1'
+        default: 'v3.1-core-2.43.1'
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -135,9 +135,21 @@ jobs:
           PY
 
       - name: Prepare Android Build Tools & Signing Keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASS }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASS: ${{ secrets.RELEASE_KEY_PASS }}
         run: |
           mkdir -p tools
-          if [ ! -f "tools/debug.keystore" ]; then
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "[CI] Decoding custom release keystore from GitHub Secrets..."
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > tools/release.keystore
+            echo "AGY_KEYSTORE=$PWD/tools/release.keystore" >> "$GITHUB_ENV"
+            echo "AGY_KEY_ALIAS=${RELEASE_KEY_ALIAS:-agy_release}" >> "$GITHUB_ENV"
+            echo "AGY_STORE_PASS=${RELEASE_KEYSTORE_PASS}" >> "$GITHUB_ENV"
+            echo "AGY_KEY_PASS=${RELEASE_KEY_PASS:-$RELEASE_KEYSTORE_PASS}" >> "$GITHUB_ENV"
+          elif [ ! -f "tools/debug.keystore" ]; then
             echo "[CI] Generating debug keystore..."
             keytool -genkey -v -keystore tools/debug.keystore \
               -storepass android -alias androiddebugkey -keypass android \
@@ -154,8 +166,9 @@ jobs:
             curl -fsSL -o tools/r8.jar "https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.2.42/r8-8.2.42.jar"
           fi
 
-      - name: Run Unit Tests (Patches & Web)
+      - name: Run Unit Tests (Builder, Patches & Web)
         run: |
+          bash modules/builder/tests/run_all.sh
           bash modules/patches/tests/run_all.sh
           bash web/tests/selftest.sh
 
@@ -166,23 +179,27 @@ jobs:
       - name: Compute Cryptographic Checksums
         run: |
           cd dist
-          mv antigravity.apk antigravity-mod-3.0.apk
-          sha256sum antigravity-mod-3.0.apk > SHA256SUMS.txt
+          mv antigravity.apk antigravity-mod-3.1.apk
+          sha256sum antigravity-mod-3.1.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.0-core-2.43.1' }}
-          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.0') }}
+          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.1-core-2.43.1' }}
+          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.1') }}
           draft: ${{ github.event.inputs.draft || false }}
           prerelease: ${{ github.event.inputs.prerelease || false }}
           make_latest: true
           files: |
-            dist/antigravity-mod-3.0.apk
+            dist/antigravity-mod-3.1.apk
             dist/SHA256SUMS.txt
           body: |
-            ### Antigravity Mod (`com.agy.mod`) v3.0 — Core & Web UI `2.43.1`
-            - **`antigravity-mod-3.0.apk`** — Package `com.agy.mod`, port `45167` (cài song song được với bản `com.agy` gốc)
-            - Đã khôi phục mục **Trình bổ trợ (Customizations)** trong **Cài đặt (Settings)**
+            ### Antigravity Mod (`com.agy.mod`) v3.1 — Core & Web UI `2.43.1`
+            - **`antigravity-mod-3.1.apk`** — Package `com.agy.mod`, port `45167` (cài song song được với bản `com.agy` gốc)
+            - **In-app Update Checker**: tự động kiểm tra bản phát hành mới từ GitHub Releases (`NgocNam2006/agy_mod`)
+            - **Antigravity Mod Tools** (Settings → Appearance → **Mod Tools**): sao lưu & khôi phục 1 chạm (`agy-backup`), khởi động lại Core, xem `core.log`, xóa cache WebView, kiểm tra cập nhật
+            - **Notification Quick Actions**: nút thao tác nhanh **Restart**, **Logs**, **Clear Cache** ngay trên thanh thông báo
+            - **Git Auto-Fix**: tự động sửa `http.sslcainfo` và `safe.directory = *` trong môi trường Bionic (`10-git-fix.sh`)
+            - **Mobile UI Polish & Resilient Patcher**: tối ưu hiển thị màn hình dọc (`<=768px`) và hỗ trợ ký Release Keystore qua GitHub Secrets
             - **`SHA256SUMS.txt`** — SHA-256 checksums
