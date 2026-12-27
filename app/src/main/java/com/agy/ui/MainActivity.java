@@ -428,6 +428,15 @@ public class MainActivity extends Activity
         });
     }
 
+    public void openGitHubToken() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                DeviceInfoDialog.showGitHubTokenSheet(MainActivity.this);
+            }
+        });
+    }
+
     public void setDesktopLayoutModded(boolean modded) {
         DesktopModePrefs.setDesktopLayoutModded(this, modded);
         if (webViewHost != null && webViewHost.getWebView() != null) {

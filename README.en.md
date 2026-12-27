@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.4-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-identifiers--network-ports)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,15 @@ No PRoot, chroot, or virtualization overhead:
 
 ---
 
-## 2. What's New in Antigravity Mod v3.3 (Core `2.43.1`)
+## 2. What's New in Antigravity Mod v3.4 (Core `2.43.1`)
 
-### New in v3.3:
+### New in v3.4:
+* **Unified HyperOS Bottom Sheet UI (`AgySheet`):** replaces all default gray Android `AlertDialog` popups with custom rounded bottom sheets featuring drag handles, modern dark cards, and pill action buttons across **Mod Tools**, **OTA**, **Quick Skills**, **Device Info**, **Shizuku**, and **Backup/Restore**.
+* **Dedicated `System → Mod app` Settings Tab:** moves all modded controls (**Desktop Mode**, **Desktop Layout Modded/Classic**, **Mod Tools**, **Quick Skills + Junk Cleaner**, **Shizuku**, **Device Info**, **GitHub OTA**) into a single clean tab right under `Environments`.
+* **Conditional `GitHub Access Token` Manager:** appears automatically once a GitHub skill/plugin is installed; securely stores the token in `~/.gemini/config/github_token` and exports `$GITHUB_TOKEN` / `$GH_TOKEN` in `profile.d` for all projects & skills (with built-in **Test** verification).
+* **Refined OTA Markdown Renderer:** cleanly handles nested inline code inside bold text while downloading & installing APKs directly in-app.
+
+### Highlights from v3.3:
 * **Redesigned Visual Mod Tools Dashboard:** modern card-based layout grouped by category (`Skills & Sync`, `Backup & Data`, `Display, Power & Shizuku`, `System, Core & OTA`) with colored icon badges, subtitles, and live status pills (`ON/OFF`, `100%`, `Modded/Classic`, `v3.3`).
 * **Upgraded In-App OTA Updater with Markdown Changelog:** renders GitHub Release Markdown cleanly (headings, bold, bullets, inline code) and downloads APKs directly inside the app with live progress + `MB/s` speed and automatic Android installer launch (no browser bounce).
 * **Pre-bundled `neo-tokyo-cyber` & `wild-west-frontier` Themes:** automatically installed into `~/.gemini/config/plugins/` on first boot before core startup.
@@ -100,7 +106,7 @@ No PRoot, chroot, or virtualization overhead:
   * **Restored `Customizations` (`Trình bổ trợ`) in Settings (⚙️):** removes the two filters that hid `"Customizations"` when the new Plugins flag is enabled (`YGc()` and the Settings nav list), restoring the **Token Usage** breakdown (Rules / Skills / Subagents / MCP Tools) and the full Skills/Rules/MCP list directly inside Settings.
 * **Automated GitHub Actions CI/CD (`.github/workflows/build-and-release.yml`):**
   * Automatically fetches the latest Linux ARM64 `antigravity-app` package from Google's official APT repository (avoiding Git's 100 MB per-file limit).
-  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.3.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
+  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.4.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
 
 ---
 

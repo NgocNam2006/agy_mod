@@ -4,10 +4,15 @@ web/patch_main.py - Dynamic, resilient patcher for web/main.js.
 
 Applies modular, idempotent patches to the upstream Antigravity Web UI bundle:
   1. Restore Customizations (Trình bổ trợ) screen in Settings on 2.43.1+.
-  2. Inject Shizuku Connect, Quick Skills (+ Clean Junk), Device Info, and
-     GitHub Update (OTA) cards under General settings on 2.43.1+.
-  3. Inject Desktop Mode toggle, Desktop Layout switch (Optimized Modded vs
-     Original Classic), and Mod Tools card into Appearance settings.
+  2. Add a dedicated "Mod app" tab under Settings -> System (Hệ thống -> Mod app)
+     hosting ALL modded sections cleanly in one place:
+       - Desktop Mode toggle + Desktop Layout (Modded vs Classic) toggle
+       - Mod Tools (HyperOS Bottom Sheet dashboard)
+       - Quick Skills (Cài Skill nhanh) + Clean Junk Skills (Dọn skill rác)
+       - GitHub Access Token (shown ONLY when GitHub skill/plugin is installed)
+       - Shizuku (ADB Shell) connector
+       - Device Info (Thông tin thiết bị)
+       - GitHub Update (OTA)
 
 Prints a structured per-patch summary so upstream bundle changes are easy to diagnose.
 """
@@ -32,135 +37,25 @@ def restore_customizations(content):
     return content, total_removed
 
 
-def build_mod_tools_callback(react_id):
-    return (
-        f"var [isDesktopModded,setIsDesktopModded]=(0,{react_id}.useState)(()=>{{"
-        "try{if(window.Android&&typeof window.Android.isDesktopLayoutModded==='function')return window.Android.isDesktopLayoutModded();"
-        "var s=localStorage.getItem('ag_desktop_layout_modded');return s===null?!0:s==='true'}catch(_){return !0}});"
-        f"var onDesktopLayoutToggle=(0,{react_id}.useCallback)(v=>{{"
-        "setIsDesktopModded(v);try{localStorage.setItem('ag_desktop_layout_modded',String(v));"
-        "if(window.Android&&typeof window.Android.setDesktopLayoutModded==='function')window.Android.setDesktopLayoutModded(v)}catch(_){}},[]);"
-        f"var onOpenModTools=(0,{react_id}.useCallback)(()=>{{"
-        "try{if(window.Android&&typeof window.Android.openModTools==='function')"
-        "window.Android.openModTools(window.__AG_NATIVE_BRIDGE_TOKEN__||'')}catch(_){}},[]);"
-    )
-
-
-def build_mod_tools_card_v243(react_id, card_outer, card_inner, toggle_row):
-    return (
-        f",{react_id}.createElement({card_outer},null,"
-        f"{react_id}.createElement({card_inner},null,"
-        f'{react_id}.createElement({toggle_row},{{label:"Desktop Layout (Modded)",'
-        'description:"ON = Optimized spacious 860px layout; OFF = Original classic layout",'
-        'checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle})))'
-        f",{react_id}.createElement({card_outer},null,"
-        f"{react_id}.createElement({card_inner},null,"
-        f'{react_id}.createElement("div",{{role:"button",tabIndex:0,onClick:onOpenModTools,'
-        'style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",'
-        'width:"100%",padding:"12px 16px",cursor:"pointer",textAlign:"left"}},'
-        f'{react_id}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
-        f'{react_id}.createElement("div",{{style:{{fontSize:"14px",fontWeight:500}}}},"Mod Tools"),'
-        f'{react_id}.createElement("div",{{style:{{fontSize:"12px",opacity:0.72,marginTop:"2px"}}}},'
-        '"Backup, restore, UI scale, proxy, system health, logs, and OTA")),'
-        f'{react_id}.createElement("span",{{style:{{fontSize:"13px",fontWeight:600,opacity:0.85,flexShrink:0}}}},"Open \u203a"))))'
-    )
-
-
-def patch_general_v243(content):
-    """Inject Shizuku, Quick Skills (+ Clean Junk), Device Info, and GitHub OTA under General."""
-    if "Quick Skills" in content and "Device Info" in content and "Shizuku" in content:
+def patch_mod_app_tab_v243(content):
+    """Add Settings -> System -> 'Mod app' tab hosting all modded controls."""
+    if 'screen:"Mod app"' in content and "AgyModAppScreen" in content:
         return content, False, "already_present"
 
-    pat = re.compile(
-        r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{title:[^,}]+,id:"general-interface-layout"\},[^)]+\)\),[^,]+,(\1\.createElement\([A-Za-z0-9_$]+,\{screen:"General"\}\))'
-    )
-    m = pat.search(content)
-    if not m:
-        return content, False, "general_anchor_not_found"
-
-    r = m.group(1)
-    card_outer = m.group(2)
-
-    shizuku_card = (
-        f',{r}.createElement({card_outer},{{id:"agy-mod-shizuku"}},'
-        f'{r}.createElement("div",{{role:"button",tabIndex:0,'
-        'onClick:()=>{try{window.Android&&window.Android.connectShizuku(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},'
-        'style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",'
-        'padding:"14px 16px",cursor:"pointer"}},'
-        f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
-        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"Shizuku (ADB Shell)"),'
-        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.75,marginTop:"2px"}}}},'
-        '"Check rish uid=2000 authorization or launch Shizuku service")),'
-        f'{r}.createElement("span",{{style:{{fontSize:"12px",fontWeight:600,opacity:0.9,flexShrink:0}}}},"Connect \u203a")))'
-    )
-
-    quick_skills_card = (
-        f',{r}.createElement({card_outer},{{id:"agy-mod-quick-skills"}},'
-        f'{r}.createElement("div",{{style:{{display:"flex",flexWrap:"wrap",alignItems:"center",'
-        'justifyContent:"space-between",gap:"12px",padding:"14px 16px"}},'
-        f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 200px"}}}},'
-        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"Quick Skills (C\u00e0i Skill nhanh)"),'
-        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.75,marginTop:"2px"}}}},'
-        '"Install individual/category skills (Node, Python, PHP, SQL, Firebase, Rust, Java, GitHub, Gemini) or from URL")),'
-        f'{r}.createElement("div",{{style:{{display:"flex",alignItems:"center",gap:"8px",flexShrink:0}}}},'
-        f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openQuickSkills(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
-        'style:{padding:"6px 12px",borderRadius:"8px",fontSize:"12px",fontWeight:600,cursor:"pointer",'
-        'border:"1px solid currentColor",background:"transparent"}},"Install"),'
-        f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openJunkCleaner(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
-        'style:{padding:"6px 10px",borderRadius:"8px",fontSize:"12px",opacity:0.85,cursor:"pointer",'
-        'border:"1px solid currentColor",background:"transparent"}},"D\u1ecdn skill r\u00e1c"))))'
-    )
-
-    device_info_card = (
-        f',{r}.createElement({card_outer},{{id:"agy-mod-device-info"}},'
-        f'{r}.createElement("div",{{role:"button",tabIndex:0,'
-        'onClick:()=>{try{window.Android&&window.Android.openDeviceInfo(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},'
-        'style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",'
-        'padding:"14px 16px",cursor:"pointer"}},'
-        f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
-        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"Device Info (Th\u00f4ng tin thi\u1ebft b\u1ecb)"),'
-        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.75,marginTop:"2px"}}}},'
-        '"CPU, RAM, Storage, Android API, Core version, Port & Shizuku status")),'
-        f'{r}.createElement("span",{{style:{{fontSize:"12px",fontWeight:600,opacity:0.9,flexShrink:0}}}},"View \u203a")))'
-    )
-
-    ota_card = (
-        f',{r}.createElement({card_outer},{{id:"agy-mod-github-ota"}},'
-        f'{r}.createElement("div",{{role:"button",tabIndex:0,'
-        'onClick:()=>{try{window.Android&&window.Android.checkUpdates(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},'
-        'style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",'
-        'padding:"14px 16px",cursor:"pointer"}},'
-        f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
-        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"GitHub Update (OTA)"),'
-        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.75,marginTop:"2px"}}}},'
-        '"Read Markdown changelog & download/install APK directly in-app")),'
-        f'{r}.createElement("span",{{style:{{fontSize:"12px",fontWeight:600,opacity:0.9,flexShrink:0}}}},"Check OTA \u203a")))'
-    )
-
-    insert_pos = m.end()
-    content = (
-        content[:insert_pos]
-        + shizuku_card
-        + quick_skills_card
-        + device_info_card
-        + ota_card
-        + content[insert_pos:]
-    )
-    return content, True, "patched_v243"
-
-
-def patch_appearance_v243(content):
-    """Patch 2.43.1+ Appearance screen with Desktop Mode, Desktop Layout switch & Mod Tools."""
+    # Detect React identifier + screen wrapper (NW) + card wrappers (xW, vW) + toggle row (yKc)
     app_pat = re.compile(
-        r'(\(\)=>\{)(var\s+[A-Za-z0-9_$]+=[^;]+?get\("getThemeCustomizer"\).*?return\s+([A-Za-z0-9_$]+)\.createElement\([A-Za-z0-9_$]+,\{title:[^}]+?\},)([A-Za-z0-9_$]+\.createElement\([A-Za-z0-9_$]+,\{screen:"Appearance"\}\))',
+        r'var\s+([A-Za-z0-9_$]+)=\(\)=>\{var\s+[A-Za-z0-9_$]+=[^;]+?get\("getThemeCustomizer"\).*?return\s+([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{title:[^}]+?\},\2\.createElement\([A-Za-z0-9_$]+,\{screen:"Appearance"\}\)',
         re.S,
     )
-    m = app_pat.search(content)
-    if not m:
-        return content, False, "v243_appearance_not_found"
+    app_m = app_pat.search(content)
+    if not app_m:
+        return content, False, "v243_appearance_symbols_not_found"
 
-    react_id = m.group(3)
-    pre_window = content[max(0, m.start() - 1200):m.start()]
+    app_comp = app_m.group(1)
+    r = app_m.group(2)
+    screen_wrap = app_m.group(3)
+
+    pre_window = content[max(0, app_m.start() - 1200):app_m.start()]
     wrap_m = re.search(
         r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),null,\1\.createElement\(([A-Za-z0-9_$]+),null,\1\.createElement\([A-Za-z0-9_$]+,null\)\)\)',
         pre_window,
@@ -170,93 +65,135 @@ def patch_appearance_v243(content):
         pre_window,
     )
     if not wrap_m or not row_m:
-        return content, False, f"v243_components_missing(wrap={bool(wrap_m)},row={bool(row_m)})"
+        return content, False, f"v243_card_components_missing(wrap={bool(wrap_m)},row={bool(row_m)})"
 
     card_outer = wrap_m.group(2)
     card_inner = wrap_m.group(3)
     toggle_row = row_m.group(2)
 
-    injected_hook = (
-        f"var [isDesktop,setIsDesktop]=(0,{react_id}.useState)(()=>{{"
+    # 1. Register {screen:"Mod app",section:"system"} right after Environments in cHc
+    env_entry = '{screen:"Environments",section:"system"}'
+    if env_entry not in content:
+        return content, False, "env_section_entry_not_found"
+    content = content.replace(
+        env_entry,
+        env_entry + ',{screen:"Mod app",section:"system"}',
+        1,
+    )
+
+    # 2. Ensure Mod app always passes visibility filter in gHc
+    ghc_pat = re.compile(
+        r'(function\s+[A-Za-z0-9_$]+\(([A-Za-z0-9_$]+),([A-Za-z0-9_$]+)\)\{return\s+[A-Za-z0-9_$]+\.map\(([A-Za-z0-9_$]+)=>\4\.screen\)\.filter\(\4=>\([^\)]+\)&&)(\2\(\4\))(\)\})'
+    )
+    content, ghc_n = ghc_pat.subn(r'\1(\4==="Mod app"||\5)\6', content, count=1)
+    if ghc_n == 0:
+        return content, False, "ghc_filter_not_found"
+
+    # 3. Label in OW() switch
+    ow_pat = re.compile(r'(case\s*"Environments":return\s+chrome\.i18n\.getMessage\("[^"]+"\);)')
+    content, ow_n = ow_pat.subn(r'\1case "Mod app":return"Mod app";', content, count=1)
+    if ow_n == 0:
+        return content, False, "ow_label_not_found"
+
+    # 4. Icon in sidebar icon switch
+    icon_pat = re.compile(r'(case\s*"Environments":case\s*"Credentials":return"terminal";)')
+    content, icon_n = icon_pat.subn(r'\1case "Mod app":return"tune";', content, count=1)
+    if icon_n == 0:
+        return content, False, "icon_switch_not_found"
+
+    # 5. Define AgyModAppScreen right before Appearance component and wire case "Mod app" in screen switch
+    def action_card(card_id, title, desc, cta, method):
+        return (
+            f'{r}.createElement({card_outer},{{id:"{card_id}"}},'
+            f'{r}.createElement({card_inner},null,'
+            f'{r}.createElement("div",{{role:"button",tabIndex:0,'
+            f'onClick:()=>{{try{{window.Android&&window.Android.{method}(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
+            'style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"12px",'
+            'width:"100%",padding:"12px 16px",cursor:"pointer",textAlign:"left"}},'
+            f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 auto"}}}},'
+            f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"{title}"),'
+            f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.74,marginTop:"2px"}}}},"{desc}")),'
+            f'{r}.createElement("span",{{style:{{fontSize:"12px",fontWeight:600,opacity:0.9,flexShrink:0}}}},"{cta}"))))'
+        )
+
+    quick_skills_card = (
+        f'{r}.createElement({card_outer},{{id:"agy-mod-quick-skills"}},'
+        f'{r}.createElement({card_inner},null,'
+        f'{r}.createElement("div",{{style:{{display:"flex",flexWrap:"wrap",alignItems:"center",'
+        'justifyContent:"space-between",gap:"12px",width:"100%",padding:"12px 16px"}},'
+        f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 200px"}}}},'
+        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"Quick Skills (C\\u00e0i Skill nhanh)"),'
+        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.74,marginTop:"2px"}}}},'
+        '"C\\u00e0i l\\u1ebb/theo nh\\u00f3m (Node, Python, PHP, SQL, Firebase, Rust, Java, GitHub, Gemini) ho\\u1eb7c t\\u1eeb URL")),'
+        f'{r}.createElement("div",{{style:{{display:"flex",alignItems:"center",gap:"8px",flexShrink:0}}}},'
+        f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openQuickSkills(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
+        'style:{padding:"6px 12px",borderRadius:"8px",fontSize:"12px",fontWeight:600,cursor:"pointer",'
+        'border:"1px solid currentColor",background:"transparent"}},"Install"),'
+        f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openJunkCleaner(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
+        'style:{padding:"6px 10px",borderRadius:"8px",fontSize:"12px",opacity:0.85,cursor:"pointer",'
+        'border:"1px solid currentColor",background:"transparent"}},"D\\u1ecdn skill r\\u00e1c")))))'
+    )
+
+    gh_token_card = (
+        'hasGhSkill&&'
+        + action_card(
+            "agy-mod-gh-token",
+            "GitHub Access Token",
+            "L\\u01b0u $GITHUB_TOKEN cho c\\u00e1c d\\u1ef1 \\u00e1n & skill GitHub (ch\\u1ec9 hi\\u1ec7n khi \\u0111\\u00e3 c\\u00e0i skill GitHub)",
+            "Token \\u203a",
+            "openGitHubToken",
+        )
+    )
+
+    mod_screen_def = (
+        f"var AgyModAppScreen=()=>{{var [isDesktop,setIsDesktop]=(0,{r}.useState)(()=>{{"
         "try{if(window.Android&&typeof window.Android.isDesktopMode==='function')return window.Android.isDesktopMode();"
         "var s=localStorage.getItem('ag_desktop_mode');return s===null?!1:s==='true'}catch(_){return !1}});"
-        f"var onDesktopToggle=(0,{react_id}.useCallback)(v=>{{"
+        f"var onDesktopToggle=(0,{r}.useCallback)(v=>{{"
         "setIsDesktop(v);try{localStorage.setItem('ag_desktop_mode',String(v));"
         "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(v)}catch(_){}},[]);"
-        + build_mod_tools_callback(react_id)
-    )
-    injected_elem = (
-        f',{react_id}.createElement({card_outer},null,'
-        f'{react_id}.createElement({card_inner},null,'
-        f'{react_id}.createElement({toggle_row},{{label:"Desktop Mode",'
-        'description:"Use desktop viewport and user agent for the workspace",'
-        'checked:isDesktop,onCheckedChange:onDesktopToggle})))'
-        + build_mod_tools_card_v243(react_id, card_outer, card_inner, toggle_row)
-    )
-
-    replacement = m.group(1) + injected_hook + m.group(2) + m.group(4) + injected_elem
-    content = content[:m.start()] + replacement + content[m.end():]
-    return content, True, "patched_v243"
-
-
-def patch_appearance_legacy(content):
-    """Patch legacy (<2.43.1) Appearance screen with Desktop Mode toggle."""
-    hook_pattern = re.compile(
-        r'(var\s+[A-Za-z0-9_$]+=[A-Za-z0-9_$]+!==3,\s*[A-Za-z0-9_$]+=[A-Za-z0-9_$]+!==2,\s*[A-Za-z0-9_$]+=[A-Za-z0-9_$]+=>\s*[A-Za-z0-9_$]+=>\{.*?\};)'
-    )
-    hook_match = hook_pattern.search(content)
-
-    theme_idx = content.find('{label:"Theme"')
-    theme_match = None
-    react_id = "A"
-    if theme_idx != -1:
-        window_text = content[max(0, theme_idx - 100):min(len(content), theme_idx + 500)]
-        theme_pattern = re.compile(
-            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:"Theme",.*?onSelect:[A-Za-z0-9_$]+\}\)'
-        )
-        theme_match = theme_pattern.search(window_text)
-        if theme_match:
-            react_id = theme_match.group(1)
-
-    if not hook_match or not theme_match:
-        return content, False, f"legacy_not_matched(hook={bool(hook_match)},theme={bool(theme_match)})"
-
-    orig_hook = hook_match.group(1)
-    injected_hook = (
-        f"var [isDesktop,setIsDesktop]=(0,{react_id}.useState)(()=>{{"
-        "try{if(window.Android&&typeof window.Android.isDesktopMode==='function')return window.Android.isDesktopMode();"
-        "var s=localStorage.getItem('ag_desktop_mode');return s===null?!1:s==='true'}catch(_){return !1}});"
-        f"var onDesktopToggle=(0,{react_id}.useCallback)(v=>{{"
-        "setIsDesktop(v);try{localStorage.setItem('ag_desktop_mode',String(v));"
-        "if(window.Android&&typeof window.Android.setDesktopMode==='function')window.Android.setDesktopMode(v)}catch(_){}},[]);"
-        + orig_hook
+        f"var [isDesktopModded,setIsDesktopModded]=(0,{r}.useState)(()=>{{"
+        "try{if(window.Android&&typeof window.Android.isDesktopLayoutModded==='function')return window.Android.isDesktopLayoutModded();"
+        "var s=localStorage.getItem('ag_desktop_layout_modded');return s===null?!0:s==='true'}catch(_){return !0}});"
+        f"var onDesktopLayoutToggle=(0,{r}.useCallback)(v=>{{"
+        "setIsDesktopModded(v);try{localStorage.setItem('ag_desktop_layout_modded',String(v));"
+        "if(window.Android&&typeof window.Android.setDesktopLayoutModded==='function')window.Android.setDesktopLayoutModded(v)}catch(_){}},[]);"
+        "var hasGhSkill=!1;try{hasGhSkill=!!(window.Android&&typeof window.Android.isGitHubSkillInstalled==='function'&&window.Android.isGitHubSkillInstalled())}catch(_){}"
+        f"return {r}.createElement({screen_wrap},{{title:\"Mod app\",description:\"Antigravity Mod (com.agy.mod) — C\\u00f4ng c\\u1ee5, giao di\\u1ec7n, Quick Skills, Shizuku & OTA\"}},"
+        f"{r}.createElement(\"div\",{{className:\"space-y-4\"}},"
+        f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
+        f"{r}.createElement({toggle_row},{{label:\"Desktop Mode\","
+        "description:\"Use desktop viewport and user agent for the workspace\","
+        "checked:isDesktop,onCheckedChange:onDesktopToggle}}))),"
+        f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
+        f"{r}.createElement({toggle_row},{{label:\"Desktop Layout (Modded)\","
+        "description:\"ON = Optimized 860px layout; OFF = Original classic layout\","
+        "checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}}))),"
+        + action_card("agy-mod-tools", "Mod Tools", "Backup/Restore .tar.gz, Git Sync, UI Scale, Power, Proxy, Core & Logs", "Open \\u203a", "openModTools") + ","
+        + quick_skills_card + ","
+        + gh_token_card + ","
+        + action_card("agy-mod-shizuku", "Shizuku (ADB Shell)", "Ki\\u1ec3m tra k\\u1ebft n\\u1ed1i rish uid=2000 ho\\u1eb7c m\\u1edf \\u1ee9ng d\\u1ee5ng Shizuku", "Connect \\u203a", "connectShizuku") + ","
+        + action_card("agy-mod-device-info", "Device Info (Th\\u00f4ng tin thi\\u1ebft b\\u1ecb)", "CPU/ABI, RAM, Storage, Android API, Core version, Port & Shizuku", "View \\u203a", "openDeviceInfo") + ","
+        + action_card("agy-mod-ota", "GitHub Update (OTA)", "\\u0110\\u1ecdc changelog Markdown & t\\u1ea3i/c\\u00e0i APK tr\\u1ef1c ti\\u1ebfp trong app", "Check OTA \\u203a", "checkUpdates")
+        + "))};"
     )
 
-    item_comp = "v3"
-    switch_comp = "dX"
-    re_idx = content.find('rightElement:')
-    if re_idx != -1:
-        re_window = content[max(0, re_idx - 150):min(len(content), re_idx + 150)]
-        item_m = re.search(
-            r'([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),\{label:[^,]+,description:[^,]+,rightElement:',
-            re_window,
-        )
-        if item_m:
-            item_comp = item_m.group(2)
-        sw_m = re.search(r'rightElement:[A-Za-z0-9_$]+\.createElement\(([A-Za-z0-9_$]+),\{checked:', re_window)
-        if sw_m:
-            switch_comp = sw_m.group(1)
+    # Re-locate Appearance component after earlier replacements
+    app_m2 = app_pat.search(content)
+    if not app_m2:
+        return content, False, "v243_appearance_relocate_failed"
+    content = content[:app_m2.start()] + mod_screen_def + content[app_m2.start():]
 
-    orig_theme = theme_match.group(0)
-    injected_theme = (
-        orig_theme
-        + f',{react_id}.createElement({item_comp},{{label:"Desktop Mode",description:"Use desktop viewport and user agent for the workspace",'
-        + f'rightElement:{react_id}.createElement({switch_comp},{{checked:isDesktop,onCheckedChange:onDesktopToggle}})}})'
+    # Wire case "Mod app" into the Settings screen switch right next to case "Appearance"
+    switch_needle = f'case "Appearance":return {r}.createElement({app_comp},null);'
+    if switch_needle not in content:
+        return content, False, "screen_switch_not_found"
+    content = content.replace(
+        switch_needle,
+        switch_needle + f'case "Mod app":return {r}.createElement(AgyModAppScreen,null);',
+        1,
     )
-
-    content = content.replace(orig_hook, injected_hook, 1)
-    content = content.replace(orig_theme, injected_theme, 1)
-    return content, True, "patched_legacy"
+    return content, True, "patched_mod_app_tab_v243"
 
 
 def patch_main(file_path):
@@ -278,26 +215,14 @@ def patch_main(file_path):
     else:
         results["customizations"] = "already_ok"
 
-    # Patch 2: Shizuku, Quick Skills (+ Clean Junk), Device Info, GitHub OTA under General
-    content, gen_ok, gen_status = patch_general_v243(content)
-    results["general_mod"] = gen_status
-    if gen_ok:
+    # Patch 2: Dedicated Settings -> System -> Mod app tab (all modded controls)
+    content, mod_ok, mod_status = patch_mod_app_tab_v243(content)
+    results["mod_app_tab"] = mod_status
+    if mod_ok:
         changed = True
-
-    # Patch 3: Desktop Mode + Desktop Layout switch + Mod Tools in Appearance Settings
-    if "Desktop Mode" in content or "ag_desktop_mode" in content:
-        results["appearance"] = "already_present"
-    else:
-        content, ok, status = patch_appearance_v243(content)
-        if not ok:
-            content, ok, legacy_status = patch_appearance_legacy(content)
-            status = legacy_status if ok else f"{status};{legacy_status}"
-        results["appearance"] = status
-        if ok:
-            changed = True
-        else:
-            print(f"[web-patch] ERROR: appearance patch failed ({status})", file=sys.stderr)
-            return False
+    elif mod_status != "already_present":
+        print(f"[web-patch] ERROR: mod_app_tab patch failed ({mod_status})", file=sys.stderr)
+        return False
 
     if changed:
         with open(file_path, "w", encoding="utf-8") as f:

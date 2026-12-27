@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.4-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,15 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v3.3 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v3.4 (Core `2.43.1`)
 
-### Nâng cấp mới trong v3.3:
+### Nâng cấp mới trong v3.4:
+* **Toàn bộ giao diện Mod chuyển sang HyperOS Bottom Sheet (`AgySheet`):** bỏ hoàn toàn hộp thoại `AlertDialog` khung xám mặc định của Android, thay bằng bảng trượt từ đáy lên bo góc hiện đại, thanh kéo drag handle, thẻ tùy chọn và nút bấm bo tròn đồng nhất cho tất cả công cụ (**Mod Tools**, **OTA**, **Quick Skills**, **Device Info**, **Shizuku**, **Backup/Restore**).
+* **Tab riêng `Hệ thống → Mod app` trong Cài đặt:** gom toàn bộ các mục đã mod (**Desktop Mode**, **Desktop Layout Modded/Classic**, **Mod Tools**, **Quick Skills + Dọn skill rác**, **Shizuku**, **Device Info**, **GitHub Update (OTA)**) về một tab riêng ngay dưới `Các môi trường`.
+* **Quản lý `GitHub Access Token` theo điều kiện:** tự động hiển thị khi đã cài skill/plugin GitHub; lưu bảo mật tại `~/.gemini/config/github_token` và tự export `$GITHUB_TOKEN` / `$GH_TOKEN` trong `profile.d` để các dự án & skill GitHub dùng chung tự động (có nút **Test** kiểm tra token).
+* **Cải tiến bộ đọc Markdown của OTA:** hiển thị gọn gàng cả cú pháp lồng nhau (như ``**`code`**``) và tải trực tiếp APK ngay trong app.
+
+### Nâng cấp từ v3.3:
 * **Thiết kế lại giao diện Mod Tools trực quan dạng thẻ (Card Dashboard):** phân nhóm rõ ràng (`Skills & Sync`, `Backup & Data`, `Display, Power & Shizuku`, `System, Core & OTA`) với icon màu, mô tả ngắn và nhãn trạng thái trực tiếp (`ON/OFF`, `100%`, `Modded/Classic`, `v3.3`).
 * **Cải tiến OTA Updater đọc Markdown & tải 100% trong app:** hiển thị release notes Markdown (tiêu đề, in đậm, danh sách, code) đẹp mắt, tải trực tiếp APK ngay trong app kèm thanh tiến trình + tốc độ `MB/s` và tự mở trình cài đặt Android (không chuyển ra trình duyệt).
 * **Tích hợp sẵn 2 bộ Theme `neo-tokyo-cyber` & `wild-west-frontier`:** tự động giải nén sẵn vào `~/.gemini/config/plugins/` ngay lần khởi chạy đầu tiên.
@@ -100,7 +106,7 @@
   * **Khôi phục mục `Trình bổ trợ (Customizations)` ngay trong Cài đặt (⚙️):** gỡ 2 bộ lọc ẩn `"Customizations"` khi bật Plugins mới (`YGc()` và danh sách menu Cài đặt), giúp xem lại **Token Usage** (biểu đồ phân tích Rules / Skills / Subagents / MCP Tools) và toàn bộ danh sách Skills/Rules/MCP trực tiếp trong Cài đặt.
 * **Tự động hóa Build & Release bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Tự động tải `antigravity-app` Linux ARM64 mới nhất từ kho APT chính thức của Google (tránh giới hạn 100 MB/file trên Git).
-  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.3.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
+  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.4.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
 
 ---
 
