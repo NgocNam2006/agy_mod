@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.4.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.4.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-identifiers--network-ports)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,10 +46,11 @@ No PRoot, chroot, or virtualization overhead:
 
 ---
 
-## 2. What's New in Antigravity Mod v3.4.2 (Core `2.43.1`)
+## 2. What's New in Antigravity Mod v3.4.3 (Core `2.43.1`)
 
-### Stability & UI Fixes in v3.4.1 – v3.4.2:
-* **Native `+ New Conversation` button in Mobile sidebar:** enabled the native `showNewConversation` button at the top of the Mobile menu (directly above Automations & Customizations), matching Desktop Mode and replacing the old floating pill.
+### Stability & UI Fixes in v3.4.1 – v3.4.3:
+* **Full Desktop-style Home screen on Mobile New Chat:** tapping `+ New Conversation` on Mobile now opens the full Home view with theme Home Wallpaper, greeting, and composer (plus a clean `←` button to return to the conversation list).
+* **Native `+ New Conversation` button in Mobile sidebar:** enabled the native `showNewConversation` button at the top of the Mobile menu (directly above Automations & Customizations), matching Desktop Mode.
 * **Fixed blank `System → Mod app` screen:** wired `AgyModAppScreen` directly into the Settings Modal renderer so all Mod app controls display immediately on both Mobile and Desktop Mode, with live refresh of the `GitHub Access Token` card right after installing a GitHub skill.
 * **Bottom Sheet keyboard & lifecycle hardening:** added `SOFT_INPUT_ADJUST_RESIZE` and `isDestroyed()` guards to `AgySheet`.
 
@@ -111,7 +112,7 @@ No PRoot, chroot, or virtualization overhead:
   * **Restored `Customizations` (`Trình bổ trợ`) in Settings (⚙️):** removes the two filters that hid `"Customizations"` when the new Plugins flag is enabled (`YGc()` and the Settings nav list), restoring the **Token Usage** breakdown (Rules / Skills / Subagents / MCP Tools) and the full Skills/Rules/MCP list directly inside Settings.
 * **Automated GitHub Actions CI/CD (`.github/workflows/build-and-release.yml`):**
   * Automatically fetches the latest Linux ARM64 `antigravity-app` package from Google's official APT repository (avoiding Git's 100 MB per-file limit).
-  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.4.2.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
+  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.4.3.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
 
 ---
 

@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.4.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.4.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,10 +46,11 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v3.4.2 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v3.4.3 (Core `2.43.1`)
 
-### Bản vá ổn định v3.4.1 – v3.4.2:
-* **Bật nút `+ Cuộc trò chuyện mới` gốc ngay trên đầu thanh menu Mobile:** mở trực tiếp nút gốc của sidebar Mobile (ngay trên `Tự động hoá` / `Trình bổ trợ`) giống hệt Desktop Mode, bỏ nút nổi cũ.
+### Bản vá ổn định v3.4.1 – v3.4.3:
+* **Mở trọn màn hình Home giống Desktop khi bấm `+ Cuộc trò chuyện mới` trên Mobile:** hiển thị đầy đủ hình nền Home Wallpaper của theme, lời chào và ô nhập liệu kèm nút quay lại (`←`) về danh sách hội thoại.
+* **Bật nút `+ Cuộc trò chuyện mới` gốc ngay trên đầu thanh menu Mobile:** mở trực tiếp nút gốc của sidebar Mobile (ngay trên `Tự động hoá` / `Trình bổ trợ`) giống hệt Desktop Mode.
 * **Sửa lỗi tab `Hệ thống → Mod app` hiển thị trống:** bổ sung render trực tiếp vào Settings Modal để mọi mục trong `Mod app` hiển thị đầy đủ trên cả Mobile và Desktop Mode, đồng thời tự động cập nhật thẻ `GitHub Access Token` ngay sau khi cài skill GitHub.
 * **Vá lỗi bàn phím & vòng đời `AgySheet`:** thêm `SOFT_INPUT_ADJUST_RESIZE` tránh bàn phím che ô nhập liệu và chống crash `BadTokenException`.
 
@@ -111,7 +112,7 @@
   * **Khôi phục mục `Trình bổ trợ (Customizations)` ngay trong Cài đặt (⚙️):** gỡ 2 bộ lọc ẩn `"Customizations"` khi bật Plugins mới (`YGc()` và danh sách menu Cài đặt), giúp xem lại **Token Usage** (biểu đồ phân tích Rules / Skills / Subagents / MCP Tools) và toàn bộ danh sách Skills/Rules/MCP trực tiếp trong Cài đặt.
 * **Tự động hóa Build & Release bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Tự động tải `antigravity-app` Linux ARM64 mới nhất từ kho APT chính thức của Google (tránh giới hạn 100 MB/file trên Git).
-  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.4.2.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
+  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.4.3.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
 
 ---
 

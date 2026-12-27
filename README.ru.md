@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.4.2-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.4.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-идентификаторы-и-сетевые-порты)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,10 +46,11 @@
 
 ---
 
-## 2. Что нового в Antigravity Mod v3.4.2 (Core `2.43.1`)
+## 2. Что нового в Antigravity Mod v3.4.3 (Core `2.43.1`)
 
-### Исправления в v3.4.1 – v3.4.2:
-* **Нативная кнопка `+ Новый чат` в мобильном меню:** включён нативный флаг `showNewConversation` в верхней части мобильной панели (прямо над Автоматизациями и Плагинами), как в Desktop Mode, вместо плавающей кнопки.
+### Исправления в v3.4.1 – v3.4.3:
+* **Полноценный экран Home (как на ПК) при нажатии `+ Новый чат` на мобильном:** показывает фоновые обои темы (Home Wallpaper), приветствие и поле ввода с кнопкой возврата (`←`) к списку чатов.
+* **Нативная кнопка `+ Новый чат` в мобильном меню:** включён нативный флаг `showNewConversation` в верхней части мобильной панели (прямо над Автоматизациями и Плагинами), как в Desktop Mode.
 * **Исправлен пустой экран `Система → Mod app`:** добавлен рендер `AgyModAppScreen` напрямую в модальное окно Настроек (Settings Modal) для Mobile и Desktop Mode, а также автообновление карточки `GitHub Access Token` сразу после установки навыка GitHub.
 * **Исправления клавиатуры и жизненного цикла `AgySheet`:** добавлены `SOFT_INPUT_ADJUST_RESIZE` и защита `isDestroyed()`.
 
@@ -111,7 +112,7 @@
   * **Восстановление раздела `Customizations` (`Trình bổ trợ`) в Настройках (⚙️):** удалены 2 фильтра, скрывавшие `"Customizations"` при включённом флаге Plugins (`YGc()` и список меню Настроек), возвращая диаграмму **Token Usage** (Rules / Skills / Subagents / MCP Tools) и полный список Skills/Rules/MCP прямо в Настройках.
 * **Автоматическая сборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
   * Автоматически скачивает актуальный пакет `antigravity-app` Linux ARM64 из официального APT-репозитория Google (обход лимита Git 100 МБ на файл).
-  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.4.2.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
+  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.4.3.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
 
 ---
 

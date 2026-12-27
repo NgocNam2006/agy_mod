@@ -213,12 +213,59 @@ def patch_mod_app_tab_v243(content):
 
 
 def enable_mobile_new_conversation(content):
-    """Enable native '+ New Conversation' button at top of Mobile sidebar (matching Desktop)."""
-    pat = re.compile(
+    """Enable native '+ New Conversation' button at top of Mobile sidebar AND
+    open the full Desktop-style Home screen (wallpaper + greeting + composer)
+    when tapped on Mobile, with a clean '←' back button to return to the list."""
+    changed = 0
+
+    # 1. Enable showNewConversation:!0 on mobile-home-concierge
+    pat1 = re.compile(
         r'(showNewConversation:)!1(,compact:!0,className:"px-2",conciergeTestId:"mobile-home-concierge")'
     )
-    content, count = pat.subn(r'\1!0\2', content, count=1)
-    return content, count
+    content, n1 = pat1.subn(r'\1!0\2', content, count=1)
+    changed += n1
+
+    # 2. Set window.__AG_MOBILE_FULL_HOME__ = true when new-conversation-button is activated
+    pat2 = re.compile(
+        r'("data-testid":"new-conversation-button",onActivate:\(\)=>\{)([^\}]+)(\})'
+    )
+    if "__AG_MOBILE_FULL_HOME__" not in content:
+        content, n2 = pat2.subn(
+            r'\1try{window.__AG_MOBILE_FULL_HOME__=!0;window.dispatchEvent(new Event("agy:mobile-home-mode"))}catch(_){}\2\3',
+            content,
+            count=1,
+        )
+        changed += n2
+
+        # 3. Patch qBe (Mobile vs Desktop Home switcher) so Mobile renders Xwe (full Home) when triggered
+        pat3 = re.compile(
+            r'var\s+([A-Za-z0-9_$]+)=\(\)=>\{var\s+([A-Za-z0-9_$]+)=([A-Za-z0-9_$]+\(\)),([A-Za-z0-9_$]+)=([A-Za-z0-9_$]+\(\));return\s+\2\?\4\?([A-Za-z0-9_$]+)\.createElement\(([A-Za-z0-9_$]+),null\):\6\.createElement\(([A-Za-z0-9_$]+),null\):null\};'
+        )
+        m3 = pat3.search(content)
+        if m3:
+            fn_name, v_home, call_home, v_mob, call_mob, react_id, mob_comp, desk_comp = m3.groups()
+            repl = (
+                f'var {fn_name}=()=>{{var {v_home}={call_home},{v_mob}={call_mob},'
+                f'[_fh,_setFh]=(0,{react_id}.useState)(()=>!!window.__AG_MOBILE_FULL_HOME__);'
+                f'(0,{react_id}.useEffect)(()=>{{var h=()=>_setFh(!!window.__AG_MOBILE_FULL_HOME__);'
+                'window.addEventListener("agy:mobile-home-mode",h);'
+                'return()=>window.removeEventListener("agy:mobile-home-mode",h)},[]);'
+                f'(0,{react_id}.useEffect)(()=>{{if(!{v_home}&&_fh){{window.__AG_MOBILE_FULL_HOME__=!1;_setFh(!1)}}}},[{v_home},_fh]);'
+                f'return {v_home}?{v_mob}?_fh?'
+                f'{react_id}.createElement("div",{{className:"relative w-full h-full"}},'
+                f'{react_id}.createElement({desk_comp},null),'
+                f'{react_id}.createElement("button",{{type:"button","aria-label":"Back to conversations",'
+                'onClick:()=>{window.__AG_MOBILE_FULL_HOME__=!1;window.dispatchEvent(new Event("agy:mobile-home-mode"))},'
+                'style:{position:"fixed",top:"12px",left:"12px",zIndex:50,padding:"6px 12px",borderRadius:"999px",'
+                'background:"rgba(15,23,42,0.72)",color:"#f8fafc",border:"1px solid rgba(148,163,184,0.35)",'
+                'fontSize:"13px",fontWeight:600,backdropFilter:"blur(8px)",cursor:"pointer"}},"\\u2190"))'
+                f':{react_id}.createElement({mob_comp},null)'
+                f':{react_id}.createElement({desk_comp},null):null}};'
+            )
+            content = content[:m3.start()] + repl + content[m3.end():]
+            changed += 1
+
+    return content, changed
 
 
 def patch_main(file_path):
