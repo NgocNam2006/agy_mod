@@ -125,9 +125,8 @@
 * **Cập nhật Web UI Patcher (`web/patch_main.py`):**
   * Chèn lại nút bật/tắt **Desktop Mode** tương thích với màn hình **Appearance** mới của `2.43.1+`.
   * **Khôi phục mục `Trình bổ trợ (Customizations)` ngay trong Cài đặt (⚙️):** gỡ 2 bộ lọc ẩn `"Customizations"` khi bật Plugins mới (`YGc()` và danh sách menu Cài đặt), giúp xem lại **Token Usage** (biểu đồ phân tích Rules / Skills / Subagents / MCP Tools) và toàn bộ danh sách Skills/Rules/MCP trực tiếp trong Cài đặt.
-* **Tự động hóa Build & Release bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
-  * Tự động tải `antigravity-app` Linux ARM64 mới nhất từ kho APT chính thức của Google (tránh giới hạn 100 MB/file trên Git).
-  * Chạy unit tests (`builder`, `patches` & `web`), build APK và phát hành `antigravity-mod-3.6.apk` kèm `SHA256SUMS.txt` thẳng lên **GitHub Releases**.
+* **Tự động hóa Build & Release hằng ngày bằng GitHub Actions (`.github/workflows/build-and-release.yml`):**
+  * Tự động kiểm tra kho APT ARM64 của Google **mỗi ngày (09:00 giờ VN / 02:00 UTC)**: nếu có bản Core mới hơn `config/app.env`, CI tự tải `.deb`, chạy đủ 3 bộ unit tests (`builder`, `patches`, `web` + `node --check`), build APK, ký bằng Release Keystore cố định và phát hành thẳng lên **GitHub Releases** (nếu không có bản mới sẽ dừng sau ~10 giây).
 
 ---
 

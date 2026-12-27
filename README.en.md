@@ -125,9 +125,8 @@ No PRoot, chroot, or virtualization overhead:
 * **Updated Web UI Patcher (`web/patch_main.py`):**
   * Injects the **Desktop Mode** toggle into the new `2.43.1+` **Appearance** settings screen.
   * **Restored `Customizations` (`Trình bổ trợ`) in Settings (⚙️):** removes the two filters that hid `"Customizations"` when the new Plugins flag is enabled (`YGc()` and the Settings nav list), restoring the **Token Usage** breakdown (Rules / Skills / Subagents / MCP Tools) and the full Skills/Rules/MCP list directly inside Settings.
-* **Automated GitHub Actions CI/CD (`.github/workflows/build-and-release.yml`):**
-  * Automatically fetches the latest Linux ARM64 `antigravity-app` package from Google's official APT repository (avoiding Git's 100 MB per-file limit).
-  * Runs unit tests (`builder`, `patches` & `web`), builds the APK, and publishes `antigravity-mod-3.6.apk` along with `SHA256SUMS.txt` directly to **GitHub Releases**.
+* **Daily Automated Build & Direct Release via GitHub Actions (`.github/workflows/build-and-release.yml`):**
+  * Automatically checks Google's official ARM64 APT index **daily (02:00 UTC)**: when a newer upstream Core is detected, CI fetches the `.deb`, runs all 3 test suites (`builder`, `patches`, `web` + `node --check`), signs the APK with the permanent Release Keystore, updates `CORE_VERSION`, and publishes directly to **GitHub Releases** (skips cleanly in ~10s when up to date).
 
 ---
 

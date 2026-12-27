@@ -125,9 +125,8 @@
 * **Обновление патчера Web UI (`web/patch_main.py`):**
   * Внедрение переключателя **Desktop Mode** в обновлённый экран настроек **Appearance** (`2.43.1+`).
   * **Восстановление раздела `Customizations` (`Trình bổ trợ`) в Настройках (⚙️):** удалены 2 фильтра, скрывавшие `"Customizations"` при включённом флаге Plugins (`YGc()` и список меню Настроек), возвращая диаграмму **Token Usage** (Rules / Skills / Subagents / MCP Tools) и полный список Skills/Rules/MCP прямо в Настройках.
-* **Автоматическая сборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
-  * Автоматически скачивает актуальный пакет `antigravity-app` Linux ARM64 из официального APT-репозитория Google (обход лимита Git 100 МБ на файл).
-  * Запускает модульные тесты (`builder`, `patches` и `web`), собирает APK и публикует `antigravity-mod-3.6.apk` вместе с `SHA256SUMS.txt` напрямую в **GitHub Releases**.
+* **Ежедневная автосборка и публикация через GitHub Actions (`.github/workflows/build-and-release.yml`):**
+  * Автоматически проверяет официальный ARM64 APT-репозиторий Google **каждый день (02:00 UTC)**: при выходе новой версии Core CI скачивает `.deb`, прогоняет все 3 набора тестов (`builder`, `patches`, `web` + `node --check`), подписывает APK постоянным Release Keystore, обновляет `CORE_VERSION` и публикует релиз напрямую в **GitHub Releases** (если обновлений нет — завершается за ~10 секунд).
 
 ---
 

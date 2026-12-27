@@ -1,6 +1,9 @@
 name: Build and Release Antigravity APKs
 
 on:
+  schedule:
+    # Kiểm tra bản Core ARM64 mới từ Google mỗi ngày lúc 02:00 UTC (09:00 sáng giờ VN)
+    - cron: '0 2 * * *'
   push:
     tags:
       - 'v*'
@@ -12,11 +15,11 @@ on:
       core_version:
         description: 'Upstream Antigravity Linux ARM64 version (e.g. 2.43.1, or latest)'
         required: false
-        default: '2.43.1'
+        default: ''
       tag_name:
-        description: 'Release Tag (e.g. v3.6-core-2.43.1)'
+        description: 'Release Tag (leave empty for auto v<app>-core-<core>)'
         required: false
-        default: 'v3.6-core-2.43.1'
+        default: ''
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -30,8 +33,100 @@ permissions:
   contents: write
 
 jobs:
+  check-upstream:
+    name: Check Upstream Antigravity ARM64 Version
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      core_version: ${{ steps.check.outputs.core_version }}
+      app_version: ${{ steps.check.outputs.app_version }}
+      auto_core_update: ${{ steps.check.outputs.auto_core_update }}
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Compare Upstream Core Version vs config/app.env
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_CORE: ${{ inputs.core_version }}
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request
+
+          env = {}
+          with open("config/app.env", "r", encoding="utf-8") as f:
+              for line in f:
+                  line = line.strip()
+                  if line and not line.startswith("#") and "=" in line:
+                      k, v = line.split("=", 1)
+                      env[k.strip()] = v.strip()
+
+          cur_core = env.get("CORE_VERSION", "2.43.1")
+          app_ver = env.get("APP_VERSION_NAME", "3.6")
+          event_name = os.environ.get("EVENT_NAME", "")
+          input_core = os.environ.get("INPUT_CORE", "").strip()
+
+          repo_base = "https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev"
+          pkg_url = f"{repo_base}/dists/antigravity-app-debian/main/binary-arm64/Packages"
+          latest_core = cur_core
+          try:
+              text = urllib.request.urlopen(pkg_url, timeout=20).read().decode("utf-8")
+              versions = []
+              cur = {}
+              for line in text.splitlines():
+                  if not line.strip():
+                      if cur.get("Package") == "antigravity-app" and "Version" in cur:
+                          versions.append(cur["Version"])
+                      cur = {}
+                  elif ":" in line:
+                      k, v = line.split(":", 1)
+                      cur[k.strip()] = v.strip()
+              if cur.get("Package") == "antigravity-app" and "Version" in cur:
+                  versions.append(cur["Version"])
+              if versions:
+                  latest_core = versions[-1]
+          except Exception as e:
+              print(f"[Auto-Build] Warning: failed to query upstream APT index: {e}")
+
+          print(f"[Auto-Build] event={event_name} cur_core={cur_core} latest_core={latest_core} app_ver={app_ver}")
+
+          auto_core_update = False
+          if event_name == "schedule":
+              if latest_core != cur_core:
+                  should_build = True
+                  target_core = latest_core
+                  auto_core_update = True
+                  print(f"[Auto-Build] New upstream core detected: {cur_core} -> {latest_core}! Triggering build.")
+              else:
+                  should_build = False
+                  target_core = cur_core
+                  print(f"[Auto-Build] Already on latest core ({cur_core}). Skipping build.")
+          else:
+              should_build = True
+              if input_core == "latest":
+                  target_core = latest_core
+                  auto_core_update = (latest_core != cur_core)
+              elif input_core:
+                  target_core = input_core
+                  auto_core_update = (input_core != cur_core)
+              else:
+                  target_core = cur_core
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"should_build={'true' if should_build else 'false'}\n")
+              out.write(f"core_version={target_core}\n")
+              out.write(f"app_version={app_ver}\n")
+              out.write(f"auto_core_update={'true' if auto_core_update else 'false'}\n")
+          PY
+
   build:
-    name: Build Release & Dev APKs (Core 2.43.1+)
+    name: Build & Publish Antigravity Mod APK
+    needs: check-upstream
+    if: needs.check-upstream.outputs.should_build == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -63,14 +158,16 @@ jobs:
 
       - name: Fetch Upstream Antigravity Linux ARM64 Core
         env:
-          TARGET_VERSION: ${{ inputs.core_version || '2.43.1' }}
+          TARGET_VERSION: ${{ needs.check-upstream.outputs.core_version }}
+          AUTO_CORE_UPDATE: ${{ needs.check-upstream.outputs.auto_core_update }}
         run: |
           python3 - <<'PY'
-          import hashlib, json, os, subprocess, tarfile, urllib.request
+          import hashlib, json, os, re, shutil, subprocess, tarfile, urllib.request
 
           repo_base = "https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev"
           pkg_url = f"{repo_base}/dists/antigravity-app-debian/main/binary-arm64/Packages"
           target_ver = os.environ.get("TARGET_VERSION", "2.43.1").strip()
+          auto_update = os.environ.get("AUTO_CORE_UPDATE", "false") == "true"
 
           print(f"[CI] Fetching APT index from {pkg_url}...")
           text = urllib.request.urlopen(pkg_url).read().decode("utf-8")
@@ -116,6 +213,16 @@ jobs:
           print(f"[CI] Packing {ls_bin} -> {arch_path}...")
           with tarfile.open(arch_path, "w:gz", compresslevel=3) as tf:
               tf.add(ls_bin, arcname="language_server")
+
+          # On auto core update, sync CORE_VERSION in config/app.env
+          if auto_update:
+              with open("config/app.env", "r", encoding="utf-8") as f:
+                  cfg = f.read()
+              cfg_new = re.sub(r'^CORE_VERSION=.*$', f'CORE_VERSION={ver}', cfg, flags=re.M)
+              if cfg_new != cfg:
+                  with open("config/app.env", "w", encoding="utf-8") as f:
+                      f.write(cfg_new)
+                  print(f"[CI] Updated config/app.env CORE_VERSION={ver}")
 
           def sha256(p):
               h = hashlib.sha256()
@@ -177,30 +284,47 @@ jobs:
           bash build.sh
 
       - name: Compute Cryptographic Checksums
+        env:
+          APP_VER: ${{ needs.check-upstream.outputs.app_version }}
         run: |
           cd dist
-          mv antigravity.apk antigravity-mod-3.6.apk
-          sha256sum antigravity-mod-3.6.apk > SHA256SUMS.txt
+          APK_NAME="antigravity-mod-${APP_VER}.apk"
+          mv antigravity.apk "$APK_NAME"
+          sha256sum "$APK_NAME" > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+
+      - name: Persist Updated Core Version on Auto-Build
+        if: needs.check-upstream.outputs.auto_core_update == 'true' && github.ref == 'refs/heads/main'
+        env:
+          NEW_CORE: ${{ needs.check-upstream.outputs.core_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/app.env
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(auto-build): bump CORE_VERSION to ${NEW_CORE} [skip ci]"
+            git push origin HEAD:main
+          fi
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.6-core-2.43.1' }}
-          name: ${{ format('Antigravity Mod {0} (Core 2.43.1)', github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || 'v3.6') }}
+          tag_name: ${{ github.event.inputs.tag_name || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || format('v{0}-core-{1}', needs.check-upstream.outputs.app_version, needs.check-upstream.outputs.core_version) }}
+          name: ${{ format('Antigravity Mod v{0} (Core {1})', needs.check-upstream.outputs.app_version, needs.check-upstream.outputs.core_version) }}
           draft: ${{ github.event.inputs.draft || false }}
           prerelease: ${{ github.event.inputs.prerelease || false }}
           make_latest: true
           files: |
-            dist/antigravity-mod-3.6.apk
+            dist/${{ env.APK_NAME }}
             dist/SHA256SUMS.txt
           body: |
-            ### Antigravity Mod (`com.agy.mod`) v3.6 — Bộ Công cụ Power-User Toàn diện (Core `2.43.1`)
-            - **`antigravity-mod-3.6.apk`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
+            ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
+            - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
             - **Quick Shell (Mini Terminal):** chạy trực tiếp lệnh `bash`, `git`, `pkg`, `rish` ngay trong HyperOS Bottom Sheet kèm nút lệnh nhanh và Copy output
-            - **Prompt Snippets (Mẫu lệnh nhanh):** lưu sẵn các câu prompt thường dùng (kèm thêm/xóa tùy chỉnh) và bấm 1 chạm để chèn thẳng vào ô chat
-            - **Custom Wallpaper & Theme `.zip` Importer (trong UI Studio):** chọn ảnh trực tiếp từ Thư viện ảnh làm hình nền Home/Chat hoặc chọn file `.zip` theme để cài thẳng vào `~/.gemini/config/plugins/`
-            - **MCP Server Quick Manager (`agy-mcp`):** bật/tắt nhanh các MCP phổ biến (`Filesystem`, `GitHub` tự gắn `$GITHUB_TOKEN`, `Context7`, `Memory`, `Fetch`, `SQLite`) ghi thẳng vào `mcp_config.json`
-            - **Quản lý `agy-daemon` trực quan:** xem trạng thái daemon, danh sách tác vụ nền, bấm **Run Now / Pause / Resume / View Logs / Remove** bằng HyperOS Bottom Sheet
-            - **Bảo mật & Tiết kiệm pin:** thêm **App Lock (Vân tay / PIN)** khi mở ứng dụng, **Eco / Low-Power Mode** (tắt blur & animation SVG giúp mát máy/bền pin), **Immersive Full-Screen Mode** (ẩn thanh trạng thái) và **Auto-Backup `.tar.gz` tự động trước khi cập nhật OTA**
+            - **Prompt Snippets (Mẫu lệnh nhanh):** lưu sẵn các câu prompt thường dùng và bấm 1 chạm để chèn thẳng vào ô chat
+            - **UI Studio & Custom Wallpaper / Theme `.zip` Importer:** tùy biến Desktop Mod (`760–1280px`), Sidebar, mật độ, kính mờ, bo góc, màu nhấn, ảnh nền Thư viện và cài theme `.zip` 1 chạm
+            - **MCP Server Quick Manager & Quản lý `agy-daemon`:** bật/tắt nhanh MCP (`Filesystem`, `GitHub`, `Context7`, `Memory`, `Fetch`, `SQLite`) và quản lý tác vụ nền trực quan
+            - **Bảo mật & Tiết kiệm pin:** **App Lock (Vân tay / PIN)**, **Eco Mode**, **Immersive Full-Screen** và **Auto-Backup `.tar.gz` tự động trước khi cập nhật OTA**
+            - **Daily Auto-Build:** tự động kiểm tra bản Core ARM64 mới từ Google mỗi ngày và phát hành thẳng khi toàn bộ 3 lớp test pass 100%
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256
