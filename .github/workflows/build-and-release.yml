@@ -321,12 +321,10 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **In-App Live Web Preview + Console Catcher:** xem trước trực tiếp web dev server (`localhost:3000`, `5173`, `8000`, `8080`) ngay trong HyperOS Bottom Sheet, tự động bắt lỗi JS `console.error` / `console.warn` và có nút **Gửi lỗi cho AI** chèn thẳng vào ô chat để sửa ngay
-            - **Git Checkpoint & 1-Tap Rollback:** chọn repo Git trên máy, xem nhanh `git status` / `diff --stat` / lịch sử commit, **Lưu Checkpoint**, **Rollback 1 chạm** (`git reset --hard`) khi AI sửa lỗi ngoài ý muốn, và **Push** tự dùng `$GITHUB_TOKEN`
-            - **1-Tap Project Scaffolder:** khởi tạo dự án mới trong 1 chạm với 5 bộ khung chuẩn (**HTML + Tailwind**, **React + Vite**, **Node.js Express API**, **Python FastAPI**, **Static Portfolio**), tự tạo `.gitignore`, `README.md`, `git init` và mở sẵn prompt vào chat
-            - **`.env` & API Keys Vault:** lưu trữ an toàn các API key (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_URL`, `DATABASE_URL`...) trong `env_vault.json` (`chmod 600`) và bơm 1 chạm vào `.env` của dự án (tự đảm bảo `.env` có trong `.gitignore`)
-            - **Mini API Tester (Postman thu gọn):** gửi nhanh `GET / POST / PUT / DELETE` kèm header `Authorization` và JSON body, đo độ trễ `ms`, format JSON đẹp và **Gửi cho AI** phân tích lỗi
-            - **Android Crash / Logcat Catcher (Shizuku `rish`):** lọc `FATAL EXCEPTION` / `AndroidRuntime` / `E/` theo tên package và 1 chạm **Gửi Crash cho AI**
-            - **Clipboard History (12 mục gần nhất):** tự động lưu 12 đoạn code / lỗi vừa copy trong phiên làm việc, chạm 1 cái để chèn thẳng vào ô chat (tích hợp sẵn trong Mod app, Mod Tools và Quick Assistive Dot)
+            - **Hướng dẫn 4 bước cho Người mới (Beginner Quick-Start Guide):** tự kiểm tra trạng thái công cụ trên máy (`Git`, `Python`, `Node`, số `Skill`, `Shizuku`), gợi ý 3 tác vụ phổ biến nhất (*Tạo dự án mới*, *Xem thử Web*, *Lưu mốc & Quay lại*) và kèm **Từ điển giải thích dễ hiểu** cho từng tính năng Mod
+            - **Chế độ Cơ bản ↔ Đầy đủ (Pro) ngay trong `Hệ thống → Mod app` & `Mod Tools`:** mặc định hiển thị gọn ~10 công cụ thiết yếu nhất với tiêu đề & mô tả tiếng Việt đời thường, ẩn bớt công cụ chuyên sâu để người mới không bị ngợp (chuyển sang **Đầy đủ / Pro** chỉ với 1 chạm)
+            - **Ô Tìm kiếm nhanh & Bộ lọc theo nhóm:** tìm ngay bất kỳ tính năng nào (*web*, *git*, *sao lưu*, *giao diện*, *skill*, *api*...) kèm các thẻ lọc `Cơ bản`, `Vibe Code`, `Giao diện`, `Hệ thống`, `Tất cả`
+            - **Nút mẫu 1 chạm (Quick Presets) trong công cụ:** thêm chip điền nhanh tên biến (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `DATABASE_URL`) trong **`.env` Vault** và chip URL mẫu (`:3000/api`, `:8000/api`, *Test mẫu JSON*) trong **Mini API Tester**
+            - **Bao gồm trọn bộ Vibe Coding & Dev Suite v3.8:** Live Web Preview + Console Catcher, Git Checkpoint & 1-Tap Rollback, Project Scaffolder, `.env` Vault, Mini API Tester, Android Crash/Logcat Catcher & Clipboard History
             - **Daily Auto-Build:** tự động kiểm tra bản Core ARM64 mới từ Google mỗi ngày và phát hành thẳng khi toàn bộ 3 lớp test pass 100%
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256

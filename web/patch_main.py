@@ -116,33 +116,66 @@ def patch_mod_app_tab_v243(content):
             f'{r}.createElement("span",{{style:{{fontSize:"12px",fontWeight:600,opacity:0.9,flexShrink:0}}}},"{cta}"))))'
         )
 
+    def sec_hdr(text):
+        return (
+            f'{r}.createElement("div",{{style:{{fontSize:"11px",fontWeight:700,letterSpacing:"0.06em",'
+            'textTransform:"uppercase",opacity:0.62,padding:"8px 4px 0px"}},"' + text + '")'
+        )
+
+    def filt_card(card_id, title, desc, cta, method, kw, is_pro=False):
+        cond = f'match("{kw}",{"!0" if is_pro else "!1"})'
+        return f'{cond}&&' + action_card(card_id, title, desc, cta, method)
+
     quick_skills_card = (
-        f'{r}.createElement({card_outer},{{id:"agy-mod-quick-skills"}},'
+        'match("skill quick skills cai ky nang don rac junk",!1)&&'
+        + f'{r}.createElement({card_outer},{{id:"agy-mod-quick-skills"}},'
         f'{r}.createElement({card_inner},null,'
         f'{r}.createElement("div",{{style:{{display:"flex",flexWrap:"wrap",alignItems:"center",'
         'justifyContent:"space-between",gap:"12px",width:"100%",padding:"12px 16px"}},'
         f'{r}.createElement("div",{{style:{{minWidth:0,flex:"1 1 200px"}}}},'
-        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"Quick Skills (C\\u00e0i Skill nhanh)"),'
+        f'{r}.createElement("div",{{style:{{fontSize:"14px",fontWeight:600}}}},"C\\u00e0i k\\u1ef9 n\\u0103ng AI (Quick Skills)"),'
         f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.74,marginTop:"2px"}}}},'
-        '"C\\u00e0i l\\u1ebb/theo nh\\u00f3m (Node, Python, PHP, SQL, Firebase, Rust, Java, GitHub, Gemini) ho\\u1eb7c t\\u1eeb URL")),'
+        '"C\\u00e0i th\\u00eam k\\u1ef9 n\\u0103ng Web, Python, PHP, SQL, Firebase, GitHub gi\\u00fap AI code chu\\u1ea9n h\\u01a1n")),'
         f'{r}.createElement("div",{{style:{{display:"flex",alignItems:"center",gap:"8px",flexShrink:0}}}},'
         f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openQuickSkills(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
         'style:{padding:"6px 12px",borderRadius:"8px",fontSize:"12px",fontWeight:600,cursor:"pointer",'
-        'border:"1px solid currentColor",background:"transparent"}},"Install"),'
+        'border:"1px solid currentColor",background:"transparent"}},"C\\u00e0i Skill"),'
         f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openJunkCleaner(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
         'style:{padding:"6px 10px",borderRadius:"8px",fontSize:"12px",opacity:0.85,cursor:"pointer",'
-        'border:"1px solid currentColor",background:"transparent"}},"D\\u1ecdn skill r\\u00e1c")))))'
+        'border:"1px solid currentColor",background:"transparent"}},"D\\u1ecdn r\\u00e1c")))))'
     )
 
     gh_token_card = (
-        'hasGhSkill&&'
+        'hasGhSkill&&match("github token pat",!1)&&'
         + action_card(
             "agy-mod-gh-token",
             "GitHub Access Token",
-            "L\\u01b0u $GITHUB_TOKEN cho c\\u00e1c d\\u1ef1 \\u00e1n & skill GitHub (ch\\u1ec9 hi\\u1ec7n khi \\u0111\\u00e3 c\\u00e0i skill GitHub)",
+            "L\\u01b0u $GITHUB_TOKEN cho d\\u1ef1 \\u00e1n & skill GitHub (t\\u1ef1 hi\\u1ec7n khi \\u0111\\u00e3 c\\u00e0i skill GitHub)",
             "Token \\u203a",
             "openGitHubToken",
         )
+    )
+
+    beginner_banner = (
+        f'{r}.createElement({card_outer},{{id:"agy-mod-beginner-banner"}},'
+        f'{r}.createElement({card_inner},null,'
+        f'{r}.createElement("div",{{style:{{padding:"14px 16px",display:"flex",flexDirection:"column",gap:"10px"}}}},'
+        f'{r}.createElement("div",null,'
+        f'{r}.createElement("div",{{style:{{fontSize:"15px",fontWeight:700}}}},"B\\u1eaft \\u0111\\u1ea7u nhanh cho Ng\\u01b0\\u1eddi m\\u1edbi"),'
+        f'{r}.createElement("div",{{style:{{fontSize:"12px",opacity:0.78,marginTop:"3px"}}}},'
+        '"Ch\\u1ebf \\u0111\\u1ed9 C\\u01a1 b\\u1ea3n ch\\u1ec9 hi\\u1ec7n c\\u00e1c c\\u00f4ng c\\u1ee5 thi\\u1ebft y\\u1ebfu nh\\u1ea5t \\u0111\\u1ec3 d\\u1ec5 d\\u00f9ng. B\\u1ea1n c\\u00f3 th\\u1ec3 b\\u1eadt Ch\\u1ebf \\u0111\\u1ed9 \\u0110\\u1ea7y \\u0111\\u1ee7 (Pro) b\\u1ea5t c\\u1ee9 l\\u00fac n\\u00e0o.")),'
+        f'{r}.createElement("div",{{style:{{display:"flex",flexWrap:"wrap",gap:"8px"}}}},'
+        f'{r}.createElement("button",{{type:"button",onClick:()=>{{try{{window.Android&&window.Android.openBeginnerGuide(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}}catch(_){{}}}},'
+        'style:{padding:"7px 14px",borderRadius:"9px",fontSize:"12.5px",fontWeight:600,cursor:"pointer",'
+        'border:"1px solid currentColor",background:"transparent"}},"H\\u01b0\\u1edbng d\\u1eabn 4 b\\u01b0\\u1edbc \\u203a"),'
+        f'{r}.createElement("button",{{type:"button",onClick:()=>onBeginnerToggle(!isBeginner),'
+        'style:{padding:"7px 12px",borderRadius:"9px",fontSize:"12.5px",fontWeight:600,cursor:"pointer",'
+        'border:"1px solid currentColor",opacity:0.88,background:"transparent"}},'
+        'isBeginner?"Ch\\u1ebf \\u0111\\u1ed9: C\\u01a1 b\\u1ea3n (B\\u1ea5m m\\u1edf Pro)":"Ch\\u1ebf \\u0111\\u1ed9: \\u0110\\u1ea7y \\u0111\\u1ee7 (V\\u1ec1 C\\u01a1 b\\u1ea3n)")),'
+        f'{r}.createElement("input",{{type:"text",value:q,onChange:e=>setQ(e.target.value),'
+        'placeholder:"T\\u00ecm nhanh: web, git, sao l\\u01b0u, giao di\\u1ec7n, skill, api...",'
+        'style:{width:"100%",padding:"8px 12px",borderRadius:"9px",fontSize:"12.5px",'
+        'border:"1px solid rgba(148,163,184,0.35)",background:"transparent",color:"inherit",outline:"none"}}))))'
     )
 
     mod_screen_def = (
@@ -164,54 +197,64 @@ def patch_mod_app_tab_v243(content):
         f"var onAutoBkpToggle=(0,{r}.useCallback)(v=>{{setIsAutoBkp(v);try{{window.Android&&window.Android.setAutoBackupBeforeOta(window.__AG_NATIVE_BRIDGE_TOKEN__||'',v)}}catch(_){{}}}},[]);"
         f"var [isQuickDot,setIsQuickDot]=(0,{r}.useState)(()=>{{try{{return!!(window.Android&&typeof window.Android.isQuickDotEnabled==='function'&&window.Android.isQuickDotEnabled())}}catch(_){{return !1}}}});"
         f"var onQuickDotToggle=(0,{r}.useCallback)(v=>{{setIsQuickDot(v);try{{window.Android&&window.Android.setQuickDotEnabled(window.__AG_NATIVE_BRIDGE_TOKEN__||'',v)}}catch(_){{}}}},[]);"
+        f"var [isBeginner,setIsBeginner]=(0,{r}.useState)(()=>{{try{{return!(window.Android&&typeof window.Android.isModBeginnerMode==='function')||!!window.Android.isModBeginnerMode()}}catch(_){{return !0}}}});"
+        f"var onBeginnerToggle=(0,{r}.useCallback)(v=>{{setIsBeginner(v);try{{window.Android&&window.Android.setModBeginnerMode(window.__AG_NATIVE_BRIDGE_TOKEN__||'',v)}}catch(_){{}}}},[]);"
+        f"var [q,setQ]=(0,{r}.useState)('');"
+        "var qNorm=q.trim().toLowerCase();"
+        "var match=(kw,pro)=>qNorm?kw.indexOf(qNorm)!==-1:(!pro||!isBeginner);"
         "var [hasGhSkill,setHasGhSkill]=(0," + r + ".useState)(()=>{try{return!!(window.Android&&typeof window.Android.isGitHubSkillInstalled==='function'&&window.Android.isGitHubSkillInstalled())}catch(_){return !1}});"
         f"(0,{r}.useEffect)(()=>{{var rf=()=>{{try{{if(window.Android&&typeof window.Android.isGitHubSkillInstalled==='function')setHasGhSkill(!!window.Android.isGitHubSkillInstalled())}}catch(_){{}}}};window.addEventListener('focus',rf);var t=setInterval(rf,3000);return()=>{{window.removeEventListener('focus',rf);clearInterval(t)}}}},[]);"
-        f"return {r}.createElement({screen_wrap},{{title:\"Mod app\",description:\"Antigravity Mod (com.agy.mod) — C\\u00f4ng c\\u1ee5, giao di\\u1ec7n, Quick Skills, Shizuku & OTA\"}},"
+        f"return {r}.createElement({screen_wrap},{{title:\"Mod app\",description:\"Antigravity Mod (com.agy.mod) — Giao di\\u1ec7n th\\u00e2n thi\\u1ec7n cho ng\\u01b0\\u1eddi m\\u1edbi & b\\u1ed9 c\\u00f4ng c\\u1ee5 Vibe Code\"}},"
         f"{r}.createElement(\"div\",{{className:\"space-y-4\"}},"
-        f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
-        f"{r}.createElement({toggle_row},{{label:\"Desktop Mode\","
-        "description:\"Use desktop viewport and user agent for the workspace\","
-        "checked:isDesktop,onCheckedChange:onDesktopToggle}))),"
-        f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
-        f"{r}.createElement({toggle_row},{{label:\"Desktop Layout (Modded)\","
-        "description:\"ON = Optimized 860px layout; OFF = Original classic layout\","
-        "checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}))),"
-        + action_card("agy-mod-ui-studio", "UI Studio (T\\u00f9y bi\\u1ebfn Giao di\\u1ec7n)", "Presets, Desktop Width, Sidebar, Wallpaper/Theme .zip, Eco Mode & Full-Screen", "Studio \\u203a", "openUiStudio") + ","
-        + action_card("agy-mod-web-preview", "Live Web Preview & Console Catcher", "Xem tr\\u01b0\\u1edbc localhost trong app, t\\u1ef1 b\\u1eaft l\\u1ed7i JS Console & g\\u1eedi cho AI 1 ch\\u1ea1m", "Preview \\u203a", "openWebPreview") + ","
-        + action_card("agy-mod-git-checkpoint", "Git Checkpoint & 1-Tap Rollback", "Xem status/diff, l\\u01b0u checkpoint, quay lui an to\\u00e0n (reset --hard) & Push", "Git \\u203a", "openGitCheckpoint") + ","
-        + action_card("agy-mod-scaffolder", "1-Tap Project Scaffolder", "Kh\\u1edfi t\\u1ea1o nhanh HTML/Tailwind, React+Vite, Express API, FastAPI + git init", "New \\u203a", "openProjectScaffolder") + ","
-        + action_card("agy-mod-env-vault", ".env & API Keys Vault", "L\\u01b0u kh\\u00f3a b\\u1ea3o m\\u1eadt (chmod 600) & b\\u01a1m 1 ch\\u1ea1m v\\u00e0o .env + .gitignore d\\u1ef1 \\u00e1n", ".env \\u203a", "openEnvVault") + ","
-        + action_card("agy-mod-api-tester", "Mini API Tester (Postman thu g\\u1ecdn)", "G\\u1eedi GET/POST/PUT/DELETE, xem JSON & g\\u1eedi th\\u1eb3ng cho AI debug", "API \\u203a", "openApiTester") + ","
-        + action_card("agy-mod-logcat", "Android Crash / Logcat Catcher", "L\\u1ecdc FATAL EXCEPTION / Error qua Shizuku (rish) & g\\u1eedi Crash cho AI", "Logcat \\u203a", "openLogcatCatcher") + ","
-        + action_card("agy-mod-clipboard", "Clipboard History (12 m\\u1ee5c g\\u1ea7n nh\\u1ea5t)", "Ch\\u1ea1m \\u0111\\u1ec3 ch\\u00e8n nhanh \\u0111o\\u1ea1n code ho\\u1eb7c l\\u1ed7i v\\u1eeba copy th\\u1eb3ng v\\u00e0o \\u00f4 chat", "Clip \\u203a", "openClipboardHistory") + ","
-        + action_card("agy-mod-shell", "Quick Shell (Mini Terminal)", "Ch\\u1ea1y nhanh l\\u1ec7nh bash / git / pkg / rish ngay trong app", "Shell \\u203a", "openQuickShell") + ","
-        + action_card("agy-mod-ports", "Port Radar & LAN Preview", "Qu\\u00e9t c\\u1ed5ng localhost, copy link LAN xem tr\\u00ean PC ho\\u1eb7c kill c\\u1ed5ng k\\u1eb9t", "Ports \\u203a", "openPortRadar") + ","
-        + action_card("agy-mod-pkg", "Dev Package Store (pkg)", "C\\u00e0i 1 ch\\u1ea1m Node, Python, Git, Go, Rust, PHP, Clang, OpenSSH, gh...", "pkg \\u203a", "openPkgStore") + ","
-        + action_card("agy-mod-snippets", "Prompt Snippets (M\\u1eabu l\\u1ec7nh nhanh)", "Ch\\u00e8n nhanh c\\u00e1c c\\u00e2u prompt th\\u01b0\\u1eddng d\\u00f9ng v\\u00e0o \\u00f4 chat trong 1 ch\\u1ea1m", "Snippets \\u203a", "openPromptSnippets") + ","
-        + action_card("agy-mod-rules", "Global Rules (AGENTS.md) & Export .md", "S\\u1eeda lu\\u1eadt to\\u00e0n c\\u1ee5c cho AI ho\\u1eb7c xu\\u1ea5t h\\u1ed9i tho\\u1ea1i ra Markdown", "Rules \\u203a", "openGlobalRules") + ","
-        + action_card("agy-mod-ssh", "SSH Key Manager (ed25519)", "T\\u1ea1o & Copy Public Key d\\u00e1n th\\u1eb3ng v\\u00e0o GitHub / GitLab", "SSH \\u203a", "openSshKeys") + ","
-        + action_card("agy-mod-mcp", "MCP Server Quick Manager", "B\\u1eadt/t\\u1eaft nhanh Filesystem, GitHub, Context7, Memory, Fetch, SQLite MCP", "MCP \\u203a", "openMcpManager") + ","
-        + action_card("agy-mod-daemon", "Background Daemon (agy-daemon)", "Qu\\u1ea3n l\\u00fd t\\u00e1c v\\u1ee5 n\\u1ec1n, ch\\u1ea1y ngay, t\\u1ea1m d\\u1eebng & xem log tr\\u1ef1c quan", "Tasks \\u203a", "openDaemonManager") + ","
-        + action_card("agy-mod-lang", "Ng\\u00f4n ng\\u1eef giao di\\u1ec7n Mod (VI / EN)", "Chuy\\u1ec3n \\u0111\\u1ed5i Auto / Ti\\u1ebfng Vi\\u1ec7t / English cho to\\u00e0n b\\u1ed9 Bottom Sheet", "Lang \\u203a", "openModLang") + ","
-        + action_card("agy-mod-diag", "Xu\\u1ea5t g\\u00f3i ch\\u1ea9n \\u0111o\\u00e1n (.zip)", "G\\u1ed9p core.log (\\u0111\\u00e3 \\u1ea9n token) & th\\u00f4ng s\\u1ed1 m\\u00e1y ra file .zip", ".zip \\u203a", "exportDiagnostics") + ","
-        + f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
-        + f"{r}.createElement({toggle_row},{{label:\"Quick Assistive Dot (N\\u00fat b\\u00f3ng n\\u1ed5i)\","
-        + "description:\"Hi\\u1ec7n n\\u00fat tr\\u00f2n nh\\u1ecf m\\u00e9p ph\\u1ea3i m\\u1edf nhanh Snippets, Shell, Port Radar & Export .md\","
-        + "checked:isQuickDot,onCheckedChange:onQuickDotToggle}))),"
-        + action_card("agy-mod-tools", "Mod Tools", "Backup/Restore .tar.gz, Git Sync, UI Scale, Power, Proxy, Core & Logs", "Open \\u203a", "openModTools") + ","
+        + beginner_banner + ","
+        + '!qNorm&&' + sec_hdr("1. B\\u1eaft \\u0111\\u1ea7u & Vibe Code") + ","
+        + filt_card("agy-mod-scaffolder", "T\\u1ea1o d\\u1ef1 \\u00e1n m\\u1edbi 1 ch\\u1ea1m (Scaffolder)", "T\\u1ea1o s\\u1eb5n khung Web HTML, React, Express, FastAPI — kh\\u00f4ng c\\u1ea7n g\\u00f5 l\\u1ec7nh", "T\\u1ea1o ngay \\u203a", "openProjectScaffolder", "new project tao du an scaffolder html react express fastapi", False) + ","
+        + filt_card("agy-mod-web-preview", "Xem th\\u1eed Web & B\\u1eaft l\\u1ed7i Console", "M\\u1edf xem web localhost ngay trong app — c\\u00f3 l\\u1ed7i JS b\\u1ea5m 1 ch\\u1ea1m g\\u1eedi AI s\\u1eeda", "Xem th\\u1eed \\u203a", "openWebPreview", "web preview localhost xem thu console error js", False) + ","
+        + filt_card("agy-mod-git-checkpoint", "L\\u01b0u m\\u1ed1c & Quay l\\u1ea1i (Git Checkpoint)", "L\\u01b0u b\\u1ea3n code \\u0111ang ch\\u1ea1y t\\u1ed1t; AI l\\u1ee1 s\\u1eeda h\\u1ecfng b\\u1ea5m Rollback 1 ch\\u1ea1m", "Git \\u203a", "openGitCheckpoint", "git checkpoint rollback undo push commit", False) + ","
         + quick_skills_card + ","
+        + filt_card("agy-mod-pkg", "Kho c\\u00f4ng c\\u1ee5 l\\u1eadp tr\\u00ecnh (pkg Store)", "C\\u00e0i 1 ch\\u1ea1m Node.js, Python, Git, Go, Rust, PHP kh\\u00f4ng c\\u1ea7n g\\u00f5 l\\u1ec7nh", "C\\u00e0i pkg \\u203a", "openPkgStore", "pkg store install node python git go rust php", False) + ","
+        + filt_card("agy-mod-snippets", "M\\u1eabu l\\u1ec7nh nhanh (Prompt Snippets)", "L\\u01b0u c\\u00e1c c\\u00e2u l\\u1ec7nh hay h\\u1ecfi AI \\u0111\\u1ec3 ch\\u00e8n v\\u00e0o \\u00f4 chat trong 1 ch\\u1ea1m", "M\\u1eabu \\u203a", "openPromptSnippets", "prompt snippets mau lenh nhanh chat", False) + ","
+        + filt_card("agy-mod-clipboard", "L\\u1ecbch s\\u1eed Clipboard (12 m\\u1ee5c)", "Ch\\u1ea1m \\u0111\\u1ec3 d\\u00e1n nhanh \\u0111o\\u1ea1n code ho\\u1eb7c l\\u1ed7i v\\u1eeba copy th\\u1eb3ng v\\u00e0o \\u00f4 chat", "D\\u00e1n \\u203a", "openClipboardHistory", "clipboard copy paste dan nhanh lich su", False) + ","
         + gh_token_card + ","
-        + f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
-        + f"{r}.createElement({toggle_row},{{label:\"App Lock (V\\u00e2n tay / PIN)\","
-        + "description:\"Kh\\u00f3a \\u1ee9ng d\\u1ee5ng b\\u1eb1ng v\\u00e2n tay ho\\u1eb7c m\\u00e3 PIN khi m\\u1edf app\","
-        + "checked:isAppLock,onCheckedChange:onAppLockToggle}))),"
-        + f"{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,"
-        + f"{r}.createElement({toggle_row},{{label:\"Auto-Backup tr\\u01b0\\u1edbc khi OTA\","
-        + "description:\"T\\u1ef1 t\\u1ea1o b\\u1ea3n sao l\\u01b0u .tar.gz an to\\u00e0n tr\\u01b0\\u1edbc khi t\\u1ea3i b\\u1ea3n c\\u1eadp nh\\u1eadt OTA\","
-        + "checked:isAutoBkp,onCheckedChange:onAutoBkpToggle}))),"
-        + action_card("agy-mod-shizuku", "Shizuku (ADB Shell)", "Ki\\u1ec3m tra k\\u1ebft n\\u1ed1i rish uid=2000 ho\\u1eb7c m\\u1edf \\u1ee9ng d\\u1ee5ng Shizuku", "Connect \\u203a", "connectShizuku") + ","
-        + action_card("agy-mod-device-info", "Device Info (Th\\u00f4ng tin thi\\u1ebft b\\u1ecb)", "CPU/ABI, RAM, Storage, Android API, Core version, Port & Shizuku", "View \\u203a", "openDeviceInfo") + ","
-        + action_card("agy-mod-ota", "GitHub Update (OTA)", "\\u0110\\u1ecdc changelog Markdown & t\\u1ea3i/c\\u00e0i APK tr\\u1ef1c ti\\u1ebfp trong app", "Check OTA \\u203a", "checkUpdates")
+        + '!qNorm&&' + sec_hdr("2. Giao di\\u1ec7n & Ti\\u1ec7n \\u00edch") + ","
+        + filt_card("agy-mod-ui-studio", "T\\u00f9y bi\\u1ebfn Giao di\\u1ec7n (UI Studio)", "Ch\\u1ecdn g\\u00f3i giao di\\u1ec7n s\\u1eb5n, \\u0111\\u1ed5i h\\u00ecnh n\\u1ec1n, c\\u1ee1 ch\\u1eef, k\\u00ednh m\\u1edd & nh\\u1eadp theme .zip", "Studio \\u203a", "openUiStudio", "ui studio giao dien theme wallpaper hinh nen font", False) + ","
+        + f'match("desktop mode giao dien may tinh",!1)&&{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,'
+        + f'{r}.createElement({toggle_row},{{label:"Ch\\u1ebf \\u0111\\u1ed9 M\\u00e1y t\\u00ednh (Desktop Mode)",'
+        + 'description:"Hi\\u1ec3n th\\u1ecb b\\u1ed1 c\\u1ee5c gi\\u1ed1ng b\\u1ea3n PC (khuy\\u00ean d\\u00f9ng k\\u00e8m Desktop Layout Modded)",'
+        + 'checked:isDesktop,onCheckedChange:onDesktopToggle}))),'
+        + f'match("desktop layout modded classic",!1)&&{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,'
+        + f'{r}.createElement({toggle_row},{{label:"B\\u1ed1 c\\u1ee5c Desktop T\\u1ed1i \\u01b0u (Modded)",'
+        + 'description:"B\\u1eacT = G\\u1ecdn d\\u1ec5 nh\\u00ecn (860px); T\\u1eaeT = B\\u1ed1 c\\u1ee5c g\\u1ed1c tr\\u01b0\\u1edbc khi mod",'
+        + 'checked:isDesktopModded,onCheckedChange:onDesktopLayoutToggle}))),'
+        + f'match("quick dot nut bong noi",!1)&&{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,'
+        + f'{r}.createElement({toggle_row},{{label:"N\\u00fat b\\u00f3ng n\\u1ed5i m\\u1edf nhanh (Quick Dot)",'
+        + 'description:"Hi\\u1ec7n n\\u00fat tr\\u00f2n nh\\u1ecf m\\u00e9p ph\\u1ea3i m\\u1edf nhanh Web Preview, Clipboard, Git & Snippets",'
+        + 'checked:isQuickDot,onCheckedChange:onQuickDotToggle}))),'
+        + filt_card("agy-mod-lang", "Ng\\u00f4n ng\\u1eef b\\u1ea3ng Mod (VI / EN)", "Chuy\\u1ec3n \\u0111\\u1ed5i T\\u1ef1 \\u0111\\u1ed9ng / Ti\\u1ebfng Vi\\u1ec7t / English cho c\\u00e1c b\\u1ea3ng c\\u00f4ng c\\u1ee5", "Ng\\u00f4n ng\\u1eef \\u203a", "openModLang", "language ngon ngu vietnamese english", False) + ","
+        + '!qNorm&&' + sec_hdr("3. Sao l\\u01b0u, B\\u1ea3o m\\u1eadt & C\\u1eadp nh\\u1eadt") + ","
+        + filt_card("agy-mod-tools", "M\\u1edf B\\u1ea3ng C\\u00f4ng c\\u1ee5 Mod (T\\u00ecm ki\\u1ebfm & L\\u1ecdc)", "Sao l\\u01b0u/Kh\\u00f4i ph\\u1ee5c .tar.gz, kh\\u1edfi \\u0111\\u1ed9ng l\\u1ea1i Core & t\\u1ea5t c\\u1ea3 t\\u00ednh n\\u0103ng trong 1 b\\u1ea3ng", "M\\u1edf b\\u1ea3ng \\u203a", "openModTools", "mod tools backup restore sao luu khoi phuc core", False) + ","
+        + f'match("app lock khoa van tay pin",!1)&&{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,'
+        + f'{r}.createElement({toggle_row},{{label:"Kh\\u00f3a \\u1ee9ng d\\u1ee5ng (V\\u00e2n tay / PIN)",'
+        + 'description:"Y\\u00eau c\\u1ea7u v\\u00e2n tay ho\\u1eb7c m\\u00e3 PIN m\\u1ed7i khi m\\u1edf app",'
+        + 'checked:isAppLock,onCheckedChange:onAppLockToggle}))),'
+        + f'match("auto backup ota sao luu",!1)&&{r}.createElement({card_outer},null,{r}.createElement({card_inner},null,'
+        + f'{r}.createElement({toggle_row},{{label:"T\\u1ef1 sao l\\u01b0u tr\\u01b0\\u1edbc khi c\\u1eadp nh\\u1eadt OTA",'
+        + 'description:"T\\u1ea1o b\\u1ea3n sao l\\u01b0u .tar.gz an to\\u00e0n tr\\u01b0\\u1edbc khi t\\u1ea3i b\\u1ea3n m\\u1edbi",'
+        + 'checked:isAutoBkp,onCheckedChange:onAutoBkpToggle}))),'
+        + filt_card("agy-mod-shizuku", "K\\u1ebft n\\u1ed1i Shizuku (Quy\\u1ec1n ADB)", "T\\u00f9y ch\\u1ecdn: ch\\u1ec9 c\\u1ea7n n\\u1ebfu b\\u1ea1n mu\\u1ed1n c\\u00e0i APK ho\\u1eb7c b\\u1eaft l\\u1ed7i Android Logcat", "K\\u1ebft n\\u1ed1i \\u203a", "connectShizuku", "shizuku adb rish quyen", False) + ","
+        + filt_card("agy-mod-device-info", "Th\\u00f4ng tin thi\\u1ebft b\\u1ecb & S\\u1ee9c kh\\u1ecfe m\\u00e1y", "Xem CPU, RAM, b\\u1ed9 nh\\u1edb tr\\u1ed1ng, c\\u1ed5ng Core & d\\u1ecdn file t\\u1ea1m", "Xem \\u203a", "openDeviceInfo", "device info thong tin may ram cpu storage", False) + ","
+        + filt_card("agy-mod-ota", "C\\u1eadp nh\\u1eadt \\u1ee9ng d\\u1ee5ng (GitHub OTA)", "Ki\\u1ec3m tra b\\u1ea3n m\\u1edbi, \\u0111\\u1ecdc thay \\u0111\\u1ed5i & t\\u1ea3i/c\\u00e0i ngay trong app", "Ki\\u1ec3m tra \\u203a", "checkUpdates", "ota update cap nhat version", False) + ","
+        + '(!isBeginner&&!qNorm)&&' + sec_hdr("4. C\\u00f4ng c\\u1ee5 N\\u00e2ng cao (Ch\\u1ebf \\u0111\\u1ed9 Pro)") + ","
+        + filt_card("agy-mod-env-vault", "Kho kh\\u00f3a API (.env Vault)", "C\\u1ea5t gi\\u1eef c\\u00e1c m\\u00e3 API (chmod 600) & b\\u01a1m 1 ch\\u1ea1m v\\u00e0o .env d\\u1ef1 \\u00e1n", ".env \\u203a", "openEnvVault", "env vault api key secret gemini openai", True) + ","
+        + filt_card("agy-mod-api-tester", "Mini API Tester (Postman thu g\\u1ecdn)", "G\\u1eedi GET/POST/PUT/DELETE, xem JSON & g\\u1eedi cho AI debug", "API \\u203a", "openApiTester", "api tester postman get post json http", True) + ","
+        + filt_card("agy-mod-shell", "Quick Shell (Mini Terminal)", "Ch\\u1ea1y nhanh l\\u1ec7nh bash / git / pkg / rish ngay trong app", "Shell \\u203a", "openQuickShell", "shell terminal bash lenh cmd", True) + ","
+        + filt_card("agy-mod-ports", "Port Radar & Xem tr\\u01b0\\u1edbc LAN", "Qu\\u00e9t c\\u1ed5ng localhost, copy link LAN m\\u1edf tr\\u00ean PC ho\\u1eb7c t\\u1eaft c\\u1ed5ng k\\u1eb9t", "Ports \\u203a", "openPortRadar", "port radar lan localhost kill server", True) + ","
+        + filt_card("agy-mod-logcat", "B\\u1eaft l\\u1ed7i Android Crash / Logcat", "L\\u1ecdc FATAL EXCEPTION qua Shizuku (rish) & g\\u1eedi Crash cho AI", "Logcat \\u203a", "openLogcatCatcher", "logcat crash android bug shizuku", True) + ","
+        + filt_card("agy-mod-rules", "Lu\\u1eadt AI (AGENTS.md) & Xu\\u1ea5t chat .md", "S\\u1eeda lu\\u1eadt to\\u00e0n c\\u1ee5c cho AI ho\\u1eb7c xu\\u1ea5t h\\u1ed9i tho\\u1ea1i ra Markdown", "Rules \\u203a", "openGlobalRules", "rules agents markdown export luat ai", True) + ","
+        + filt_card("agy-mod-ssh", "SSH Key Manager (ed25519)", "T\\u1ea1o & Copy kh\\u00f3a SSH d\\u00e1n th\\u1eb3ng l\\u00ean GitHub / GitLab", "SSH \\u203a", "openSshKeys", "ssh key ed25519 github gitlab", True) + ","
+        + filt_card("agy-mod-mcp", "MCP Server Quick Manager", "B\\u1eadt/t\\u1eaft nhanh Filesystem, GitHub, Context7, Memory, Fetch, SQLite MCP", "MCP \\u203a", "openMcpManager", "mcp server plugin github sqlite", True) + ","
+        + filt_card("agy-mod-daemon", "T\\u00e1c v\\u1ee5 n\\u1ec1n (agy-daemon)", "Qu\\u1ea3n l\\u00fd l\\u1ecbch ch\\u1ea1y t\\u1ef1 \\u0111\\u1ed9ng, ch\\u1ea1y ngay, t\\u1ea1m d\\u1eebng & xem log", "Tasks \\u203a", "openDaemonManager", "daemon background task tac vu nen", True) + ","
+        + filt_card("agy-mod-diag", "Xu\\u1ea5t g\\u00f3i ch\\u1ea9n \\u0111o\\u00e1n (.zip)", "G\\u1ed9p core.log (\\u0111\\u00e3 \\u1ea9n m\\u00e3 b\\u00ed m\\u1eadt) & th\\u00f4ng s\\u1ed1 m\\u00e1y ra file .zip", ".zip \\u203a", "exportDiagnostics", "diagnostics chan doan zip bug report", True)
         + "))};"
     )
 

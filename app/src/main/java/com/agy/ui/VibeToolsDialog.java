@@ -537,9 +537,41 @@ public final class VibeToolsDialog {
         keyInput.setBackground(AgySheet.cardBg(activity, AgySheet.COLOR_CARD, AgySheet.COLOR_BORDER));
         LinearLayout.LayoutParams klp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        klp.bottomMargin = 8 * d;
+        klp.bottomMargin = 6 * d;
         keyInput.setLayoutParams(klp);
         body.addView(keyInput);
+
+        // Quick key name presets for beginners
+        LinearLayout presetRow = new LinearLayout(activity);
+        presetRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams prlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        prlp.bottomMargin = 8 * d;
+        presetRow.setLayoutParams(prlp);
+        String[] presets = new String[]{"GEMINI_API_KEY", "OPENAI_API_KEY", "DATABASE_URL"};
+        for (int i = 0; i < presets.length; i++) {
+            final String pk = presets[i];
+            TextView chip = new TextView(activity);
+            chip.setText(pk.replace("_API_KEY", ""));
+            chip.setTextColor(AgySheet.COLOR_ACCENT);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+            chip.setTypeface(null, Typeface.BOLD);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(6 * d, 5 * d, 6 * d, 5 * d);
+            chip.setBackground(AgySheet.cardBg(activity, AgySheet.COLOR_CARD, AgySheet.COLOR_BORDER));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < presets.length - 1) clp.rightMargin = 5 * d;
+            chip.setLayoutParams(clp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    keyInput.setText(pk);
+                    keyInput.setSelection(pk.length());
+                }
+            });
+            presetRow.addView(chip);
+        }
+        body.addView(presetRow);
 
         final EditText valInput = new EditText(activity);
         valInput.setHint("Secret value...");

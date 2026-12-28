@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-3.8-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-3.9-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,15 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v3.8 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v3.9 (Core `2.43.1`)
 
-### Nâng cấp mới trong v3.8 — Bộ Công cụ Vibe Coding & Dev Toàn diện:
+### Nâng cấp mới trong v3.9 — Trải nghiệm Thân thiện cho Người mới:
+* **Hướng dẫn 4 bước cho Người mới (`Beginner Quick-Start Guide`):** tự động kiểm tra trạng thái thực tế trên máy (`Git`, `Python`, `Node`, số `Skill`, `Shizuku`), gợi ý 3 tác vụ phổ biến nhất (*Tạo dự án mới*, *Xem thử Web*, *Lưu mốc & Quay lại*) và tích hợp **Từ điển giải thích dễ hiểu** cho mọi công cụ Mod.
+* **Chế độ Cơ bản ↔ Đầy đủ (Pro) trong `Hệ thống → Mod app` & `Mod Tools`:** mặc định hiển thị gọn các công cụ thiết yếu nhất với tiêu đề và mô tả dễ hiểu, ẩn bớt mục nâng cao để người mới không bị ngợp (chuyển sang **Đầy đủ / Pro** chỉ với 1 chạm).
+* **Ô Tìm kiếm nhanh & Chip lọc theo mục đích:** tìm ngay bất kỳ công cụ nào (*web*, *git*, *sao lưu*, *giao diện*, *skill*, *api*...) kèm các tab lọc `Cơ bản`, `Vibe Code`, `Giao diện`, `Hệ thống`, `Tất cả`.
+* **Nút mẫu 1 chạm (Quick Presets):** điền nhanh tên biến (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `DATABASE_URL`) trong **`.env` Vault** và thử nhanh URL mẫu (`:3000/api`, `:8000/api`, *Test mẫu JSON*) trong **Mini API Tester**.
+
+### Nâng cấp trong v3.8 — Bộ Công cụ Vibe Coding & Dev Toàn diện:
 * **In-App Live Web Preview + Console Catcher:** xem trước trực tiếp web dev server (`localhost:3000`, `5173`, `8000`, `8080`) ngay trong HyperOS Bottom Sheet, tự động bắt lỗi JS `console.error` / `console.warn` và 1 chạm **Gửi lỗi cho AI** sửa ngay.
 * **Git Checkpoint & 1-Tap Rollback:** chọn repo Git trên máy, xem `git status` / `diff --stat` / lịch sử commit, **Lưu Checkpoint**, **Rollback 1 chạm** (`git reset --hard`) và **Push** tự dùng `$GITHUB_TOKEN`.
 * **1-Tap Project Scaffolder:** tạo nhanh dự án chuẩn với 5 bộ khung (**HTML + Tailwind**, **React + Vite**, **Node.js Express API**, **Python FastAPI**, **Static Portfolio**), tự tạo `.gitignore`, `README.md`, `git init` và chèn sẵn prompt vào chat.
@@ -162,7 +168,7 @@
 ## 4. Cài đặt & Bắt đầu nhanh (Quick Start)
 
 1. **Tải APK** mới nhất từ [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
-   * `antigravity-mod-3.8.apk` (`com.agy.mod`, cổng `45167`).
+   * `antigravity-mod-3.9.apk` (`com.agy.mod`, cổng `45167`).
    * *Có thể cài song song với bản gốc `com.agy` và nâng cấp đè trực tiếp giữa các bản `com.agy.mod` mà không mất dữ liệu.*
 2. **Cấp quyền bộ nhớ** (`All Files Access`). *(Tùy chọn: bật **Shizuku** để dùng `rish` quyền ADB).*
 3. **Cài môi trường dòng lệnh** trong terminal hoặc nhờ agent chạy giúp:
@@ -182,7 +188,7 @@
 | :--- | :--- | :--- |
 | **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
 | **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
-| **App Version** | `3.8` (`versionCode 41`) | `3.8` (`versionCode 41`) |
+| **App Version** | `3.9` (`versionCode 42`) | `3.9` (`versionCode 42`) |
 | **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
 | **HTTPS Port** | `45167` | `45168` |
 | **Gateway Port** | `45170` | `45171` |
@@ -199,7 +205,7 @@ agy_mod/
 ├── .github/workflows/
 │   └── build-and-release.yml  # CI/CD tự động tải Core ARM64, test, build & publish Release
 ├── config/
-│   ├── app.env                # Package name (com.agy.mod), version (3.8), cổng mạng
+│   ├── app.env                # Package name (com.agy.mod), version (3.9), cổng mạng
 │   └── AGENTS.md              # Quy tắc môi trường Android cho AI agent
 ├── modules/                   # 6 subsystem độc lập (kiến trúc gốc v2.4+)
 │   ├── core/                  # Giải nén core, glibc loader, shims, SHA-256 manifest
@@ -225,7 +231,7 @@ agy_mod/
 ### Cách 1: Build tự động trên GitHub Actions *(Khuyến nghị)*
 1. Fork hoặc push repo lên GitHub.
 2. Vào tab **Actions** → chọn **Build and Release Antigravity APKs** → **Run workflow**.
-3. *(Tùy chọn)* Nhập `core_version` (ví dụ `2.43.1` hoặc `latest`) và `tag_name` (ví dụ `v3.8-core-2.43.1`).
+3. *(Tùy chọn)* Nhập `core_version` (ví dụ `2.43.1` hoặc `latest`) và `tag_name` (ví dụ `v3.9-core-2.43.1`).
 4. Sau khoảng ~3 phút, tải file APK & `SHA256SUMS.txt` tại mục **Releases** của repo.
 
 ### Cách 2: Build cục bộ (Linux / Android ARM64)
@@ -257,7 +263,7 @@ bash build.sh --dev
   * Repo gốc: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(phiên bản gốc v2.4.1 / Core 2.11.0)*
   * Toàn bộ nền tảng kiến trúc native Bionic/ARM64, 6 module lõi (`modules/*`), trình giả lập `liblse_compat.so`, micro-daemon `agy-daemon`, cầu nối Shizuku (`rish`), `pkg` manager và bộ build APK không cần Gradle đều là công trình của tác giả gốc.
 * **Tác giả bản Mod (Mod Author):** [**NgocNam2006**](https://github.com/NgocNam2006)
-  * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v3.8 / Core 2.43.1)*
+  * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v3.9 / Core 2.43.1)*
   * Phụ trách nâng cấp nhân `language_server` & giao diện Web UI lên `2.43.1`, tách package `com.agy.mod`, cập nhật các bản vá binary/ARMv8.0, sửa HTTP/2 multiplexing & TLS warmup, sửa hiển thị đa ngôn ngữ `/i18n/`, khôi phục mục **Trình bổ trợ (Customizations)** trong Cài đặt và xây dựng quy trình CI/CD trên GitHub Actions.
 
 <div align="center"> 

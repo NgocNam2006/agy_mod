@@ -583,6 +583,10 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { DeviceInfoDialog.showCopyrightSheet(MainActivity.this); } });
     }
 
+    public void openBeginnerGuide() {
+        runOnUiThread(new Runnable() { public void run() { BeginnerGuideDialog.show(MainActivity.this); } });
+    }
+
     public void setQuickDotEnabled(final boolean enabled) {
         DesktopModePrefs.setQuickDotEnabled(this, enabled);
         if (webViewHost != null && webViewHost.getWebView() != null) {

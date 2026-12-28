@@ -18,6 +18,7 @@ public final class DesktopModePrefs {
     private static final String KEY_PROMPT_SNIPPETS = "prompt_snippets_json";
     private static final String KEY_MOD_LANG = "mod_ui_lang";
     private static final String KEY_QUICK_DOT = "quick_dot_enabled";
+    private static final String KEY_MOD_BEGINNER_MODE = "mod_beginner_mode";
 
     private DesktopModePrefs() {
     }
@@ -142,5 +143,16 @@ public final class DesktopModePrefs {
     public static void setQuickDotEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_QUICK_DOT, enabled).apply();
+    }
+
+    /** True = Simple / Beginner-friendly mode (default); False = Full Pro mode. */
+    public static boolean isModBeginnerMode(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_MOD_BEGINNER_MODE, true);
+    }
+
+    public static void setModBeginnerMode(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_MOD_BEGINNER_MODE, enabled).apply();
     }
 }

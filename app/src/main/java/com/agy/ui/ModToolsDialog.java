@@ -10,7 +10,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -44,6 +46,31 @@ public final class ModToolsDialog {
     private static final String TAG = "ModTools";
     private static final String BACKUP_DIR = "/storage/emulated/0/Documents";
 
+    private static final String CAT_BASIC = "basic";
+    private static final String CAT_VIBE = "vibe";
+    private static final String CAT_UI = "ui";
+    private static final String CAT_SYS = "sys";
+    private static final String CAT_ALL = "all";
+
+    private static final class ToolEntry {
+        final String icon, color, title, desc, badge, cat, keywords;
+        final boolean basic;
+        final Runnable action;
+
+        ToolEntry(String icon, String color, String title, String desc, String badge,
+                  String cat, boolean basic, String keywords, Runnable action) {
+            this.icon = icon;
+            this.color = color;
+            this.title = title;
+            this.desc = desc;
+            this.badge = badge;
+            this.cat = cat;
+            this.basic = basic;
+            this.keywords = keywords.toLowerCase();
+            this.action = action;
+        }
+    }
+
     private ModToolsDialog() {
     }
 
@@ -54,64 +81,206 @@ public final class ModToolsDialog {
         int uiScale = DesktopModePrefs.getUiScale(activity);
         boolean desktopModded = DesktopModePrefs.isDesktopLayoutModded(activity);
         boolean hasGitHubSkill = DeviceInfoDialog.isGitHubSkillInstalled(activity);
+        boolean appLock = DesktopModePrefs.isAppLockEnabled(activity);
 
         final AgySheet sheet = AgySheet.create(
                 activity,
-                "Antigravity Mod Tools",
+                ModLang.t(activity, "Bảng Công cụ Mod", "Antigravity Mod Tools"),
                 "v" + BuildConfig.APP_VERSION_NAME + "  •  Core " + BuildConfig.CORE_VERSION + "  •  " + BuildConfig.APPLICATION_ID);
-        int dp = sheet.dp(1);
-        LinearLayout list = sheet.body();
+        final int dp = sheet.dp(1);
+        LinearLayout root = sheet.body();
 
-        addSectionHeader(activity, list, dp, "VIBE CODING & DEV SUITE (v3.8)");
-        addToolCard(activity, list, dp, sheet, "🖥", "#0EA5E9",
-                ModLang.t(activity, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console Catcher"),
-                ModLang.t(activity, "Xem localhost trực tiếp & gửi lỗi JS cho AI sửa 1 chạm", "Preview localhost & 1-tap send JS console errors to AI"), "Web",
-                new Runnable() { public void run() { WebPreviewDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "⎇", "#22C55E",
-                ModLang.t(activity, "Git Checkpoint & Rollback 1 chạm", "Git Checkpoint & 1-Tap Rollback"),
-                ModLang.t(activity, "Xem diff, lưu checkpoint, quay lui an toàn hoặc Push", "Status, diff, save checkpoint, hard rollback & push"), "Git",
-                new Runnable() { public void run() { VibeToolsDialog.showGitCheckpoint(activity); } });
-        addToolCard(activity, list, dp, sheet, "🚀", "#8B5CF6",
-                ModLang.t(activity, "Khởi tạo dự án nhanh (Scaffolder)", "1-Tap Project Scaffolder"),
-                ModLang.t(activity, "Tạo khung HTML/Tailwind, React+Vite, Express, FastAPI + git init", "Generate HTML/Tailwind, React+Vite, Express, FastAPI"), "New",
-                new Runnable() { public void run() { VibeToolsDialog.showProjectScaffolder(activity); } });
-        addToolCard(activity, list, dp, sheet, "🗝", "#F59E0B",
-                ModLang.t(activity, "Kho .env & API Keys Vault", ".env & API Keys Vault"),
-                ModLang.t(activity, "Lưu khóa bảo mật (chmod 600) & bơm 1 chạm vào dự án .env", "Store keys (chmod 600) & 1-tap inject into project .env"), ".env",
-                new Runnable() { public void run() { VibeToolsDialog.showEnvVault(activity); } });
-        addToolCard(activity, list, dp, sheet, "⚡", "#06B6D4",
-                ModLang.t(activity, "Mini API Tester (Postman thu gọn)", "Mini API Tester (Postman-lite)"),
-                ModLang.t(activity, "Gửi GET/POST/PUT/DELETE, xem JSON & gửi cho AI debug", "Send GET/POST/PUT/DELETE, inspect JSON & send to AI"), "API",
-                new Runnable() { public void run() { ApiTesterDialog.showApiTester(activity); } });
-        addToolCard(activity, list, dp, sheet, "🐞", "#EF4444",
-                ModLang.t(activity, "Bắt lỗi Android Crash / Logcat", "Android Crash / Logcat Catcher"),
-                ModLang.t(activity, "Lọc FATAL EXCEPTION qua Shizuku & gửi thẳng cho AI", "Capture FATAL EXCEPTION via Shizuku & send to AI"), "Log",
-                new Runnable() { public void run() { ApiTesterDialog.showLogcatCatcher(activity); } });
-        addToolCard(activity, list, dp, sheet, "📋", "#EC4899",
-                ModLang.t(activity, "Lịch sử Clipboard (12 mục)", "Clipboard History (Last 12)"),
-                ModLang.t(activity, "Chạm để dán nhanh đoạn code / văn bản vừa copy vào chat", "Tap any recent copy to insert straight into chat"), "Clip",
-                new Runnable() { public void run() { activity.openClipboardHistory(); } });
+        // 1. Featured Beginner Quick-Start banner
+        LinearLayout guideCard = new LinearLayout(activity);
+        guideCard.setOrientation(LinearLayout.HORIZONTAL);
+        guideCard.setGravity(Gravity.CENTER_VERTICAL);
+        guideCard.setPadding(12 * dp, 11 * dp, 12 * dp, 11 * dp);
+        guideCard.setBackground(AgySheet.cardBg(activity, AgySheet.COLOR_CARD_ACTIVE, AgySheet.COLOR_ACCENT));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        glp.bottomMargin = 9 * dp;
+        guideCard.setLayoutParams(glp);
 
-        addSectionHeader(activity, list, dp, "PRODUCTIVITY & SKILLS");
-        addToolCard(activity, list, dp, sheet, ">_", "#22C55E",
-                ModLang.t(activity, "Quick Shell (Mini Terminal)", "Quick Shell (Mini Terminal)"),
-                ModLang.t(activity, "Chạy lệnh bash / git / pkg / rish ngay trong app", "Run bash/git/pkg/rish commands directly in-app"), "Bash",
-                new Runnable() { public void run() { QuickShellDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "📡", "#0EA5E9",
-                ModLang.t(activity, "Port Radar & Xem trước LAN", "Localhost Port Radar & LAN"),
-                ModLang.t(activity, "Quét cổng dev server, copy link LAN hoặc kill cổng kẹt", "Scan active ports, copy LAN URL, or kill stuck port"), "Ports",
-                new Runnable() { public void run() { PortRadarDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "📦", "#10B981",
-                ModLang.t(activity, "Kho gói công cụ (pkg Store)", "Dev Package Store (pkg)"),
-                ModLang.t(activity, "Cài 1 chạm Node, Python, Git, Go, Rust, PHP, Clang, gh...", "1-tap install Node, Python, Git, Go, Rust, PHP, Clang, gh"), "pkg",
-                new Runnable() { public void run() { PkgStoreDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "✎", "#F59E0B",
-                ModLang.t(activity, "Prompt Snippets (Mẫu lệnh nhanh)", "Prompt Snippets"),
-                ModLang.t(activity, "Chèn 1 chạm mẫu lệnh hay dùng thẳng vào ô chat", "1-tap insert saved prompts directly into chat"), "Fast",
-                new Runnable() { public void run() { PromptSnippetsDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "📄", "#38BDF8",
-                ModLang.t(activity, "Xuất hội thoại (.md) & Luật AGENTS.md", "Export Chat (.md) & Global Rules"),
-                ModLang.t(activity, "Lưu hội thoại ra Markdown hoặc sửa ~/.gemini/config/AGENTS.md", "Save chat to Markdown or edit AGENTS.md rules"), "Docs",
+        TextView gIcon = new TextView(activity);
+        gIcon.setText("✨");
+        gIcon.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        gIcon.setPadding(0, 0, 10 * dp, 0);
+        guideCard.addView(gIcon);
+
+        LinearLayout gCol = new LinearLayout(activity);
+        gCol.setOrientation(LinearLayout.VERTICAL);
+        gCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView gTitle = new TextView(activity);
+        gTitle.setText(ModLang.t(activity, "Mới dùng? Bấm vào đây để bắt đầu (4 bước)", "New here? Start with 4-Step Guide"));
+        gTitle.setTextColor(Color.WHITE);
+        gTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        gTitle.setTypeface(null, Typeface.BOLD);
+        gCol.addView(gTitle);
+        TextView gSub = new TextView(activity);
+        gSub.setText(ModLang.t(activity, "Kiểm tra máy, chọn việc muốn làm & giải thích dễ hiểu từng nút", "Live setup check, 1-tap starter workflows & plain-language glossary"));
+        gSub.setTextColor(Color.parseColor("#CBD5E1"));
+        gSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        gCol.addView(gSub);
+        guideCard.addView(gCol);
+
+        guideCard.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sheet.dismiss();
+                BeginnerGuideDialog.show(activity);
+            }
+        });
+        root.addView(guideCard);
+
+        // 2. Live Search bar
+        final EditText searchInput = new EditText(activity);
+        searchInput.setHint(ModLang.t(activity, "🔍 Tìm nhanh: web, git, sao lưu, giao diện, skill...", "🔍 Search tools: web, git, backup, theme, skill..."));
+        searchInput.setSingleLine(true);
+        searchInput.setTextColor(AgySheet.COLOR_TEXT);
+        searchInput.setHintTextColor(AgySheet.COLOR_MUTED);
+        searchInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        searchInput.setPadding(12 * dp, 9 * dp, 12 * dp, 9 * dp);
+        searchInput.setBackground(AgySheet.cardBg(activity, AgySheet.COLOR_CARD, AgySheet.COLOR_BORDER));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.bottomMargin = 8 * dp;
+        searchInput.setLayoutParams(slp);
+        root.addView(searchInput);
+
+        // 3. Category filter chips
+        final String[] catKeys = new String[]{CAT_BASIC, CAT_VIBE, CAT_UI, CAT_SYS, CAT_ALL};
+        final String[] catLabels = new String[]{
+                ModLang.t(activity, "Cơ bản", "Basic"),
+                "Vibe Code",
+                ModLang.t(activity, "Giao diện", "UI"),
+                ModLang.t(activity, "Hệ thống", "System"),
+                ModLang.t(activity, "Tất cả", "All")
+        };
+        final String[] activeCat = new String[]{
+                DesktopModePrefs.isModBeginnerMode(activity) ? CAT_BASIC : CAT_ALL
+        };
+
+        LinearLayout chipRow = new LinearLayout(activity);
+        chipRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams crlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        crlp.bottomMargin = 9 * dp;
+        chipRow.setLayoutParams(crlp);
+
+        final TextView[] chipViews = new TextView[catKeys.length];
+        for (int i = 0; i < catKeys.length; i++) {
+            TextView tv = new TextView(activity);
+            tv.setText(catLabels[i]);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            tv.setTypeface(null, Typeface.BOLD);
+            tv.setGravity(Gravity.CENTER);
+            tv.setPadding(6 * dp, 7 * dp, 6 * dp, 7 * dp);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < catKeys.length - 1) clp.rightMargin = 4 * dp;
+            tv.setLayoutParams(clp);
+            chipViews[i] = tv;
+            chipRow.addView(tv);
+        }
+        root.addView(chipRow);
+
+        // Build full tool catalog with plain-language descriptions
+        final List<ToolEntry> catalog = new ArrayList<>();
+        catalog.add(new ToolEntry("🚀", "#8B5CF6",
+                ModLang.t(activity, "Tạo dự án mới 1 chạm (Scaffolder)", "1-Tap Project Scaffolder"),
+                ModLang.t(activity, "Tạo sẵn khung Web HTML, React, Express, FastAPI — bấm là code ngay", "Create starter HTML, React, Express, or FastAPI project + git init"),
+                "New", CAT_VIBE, true, "new project tao du an scaffolder html react express fastapi",
+                new Runnable() { public void run() { VibeToolsDialog.showProjectScaffolder(activity); } }));
+        catalog.add(new ToolEntry("🖥", "#0EA5E9",
+                ModLang.t(activity, "Xem thử Web & Bắt lỗi Console", "Live Web Preview & Console"),
+                ModLang.t(activity, "Mở xem web localhost ngay trong app — có lỗi JS bấm 1 chạm gửi AI sửa", "Preview localhost web apps & 1-tap send JS errors to AI"),
+                "Web", CAT_VIBE, true, "web preview localhost xem thu console error js",
+                new Runnable() { public void run() { WebPreviewDialog.show(activity); } }));
+        catalog.add(new ToolEntry("⏪", "#22C55E",
+                ModLang.t(activity, "Lưu mốc & Quay lại (Git Checkpoint)", "Git Checkpoint & Rollback"),
+                ModLang.t(activity, "Lưu bản code đang chạy ngon; AI lỡ sửa hỏng chỉ cần bấm Rollback", "Save checkpoint, view diff, 1-tap rollback & push"),
+                "Git", CAT_VIBE, true, "git checkpoint rollback undo backup push commit diff",
+                new Runnable() { public void run() { VibeToolsDialog.showGitCheckpoint(activity); } }));
+        catalog.add(new ToolEntry("⚡", "#0EA5E9",
+                ModLang.t(activity, "Cài kỹ năng AI (Quick Skills)", "Quick Skills & Clean Junk"),
+                ModLang.t(activity, "Cài thêm kỹ năng Web, Python, Firebase, GitHub giúp AI thông minh hơn", "Install individual/category AI skills or clean unused ones"),
+                "17+", CAT_VIBE, true, "skill quick skills cai ky nang don rac junk",
+                new Runnable() { public void run() { SkillManagerDialog.show(activity); } }));
+        catalog.add(new ToolEntry("📦", "#10B981",
+                ModLang.t(activity, "Kho công cụ lập trình (pkg Store)", "Dev Package Store (pkg)"),
+                ModLang.t(activity, "Cài 1 chạm Node.js, Python, Git, Go, Rust, PHP không cần gõ lệnh", "1-tap install Node, Python, Git, Go, Rust, PHP, Clang, gh"),
+                "pkg", CAT_VIBE, true, "pkg store install node python git go rust php",
+                new Runnable() { public void run() { PkgStoreDialog.show(activity); } }));
+        catalog.add(new ToolEntry("🎨", "#EC4899",
+                ModLang.t(activity, "Tùy biến Giao diện (UI Studio)", "UI Studio (Themes & Layout)"),
+                ModLang.t(activity, "Đổi kiểu hiển thị, hình nền, cỡ chữ, kính mờ & nhập theme .zip", "Presets, Desktop width, wallpaper, font size, glass blur & .zip themes"),
+                "Studio", CAT_UI, true, "ui studio giao dien theme wallpaper hinh nen font blur",
+                new Runnable() { public void run() { UiStudioDialog.show(activity); } }));
+        catalog.add(new ToolEntry("📋", "#EC4899",
+                ModLang.t(activity, "Lịch sử Clipboard (Dán nhanh)", "Clipboard History (Last 12)"),
+                ModLang.t(activity, "Xem lại 12 đoạn chữ/code vừa copy — chạm 1 cái dán thẳng vào chat", "Tap any of your last 12 copies to insert straight into chat"),
+                "Clip", CAT_VIBE, true, "clipboard copy paste dan nhanh lich su",
+                new Runnable() { public void run() { activity.openClipboardHistory(); } }));
+        catalog.add(new ToolEntry("✎", "#F59E0B",
+                ModLang.t(activity, "Mẫu lệnh nhanh (Prompt Snippets)", "Prompt Snippets"),
+                ModLang.t(activity, "Lưu các câu lệnh bạn hay hỏi AI để chèn nhanh trong 1 chạm", "Save & 1-tap insert your favorite prompts into chat"),
+                "Fast", CAT_VIBE, true, "prompt snippets mau lenh nhanh chat",
+                new Runnable() { public void run() { PromptSnippetsDialog.show(activity); } }));
+        catalog.add(new ToolEntry("⬇", "#10B981",
+                ModLang.t(activity, "Sao lưu & Khôi phục dữ liệu", "Backup & Restore (.tar.gz)"),
+                ModLang.t(activity, "Tạo bản sao lưu toàn bộ dự án & cài đặt, hoặc khôi phục lại an toàn", "Create or restore compressed .tar.gz snapshots"),
+                ".tar.gz", CAT_SYS, true, "backup restore sao luu khoi phuc snapshot",
+                new Runnable() {
+                    public void run() {
+                        AgySheet.showActionList(activity,
+                                ModLang.t(activity, "Sao lưu & Khôi phục", "Backup & Restore"), null,
+                                new String[]{
+                                        ModLang.t(activity, "Tạo bản sao lưu mới (.tar.gz)", "Create Backup (.tar.gz)"),
+                                        ModLang.t(activity, "Khôi phục từ file đã lưu", "Restore from Snapshot")
+                                }, null,
+                                new AgySheet.OnIndexClick() {
+                                    public void onClick(int w) {
+                                        if (w == 0) showBackupOptions(activity);
+                                        else showRestorePicker(activity);
+                                    }
+                                });
+                    }
+                }));
+        catalog.add(new ToolEntry("★", "#0EA5E9",
+                ModLang.t(activity, "Cập nhật ứng dụng (OTA)", "GitHub Update (OTA)"),
+                ModLang.t(activity, "Kiểm tra bản Mod mới nhất, đọc thay đổi & tải cài ngay trong app", "Check latest release, view changelog & install in-app"),
+                "v" + BuildConfig.APP_VERSION_NAME, CAT_SYS, true, "ota update cap nhat version",
+                new Runnable() { public void run() { UpdateChecker.checkNow(activity, true); } }));
+
+        // Pro / Extended tools
+        catalog.add(new ToolEntry("🗝", "#F59E0B",
+                ModLang.t(activity, "Kho khóa API (.env Vault)", ".env & API Keys Vault"),
+                ModLang.t(activity, "Cất giữ các mã API (Gemini, OpenAI...) & bơm 1 chạm vào file .env", "Store API keys privately (chmod 600) & inject into .env"),
+                ".env", CAT_VIBE, false, "env vault api key secret gemini openai supabase",
+                new Runnable() { public void run() { VibeToolsDialog.showEnvVault(activity); } }));
+        catalog.add(new ToolEntry("⚡", "#06B6D4",
+                ModLang.t(activity, "Test API nhanh (Postman thu gọn)", "Mini API Tester"),
+                ModLang.t(activity, "Gửi thử GET/POST/PUT/DELETE, xem JSON đẹp & gửi AI phân tích lỗi", "Send GET/POST/PUT/DELETE requests & debug JSON with AI"),
+                "API", CAT_VIBE, false, "api tester postman get post json http",
+                new Runnable() { public void run() { ApiTesterDialog.showApiTester(activity); } }));
+        catalog.add(new ToolEntry(">_", "#22C55E",
+                ModLang.t(activity, "Cửa sổ lệnh nhanh (Quick Shell)", "Quick Shell (Mini Terminal)"),
+                ModLang.t(activity, "Chạy lệnh bash / git / pkg / rish ngay trong app không cần chuyển tab", "Run bash/git/pkg/rish commands directly in-app"),
+                "Bash", CAT_VIBE, false, "shell terminal bash lenh cmd",
+                new Runnable() { public void run() { QuickShellDialog.show(activity); } }));
+        catalog.add(new ToolEntry("📡", "#0EA5E9",
+                ModLang.t(activity, "Quét cổng Web (Port Radar & LAN)", "Port Radar & LAN Preview"),
+                ModLang.t(activity, "Xem server nào đang chạy, lấy link LAN mở trên PC hoặc tắt cổng kẹt", "Scan active localhost ports, copy LAN URL, or kill stuck port"),
+                "Ports", CAT_VIBE, false, "port radar lan localhost kill server",
+                new Runnable() { public void run() { PortRadarDialog.show(activity); } }));
+        catalog.add(new ToolEntry("🐞", "#EF4444",
+                ModLang.t(activity, "Bắt lỗi Crash Android (Logcat)", "Android Crash / Logcat Catcher"),
+                ModLang.t(activity, "Lấy báo cáo crash ứng dụng qua Shizuku & gửi thẳng cho AI sửa", "Capture FATAL EXCEPTION via Shizuku & send to AI"),
+                "Log", CAT_VIBE, false, "logcat crash android bug shizuku",
+                new Runnable() { public void run() { ApiTesterDialog.showLogcatCatcher(activity); } }));
+        catalog.add(new ToolEntry("📄", "#38BDF8",
+                ModLang.t(activity, "Xuất chat (.md) & Luật AI (AGENTS.md)", "Export Chat & Global Rules"),
+                ModLang.t(activity, "Lưu cuộc trò chuyện ra file Markdown hoặc đặt luật chung cho AI", "Export chat to .md or edit global AGENTS.md rules"),
+                "Docs", CAT_VIBE, false, "export markdown agents rules luat ai",
                 new Runnable() {
                     public void run() {
                         AgySheet.showActionList(activity,
@@ -119,8 +288,7 @@ public final class ModToolsDialog {
                                 new String[]{
                                         ModLang.t(activity, "Xuất hội thoại hiện tại ra .md", "Export Current Chat to .md"),
                                         ModLang.t(activity, "Chỉnh sửa Luật Toàn cục (AGENTS.md)", "Edit Global Rules (AGENTS.md)")
-                                },
-                                null,
+                                }, null,
                                 new AgySheet.OnIndexClick() {
                                     public void onClick(int w) {
                                         if (w == 0) activity.exportCurrentChatMarkdown();
@@ -128,49 +296,35 @@ public final class ModToolsDialog {
                                     }
                                 });
                     }
-                });
-        addToolCard(activity, list, dp, sheet, "🔐", "#EC4899",
-                ModLang.t(activity, "Khóa SSH (ed25519)", "SSH Key Manager (ed25519)"),
-                ModLang.t(activity, "Tạo & Copy Public Key để dán lên GitHub/GitLab", "Generate & copy ed25519 Public Key for GitHub"), "SSH",
-                new Runnable() { public void run() { DevToolsDialog.showSshKeyManager(activity); } });
-        addToolCard(activity, list, dp, sheet, "⚡", "#0EA5E9",
-                "Quick Skills & Clean Junk",
-                "Individual/category skills, custom URL, or clean junk", "17+",
-                new Runnable() { public void run() { SkillManagerDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "🔌", "#8B5CF6",
+                }));
+        catalog.add(new ToolEntry("🔌", "#8B5CF6",
                 "MCP Server Quick Manager",
-                "Enable/disable Filesystem, GitHub, Context7, SQLite MCP", "MCP",
-                new Runnable() { public void run() { McpManagerDialog.show(activity); } });
+                ModLang.t(activity, "Bật/tắt nhanh kết nối MCP (Filesystem, GitHub, Context7, SQLite)", "Toggle Filesystem, GitHub, Context7, SQLite MCP servers"),
+                "MCP", CAT_VIBE, false, "mcp server plugin github sqlite context7",
+                new Runnable() { public void run() { McpManagerDialog.show(activity); } }));
+        catalog.add(new ToolEntry("🔐", "#EC4899",
+                ModLang.t(activity, "Khóa SSH (ed25519)", "SSH Key Manager (ed25519)"),
+                ModLang.t(activity, "Tạo & Copy khóa SSH công khai để kết nối GitHub/GitLab", "Generate & copy ed25519 Public Key for GitHub"),
+                "SSH", CAT_VIBE, false, "ssh key ed25519 github gitlab",
+                new Runnable() { public void run() { DevToolsDialog.showSshKeyManager(activity); } }));
         if (hasGitHubSkill) {
-            addToolCard(activity, list, dp, sheet, "🔑", "#22C55E",
+            catalog.add(new ToolEntry("🔑", "#22C55E",
                     "GitHub Access Token",
-                    "Store $GITHUB_TOKEN for projects & GitHub skills", "PAT",
-                    new Runnable() { public void run() { DeviceInfoDialog.showGitHubTokenSheet(activity); } });
+                    ModLang.t(activity, "Lưu $GITHUB_TOKEN dùng chung cho dự án & skill GitHub", "Store $GITHUB_TOKEN for projects & GitHub skills"),
+                    "PAT", CAT_VIBE, false, "github token pat",
+                    new Runnable() { public void run() { DeviceInfoDialog.showGitHubTokenSheet(activity); } }));
         }
-        addToolCard(activity, list, dp, sheet, "↻", "#6366F1",
+        catalog.add(new ToolEntry("↻", "#6366F1",
                 "Git Sync Skills & Rules",
-                "1-tap Push / Pull skills, rules & AGENTS.md", "Git",
-                new Runnable() { public void run() { showGitSyncSheet(activity); } });
+                ModLang.t(activity, "Đồng bộ 1 chạm các Skill & Luật AI lên kho Git riêng", "1-tap Push / Pull skills, rules & AGENTS.md"),
+                "Sync", CAT_VIBE, false, "git sync skills rules",
+                new Runnable() { public void run() { showGitSyncSheet(activity); } }));
 
-        addSectionHeader(activity, list, dp, "BACKUP & DATA");
-        addToolCard(activity, list, dp, sheet, "⬇", "#10B981",
-                "Backup Projects & Config",
-                "Compressed .tar.gz snapshot (optional chat history)", ".tar.gz",
-                new Runnable() { public void run() { showBackupOptions(activity); } });
-        addToolCard(activity, list, dp, sheet, "⬆", "#14B8A6",
-                "Restore Backup Snapshot",
-                "Pick snapshot from Documents & auto-fix sandbox paths", "Pick",
-                new Runnable() { public void run() { showRestorePicker(activity); } });
-
-        addSectionHeader(activity, list, dp, "DISPLAY, POWER & SHIZUKU");
-        addToolCard(activity, list, dp, sheet, "🎨", "#EC4899",
-                "UI Studio (Tùy biến Giao diện)",
-                "Presets, độ rộng Desktop, mật độ, kính mờ, bo góc & màu nhấn", "Studio",
-                new Runnable() { public void run() { UiStudioDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "⊞", "#8B5CF6",
-                "Desktop Mode Layout",
-                "Switch between Optimized (860px) and Original classic",
-                desktopModded ? "Modded" : "Classic",
+        // UI & Display
+        catalog.add(new ToolEntry("⊞", "#8B5CF6",
+                ModLang.t(activity, "Bố cục Desktop (Mod ↔ Gốc)", "Desktop Mode Layout"),
+                ModLang.t(activity, "Chuyển qua lại giữa giao diện Desktop tối ưu (860px) và bản gốc", "Switch between Optimized (860px) and Original classic"),
+                desktopModded ? "Modded" : "Classic", CAT_UI, false, "desktop layout modded classic",
                 new Runnable() {
                     public void run() {
                         boolean next = !DesktopModePrefs.isDesktopLayoutModded(activity);
@@ -179,67 +333,140 @@ public final class ModToolsDialog {
                                 "Desktop Layout: " + (next ? "Optimized (Modded)" : "Original (Classic)"),
                                 Toast.LENGTH_SHORT).show();
                     }
-                });
-        addToolCard(activity, list, dp, sheet, "🔍", "#A855F7",
-                "UI Scale / Zoom",
-                "Adjust text & layout zoom independently of Desktop Mode", uiScale + "%",
-                new Runnable() { public void run() { showUiScalePicker(activity); } });
-        addToolCard(activity, list, dp, sheet, "☀", "#F59E0B",
-                "Keep Screen On & Battery",
-                "Prevent sleep during AI runs & HyperOS battery settings",
-                keepOn ? "ON" : "OFF",
-                new Runnable() { public void run() { showPowerAndBatterySheet(activity); } });
-        addToolCard(activity, list, dp, sheet, "⌘", "#EC4899",
-                "Connect Shizuku (ADB)",
-                "Check rish uid=2000 authorization or launch Shizuku", "ADB",
-                new Runnable() { public void run() { DeviceInfoDialog.showShizukuConnector(activity); } });
-
-        addSectionHeader(activity, list, dp, "SYSTEM, CORE & OTA");
-        boolean appLock = DesktopModePrefs.isAppLockEnabled(activity);
-        addToolCard(activity, list, dp, sheet, "🔒", "#EF4444",
-                "App Lock (Vân tay / PIN)",
-                "Protect projects, GitHub Token & Shizuku on launch",
-                appLock ? "ON" : "OFF",
-                new Runnable() {
-                    public void run() {
-                        activity.setAppLockEnabled(!DesktopModePrefs.isAppLockEnabled(activity));
-                    }
-                });
-        addToolCard(activity, list, dp, sheet, "⚙", "#14B8A6",
-                "Background Daemon (agy-daemon)",
-                "Manage scheduled background tasks, logs & status", "Tasks",
-                new Runnable() { public void run() { DaemonManagerDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "ℹ", "#38BDF8",
-                "Device Info & System Health",
-                "Hardware, RAM, storage, Core status & temp cleanup", "Info",
-                new Runnable() { public void run() { DeviceInfoDialog.show(activity); } });
-        addToolCard(activity, list, dp, sheet, "🌐", "#22C55E",
-                "Proxy & Custom Env Vars",
-                "Configure HTTP_PROXY / HTTPS_PROXY in profile.d", "Env",
-                new Runnable() { public void run() { showProxyEnvSheet(activity); } });
-        addToolCard(activity, list, dp, sheet, "⟳", "#FB923C",
-                "Restart Core (language_server)",
-                "Cleanly restart local core server & reconnect", "Core",
-                new Runnable() { public void run() { restartCore(activity); } });
-        addToolCard(activity, list, dp, sheet, "≡", "#94A3B8",
-                "Core Logs, Health & Cache",
-                "Inspect core.log, clean temp files, or clear WebView cache", "Logs",
-                new Runnable() { public void run() { showLogsOrCacheMenu(activity); } });
-        addToolCard(activity, list, dp, sheet, "🌐", "#8B5CF6",
+                }));
+        catalog.add(new ToolEntry("🔍", "#A855F7",
+                ModLang.t(activity, "Phóng to / Thu nhỏ (UI Scale)", "UI Scale / Zoom"),
+                ModLang.t(activity, "Chỉnh kích thước chữ & giao diện dễ đọc hơn", "Adjust text & layout zoom"),
+                uiScale + "%", CAT_UI, false, "scale zoom phong to thu nho chu",
+                new Runnable() { public void run() { showUiScalePicker(activity); } }));
+        catalog.add(new ToolEntry("🌐", "#8B5CF6",
                 ModLang.t(activity, "Ngôn ngữ giao diện Mod", "Mod UI Language"),
-                ModLang.t(activity, "Chuyển đổi Auto / Tiếng Việt / English cho Bottom Sheet", "Switch Auto / Vietnamese / English for Mod Sheets"),
-                ModLang.label(activity),
-                new Runnable() { public void run() { ModLang.showPicker(activity); } });
-        addToolCard(activity, list, dp, sheet, "🩺", "#14B8A6",
-                ModLang.t(activity, "Xuất gói chẩn đoán (.zip)", "Export Diagnostics (.zip)"),
-                ModLang.t(activity, "Đóng gói core.log (đã ẩn token) + thông số máy để báo lỗi", "Bundle sanitized core.log & device info into .zip"), ".zip",
-                new Runnable() { public void run() { DevToolsDialog.exportDiagnosticsZip(activity); } });
-        addToolCard(activity, list, dp, sheet, "★", "#0EA5E9",
-                "GitHub Update (OTA)",
-                "Markdown changelog & in-app APK download/install",
-                "v" + BuildConfig.APP_VERSION_NAME,
-                new Runnable() { public void run() { UpdateChecker.checkNow(activity, true); } });
+                ModLang.t(activity, "Đổi Tiếng Việt / English / Tự động cho các bảng Mod", "Switch Auto / Vietnamese / English for Mod Sheets"),
+                ModLang.label(activity), CAT_UI, false, "language ngon ngu vietnamese english",
+                new Runnable() { public void run() { ModLang.showPicker(activity); } }));
+        catalog.add(new ToolEntry("☀", "#F59E0B",
+                ModLang.t(activity, "Giữ sáng màn hình & Pin", "Keep Screen On & Battery"),
+                ModLang.t(activity, "Chống tắt màn hình khi AI đang chạy tác vụ dài", "Prevent sleep during AI runs & battery settings"),
+                keepOn ? "ON" : "OFF", CAT_UI, false, "screen on battery pin giu sang",
+                new Runnable() { public void run() { showPowerAndBatterySheet(activity); } }));
 
+        // System
+        catalog.add(new ToolEntry("⌘", "#EC4899",
+                ModLang.t(activity, "Kết nối Shizuku (ADB)", "Connect Shizuku (ADB)"),
+                ModLang.t(activity, "Kiểm tra quyền ADB không cần root hoặc mở app Shizuku", "Check rish uid=2000 authorization or launch Shizuku"),
+                "ADB", CAT_SYS, false, "shizuku adb rish quyen",
+                new Runnable() { public void run() { DeviceInfoDialog.showShizukuConnector(activity); } }));
+        catalog.add(new ToolEntry("🔒", "#EF4444",
+                ModLang.t(activity, "Khóa ứng dụng (Vân tay / PIN)", "App Lock (Biometric / PIN)"),
+                ModLang.t(activity, "Bảo vệ dự án & mã khóa khi mở ứng dụng", "Protect projects & tokens on launch"),
+                appLock ? "ON" : "OFF", CAT_SYS, false, "lock khoa van tay pin bao mat",
+                new Runnable() { public void run() { activity.setAppLockEnabled(!DesktopModePrefs.isAppLockEnabled(activity)); } }));
+        catalog.add(new ToolEntry("ℹ", "#38BDF8",
+                ModLang.t(activity, "Thông tin thiết bị & Sức khỏe máy", "Device Info & System Health"),
+                ModLang.t(activity, "Xem CPU, RAM, bộ nhớ trống, cổng Core & dọn file tạm", "Hardware, RAM, storage, Core status & temp cleanup"),
+                "Info", CAT_SYS, false, "device info thong tin may ram cpu storage",
+                new Runnable() { public void run() { DeviceInfoDialog.show(activity); } }));
+        catalog.add(new ToolEntry("⚙", "#14B8A6",
+                ModLang.t(activity, "Tác vụ nền (agy-daemon)", "Background Daemon (agy-daemon)"),
+                ModLang.t(activity, "Quản lý lịch chạy tự động, xem log & bật/tắt tác vụ nền", "Manage scheduled background tasks, logs & status"),
+                "Tasks", CAT_SYS, false, "daemon background task tac vu nen",
+                new Runnable() { public void run() { DaemonManagerDialog.show(activity); } }));
+        catalog.add(new ToolEntry("🌐", "#22C55E",
+                "Proxy & Custom Env Vars",
+                ModLang.t(activity, "Cài đặt HTTP_PROXY / biến môi trường tùy chỉnh", "Configure HTTP_PROXY / HTTPS_PROXY in profile.d"),
+                "Env", CAT_SYS, false, "proxy env bien moi truong",
+                new Runnable() { public void run() { showProxyEnvSheet(activity); } }));
+        catalog.add(new ToolEntry("⟳", "#FB923C",
+                ModLang.t(activity, "Khởi động lại Lõi (Restart Core)", "Restart Core (language_server)"),
+                ModLang.t(activity, "Dùng khi app bị đơ hoặc mất kết nối server cục bộ", "Cleanly restart local core server & reconnect"),
+                "Core", CAT_SYS, false, "restart core khoi dong lai server",
+                new Runnable() { public void run() { restartCore(activity); } }));
+        catalog.add(new ToolEntry("≡", "#94A3B8",
+                ModLang.t(activity, "Nhật ký Core & Xóa bộ nhớ đệm", "Core Logs & Clear Cache"),
+                ModLang.t(activity, "Xem file core.log hoặc làm mới bộ nhớ đệm WebView", "Inspect core.log or clear WebView cache"),
+                "Logs", CAT_SYS, false, "log cache xoa bo nho dem",
+                new Runnable() { public void run() { showLogsOrCacheMenu(activity); } }));
+        catalog.add(new ToolEntry("🩺", "#14B8A6",
+                ModLang.t(activity, "Xuất gói chẩn đoán (.zip)", "Export Diagnostics (.zip)"),
+                ModLang.t(activity, "Đóng gói log (đã ẩn mã bí mật) để gửi báo lỗi nhanh", "Bundle sanitized core.log & device info into .zip"),
+                ".zip", CAT_SYS, false, "diagnostics chan doan zip bug report",
+                new Runnable() { public void run() { DevToolsDialog.exportDiagnosticsZip(activity); } }));
+
+        final LinearLayout listContainer = new LinearLayout(activity);
+        listContainer.setOrientation(LinearLayout.VERTICAL);
+        root.addView(listContainer);
+
+        final Runnable renderList = new Runnable() {
+            @Override
+            public void run() {
+                // Style filter chips
+                for (int i = 0; i < catKeys.length; i++) {
+                    boolean sel = catKeys[i].equals(activeCat[0]);
+                    chipViews[i].setTextColor(sel ? Color.WHITE : AgySheet.COLOR_MUTED);
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(sel ? AgySheet.COLOR_PRIMARY_BTN : AgySheet.COLOR_CARD);
+                    bg.setCornerRadius(9 * dp);
+                    bg.setStroke(dp, sel ? AgySheet.COLOR_ACCENT : AgySheet.COLOR_BORDER);
+                    chipViews[i].setBackground(bg);
+                }
+
+                listContainer.removeAllViews();
+                String q = searchInput.getText().toString().trim().toLowerCase();
+                int shown = 0;
+                for (ToolEntry e : catalog) {
+                    boolean matchCat;
+                    if (!q.isEmpty()) {
+                        matchCat = e.title.toLowerCase().contains(q)
+                                || e.desc.toLowerCase().contains(q)
+                                || e.keywords.contains(q);
+                    } else if (CAT_ALL.equals(activeCat[0])) {
+                        matchCat = true;
+                    } else if (CAT_BASIC.equals(activeCat[0])) {
+                        matchCat = e.basic;
+                    } else {
+                        matchCat = activeCat[0].equals(e.cat);
+                    }
+                    if (matchCat) {
+                        addToolCard(activity, listContainer, dp, sheet,
+                                e.icon, e.color, e.title, e.desc, e.badge, e.action);
+                        shown++;
+                    }
+                }
+                if (shown == 0) {
+                    TextView empty = new TextView(activity);
+                    empty.setText(ModLang.t(activity, "Không tìm thấy công cụ nào phù hợp.", "No matching tools found."));
+                    empty.setTextColor(AgySheet.COLOR_MUTED);
+                    empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                    empty.setGravity(Gravity.CENTER);
+                    empty.setPadding(12 * dp, 18 * dp, 12 * dp, 18 * dp);
+                    listContainer.addView(empty);
+                }
+            }
+        };
+
+        for (int i = 0; i < catKeys.length; i++) {
+            final int idx = i;
+            chipViews[i].setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    activeCat[0] = catKeys[idx];
+                    if (CAT_BASIC.equals(catKeys[idx])) {
+                        DesktopModePrefs.setModBeginnerMode(activity, true);
+                    } else if (CAT_ALL.equals(catKeys[idx])) {
+                        DesktopModePrefs.setModBeginnerMode(activity, false);
+                    }
+                    renderList.run();
+                }
+            });
+        }
+
+        searchInput.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) { renderList.run(); }
+            public void afterTextChanged(Editable s) {}
+        });
+
+        renderList.run();
         sheet.show();
     }
 

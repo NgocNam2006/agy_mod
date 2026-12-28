@@ -114,6 +114,43 @@ public final class ApiTesterDialog {
         urlInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         body.addView(urlInput);
 
+        // Quick URL presets for beginners
+        LinearLayout uRow = new LinearLayout(activity);
+        uRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams urlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        urlp.bottomMargin = 8 * d;
+        uRow.setLayoutParams(urlp);
+        String[] uLabels = new String[]{":3000/api", ":8000/api", ModLang.t(activity, "Test mẫu JSON", "Sample JSON")};
+        final String[] uUrls = new String[]{
+                "http://127.0.0.1:3000/api/health",
+                "http://127.0.0.1:8000/api/health",
+                "https://jsonplaceholder.typicode.com/todos/1"
+        };
+        for (int i = 0; i < uLabels.length; i++) {
+            final String targetUrl = uUrls[i];
+            TextView uc = new TextView(activity);
+            uc.setText(uLabels[i]);
+            uc.setTextColor(AgySheet.COLOR_ACCENT);
+            uc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            uc.setTypeface(null, Typeface.BOLD);
+            uc.setGravity(Gravity.CENTER);
+            uc.setPadding(6 * d, 6 * d, 6 * d, 6 * d);
+            uc.setBackground(AgySheet.cardBg(activity, AgySheet.COLOR_CARD, AgySheet.COLOR_BORDER));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < uLabels.length - 1) clp.rightMargin = 5 * d;
+            uc.setLayoutParams(clp);
+            uc.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    urlInput.setText(targetUrl);
+                    lastApiUrl = targetUrl;
+                }
+            });
+            uRow.addView(uc);
+        }
+        body.addView(uRow);
+
         final EditText authInput = makeField(activity, d, "Authorization (optional, e.g. Bearer ...)", "", false);
         body.addView(authInput);
 
