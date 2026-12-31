@@ -288,6 +288,7 @@ public class MainActivity extends Activity
         if (activeActivity == this) {
             activeActivity = null;
         }
+        DevServerHubDialog.stopActiveServer();
         AppLifecycle.destroy(handler);
         if (androidBridge != null) {
             androidBridge.setActivity(null);
@@ -587,6 +588,30 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { BeginnerGuideDialog.show(MainActivity.this); } });
     }
 
+    public void openFileExplorer() {
+        runOnUiThread(new Runnable() { public void run() { FileExplorerDialog.showFileExplorer(MainActivity.this); } });
+    }
+
+    public void openDevServerHub() {
+        runOnUiThread(new Runnable() { public void run() { DevServerHubDialog.showDevServerHub(MainActivity.this); } });
+    }
+
+    public void openProjectContext() {
+        runOnUiThread(new Runnable() { public void run() { FileExplorerDialog.showProjectContextGenerator(MainActivity.this); } });
+    }
+
+    public void openScratchpad() {
+        runOnUiThread(new Runnable() { public void run() { FileExplorerDialog.showScratchpad(MainActivity.this); } });
+    }
+
+    public void openApkInstaller() {
+        runOnUiThread(new Runnable() { public void run() { DevServerHubDialog.showApkInstaller(MainActivity.this); } });
+    }
+
+    public void openSafeMode() {
+        runOnUiThread(new Runnable() { public void run() { DevServerHubDialog.showSafeModeDialog(MainActivity.this); } });
+    }
+
     public void setQuickDotEnabled(final boolean enabled) {
         DesktopModePrefs.setQuickDotEnabled(this, enabled);
         if (webViewHost != null && webViewHost.getWebView() != null) {
@@ -607,24 +632,24 @@ public class MainActivity extends Activity
                         ModLang.t(MainActivity.this, "Menu nhanh (Quick Dot)", "Quick Assistive Menu"),
                         "Antigravity Mod v" + com.agy.BuildConfig.APP_VERSION_NAME,
                         new String[]{
+                                ModLang.t(MainActivity.this, "Trình quản lý File & Sửa Code", "Mini File Explorer & Editor"),
+                                ModLang.t(MainActivity.this, "Dev Server Hub (Chạy Web 1 chạm)", "Dev Server Hub (1-Tap Run)"),
                                 ModLang.t(MainActivity.this, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console"),
                                 ModLang.t(MainActivity.this, "Lịch sử Clipboard (12 mục)", "Clipboard History"),
                                 ModLang.t(MainActivity.this, "Git Checkpoint & Rollback", "Git Checkpoint & Rollback"),
-                                ModLang.t(MainActivity.this, "Prompt Snippets (Chèn nhanh)", "Prompt Snippets"),
-                                ModLang.t(MainActivity.this, "Quick Shell (Mini Terminal)", "Quick Shell"),
-                                ModLang.t(MainActivity.this, "Port Radar (Localhost & LAN)", "Port Radar (Localhost)"),
+                                ModLang.t(MainActivity.this, "Sổ nháp nhanh (Scratchpad)", "Quick Scratchpad"),
                                 ModLang.t(MainActivity.this, "Mở toàn bộ Mod Tools", "Open All Mod Tools")
                         },
                         null,
                         new AgySheet.OnIndexClick() {
                             @Override
                             public void onClick(int which) {
-                                if (which == 0) WebPreviewDialog.show(MainActivity.this);
-                                else if (which == 1) ApiTesterDialog.showClipboardHistory(MainActivity.this, clipboardHistory);
-                                else if (which == 2) VibeToolsDialog.showGitCheckpoint(MainActivity.this);
-                                else if (which == 3) PromptSnippetsDialog.show(MainActivity.this);
-                                else if (which == 4) QuickShellDialog.show(MainActivity.this);
-                                else if (which == 5) PortRadarDialog.show(MainActivity.this);
+                                if (which == 0) FileExplorerDialog.showFileExplorer(MainActivity.this);
+                                else if (which == 1) DevServerHubDialog.showDevServerHub(MainActivity.this);
+                                else if (which == 2) WebPreviewDialog.show(MainActivity.this);
+                                else if (which == 3) ApiTesterDialog.showClipboardHistory(MainActivity.this, clipboardHistory);
+                                else if (which == 4) VibeToolsDialog.showGitCheckpoint(MainActivity.this);
+                                else if (which == 5) FileExplorerDialog.showScratchpad(MainActivity.this);
                                 else ModToolsDialog.show(MainActivity.this);
                             }
                         });

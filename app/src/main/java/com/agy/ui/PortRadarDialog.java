@@ -4,7 +4,14 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.agy.BuildConfig;
@@ -84,11 +91,14 @@ public final class PortRadarDialog {
         String[] titles = isCore
                 ? new String[]{
                         ModLang.t(activity, "Copy Local URL", "Copy Local URL"),
-                        ModLang.t(activity, "Copy LAN URL", "Copy LAN URL")
+                        ModLang.t(activity, "Copy LAN URL", "Copy LAN URL"),
+                        ModLang.t(activity, "Hiện mã QR chia sẻ LAN", "Show LAN QR Code")
                 }
                 : new String[]{
-                        ModLang.t(activity, "Mở xem trước (Trình duyệt)", "Open Preview in Browser"),
+                        ModLang.t(activity, "Mở xem trước trong app (Live Web Preview)", "Open in Live Web Preview"),
+                        ModLang.t(activity, "Hiện mã QR chia sẻ LAN (quét trên máy khác)", "Show LAN QR Code (Scan on PC/Phone)"),
                         ModLang.t(activity, "Copy URL mạng LAN (xem trên PC)", "Copy LAN URL (View on PC)"),
+                        ModLang.t(activity, "Mở bằng Trình duyệt ngoài", "Open in External Browser"),
                         ModLang.t(activity, "Đóng cổng (Kill Process)", "Kill Process on Port " + port)
                 };
 
@@ -96,8 +106,16 @@ public final class PortRadarDialog {
             @Override
             public void onClick(int which) {
                 if (isCore) {
-                    copyText(activity, which == 0 ? localUrl : lanUrl);
+                    if (which == 0) copyText(activity, localUrl);
+                    else if (which == 1) copyText(activity, lanUrl);
+                    else showQrSheet(activity, lanUrl);
                 } else if (which == 0) {
+                    WebPreviewDialog.show(activity, localUrl);
+                } else if (which == 1) {
+                    showQrSheet(activity, lanUrl);
+                } else if (which == 2) {
+                    copyText(activity, lanUrl);
+                } else if (which == 3) {
                     try {
                         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(localUrl));
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -105,13 +123,45 @@ public final class PortRadarDialog {
                     } catch (Exception e) {
                         Toast.makeText(activity, e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
-                } else if (which == 1) {
-                    copyText(activity, lanUrl);
-                } else if (which == 2) {
+                } else if (which == 4) {
                     killPort(activity, port);
                 }
             }
         });
+    }
+
+    private static void showQrSheet(final MainActivity activity, final String url) {
+        if (activity == null || activity.isFinishing()) return;
+        AgySheet sheet = AgySheet.create(activity,
+                ModLang.t(activity, "Mã QR chia sẻ LAN", "LAN Share QR Code"),
+                ModLang.t(activity, "Quét bằng camera máy tính / điện thoại cùng Wi-Fi", "Scan with another device on the same Wi-Fi"));
+        int d = sheet.dp(1);
+        Bitmap bmp = MiniQrEncoder.encodeToBitmap(url, 220 * d);
+        if (bmp != null) {
+            ImageView iv = new ImageView(activity);
+            iv.setImageBitmap(bmp);
+            iv.setAdjustViewBounds(true);
+            iv.setBackgroundColor(Color.WHITE);
+            iv.setPadding(8 * d, 8 * d, 8 * d, 8 * d);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(220 * d, 220 * d);
+            lp.gravity = Gravity.CENTER_HORIZONTAL;
+            lp.bottomMargin = 10 * d;
+            iv.setLayoutParams(lp);
+            sheet.body().addView(iv);
+        }
+        TextView tv = new TextView(activity);
+        tv.setText(url);
+        tv.setTextColor(AgySheet.COLOR_ACCENT);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(8 * d, 4 * d, 8 * d, 4 * d);
+        sheet.body().addView(tv);
+
+        sheet.addPrimaryButton(activity, "Copy URL", new Runnable() {
+            @Override
+            public void run() { copyText(activity, url); }
+        });
+        sheet.show();
     }
 
     private static void killPort(final MainActivity activity, final int port) {

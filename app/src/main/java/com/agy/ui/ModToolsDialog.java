@@ -185,6 +185,26 @@ public final class ModToolsDialog {
 
         // Build full tool catalog with plain-language descriptions
         final List<ToolEntry> catalog = new ArrayList<>();
+        catalog.add(new ToolEntry("📁", "#38BDF8",
+                ModLang.t(activity, "Quản lý File & Sửa Code nhanh", "Mini File Explorer & Editor"),
+                ModLang.t(activity, "Duyệt thư mục dự án, sửa nhanh file code & bấm 1 chạm hỏi AI", "Browse project files, quick edit & 1-tap Ask AI"),
+                "Files", CAT_VIBE, true, "file explorer editor code sua file thu muc",
+                new Runnable() { public void run() { FileExplorerDialog.showFileExplorer(activity); } }));
+        catalog.add(new ToolEntry("▶", "#10B981",
+                ModLang.t(activity, "Chạy Web Server 1 chạm (Dev Hub)", "Dev Server Hub (1-Tap Runner)"),
+                ModLang.t(activity, "Tự nhận diện HTML/Node/Vite/FastAPI, bật nền & mở Preview ngay", "Auto-detect & start HTML/Node/Vite/FastAPI server + live logs"),
+                "Run", CAT_VIBE, true, "dev server hub start stop run web preview",
+                new Runnable() { public void run() { DevServerHubDialog.showDevServerHub(activity); } }));
+        catalog.add(new ToolEntry("🧠", "#A855F7",
+                ModLang.t(activity, "Quét ngữ cảnh dự án (Tiết kiệm Quota)", "Smart Project Context (Quota Saver)"),
+                ModLang.t(activity, "Gom cây thư mục & cấu hình thành 1 prompt gọn cho AI hiểu ngay", "Summarize project tree & config into 1 compact prompt"),
+                "Quota", CAT_VIBE, true, "context quota tiet kiem tom tat du an tree",
+                new Runnable() { public void run() { FileExplorerDialog.showProjectContextGenerator(activity); } }));
+        catalog.add(new ToolEntry("📝", "#F59E0B",
+                ModLang.t(activity, "Sổ nháp nhanh (Scratchpad)", "Quick Scratchpad"),
+                ModLang.t(activity, "Ghi nhanh ý tưởng, lỗi cần sửa & đẩy thẳng vào ô chat", "Jot down ideas/bugs locally & push to chat in 1 tap"),
+                "Note", CAT_VIBE, true, "scratchpad note so nhap ghi chu",
+                new Runnable() { public void run() { FileExplorerDialog.showScratchpad(activity); } }));
         catalog.add(new ToolEntry("🚀", "#8B5CF6",
                 ModLang.t(activity, "Tạo dự án mới 1 chạm (Scaffolder)", "1-Tap Project Scaffolder"),
                 ModLang.t(activity, "Tạo sẵn khung Web HTML, React, Express, FastAPI — bấm là code ngay", "Create starter HTML, React, Express, or FastAPI project + git init"),
@@ -386,6 +406,16 @@ public final class ModToolsDialog {
                 ModLang.t(activity, "Xem file core.log hoặc làm mới bộ nhớ đệm WebView", "Inspect core.log or clear WebView cache"),
                 "Logs", CAT_SYS, false, "log cache xoa bo nho dem",
                 new Runnable() { public void run() { showLogsOrCacheMenu(activity); } }));
+        catalog.add(new ToolEntry("📦", "#22C55E",
+                ModLang.t(activity, "Cài nhanh APK (Shizuku pm install)", "APK Quick Installer (Shizuku)"),
+                ModLang.t(activity, "Quét file .apk trong Download/Documents & cài 1 chạm qua Shizuku", "Scan .apk files & 1-tap install via Shizuku rish"),
+                "APK", CAT_SYS, false, "apk install cai dat shizuku pm",
+                new Runnable() { public void run() { DevServerHubDialog.showApkInstaller(activity); } }));
+        catalog.add(new ToolEntry("🛡", "#EF4444",
+                ModLang.t(activity, "Chế độ An toàn (Safe Mode / Auto-Heal)", "Safe Mode / Auto-Heal"),
+                ModLang.t(activity, "Phục hồi giao diện lỗi, xóa cache & khởi động lại Core (không mất dữ liệu)", "Reset UI customizer, clear cache & restart Core safely"),
+                "Heal", CAT_SYS, true, "safe mode auto heal phuc hoi sua loi treo",
+                new Runnable() { public void run() { DevServerHubDialog.showSafeModeDialog(activity); } }));
         catalog.add(new ToolEntry("🩺", "#14B8A6",
                 ModLang.t(activity, "Xuất gói chẩn đoán (.zip)", "Export Diagnostics (.zip)"),
                 ModLang.t(activity, "Đóng gói log (đã ẩn mã bí mật) để gửi báo lỗi nhanh", "Bundle sanitized core.log & device info into .zip"),

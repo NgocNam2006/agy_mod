@@ -321,10 +321,12 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Hướng dẫn 4 bước cho Người mới (Beginner Quick-Start Guide):** tự kiểm tra trạng thái công cụ trên máy (`Git`, `Python`, `Node`, số `Skill`, `Shizuku`), gợi ý 3 tác vụ phổ biến nhất (*Tạo dự án mới*, *Xem thử Web*, *Lưu mốc & Quay lại*) và kèm **Từ điển giải thích dễ hiểu** cho từng tính năng Mod
-            - **Chế độ Cơ bản ↔ Đầy đủ (Pro) ngay trong `Hệ thống → Mod app` & `Mod Tools`:** mặc định hiển thị gọn ~10 công cụ thiết yếu nhất với tiêu đề & mô tả tiếng Việt đời thường, ẩn bớt công cụ chuyên sâu để người mới không bị ngợp (chuyển sang **Đầy đủ / Pro** chỉ với 1 chạm)
-            - **Ô Tìm kiếm nhanh & Bộ lọc theo nhóm:** tìm ngay bất kỳ tính năng nào (*web*, *git*, *sao lưu*, *giao diện*, *skill*, *api*...) kèm các thẻ lọc `Cơ bản`, `Vibe Code`, `Giao diện`, `Hệ thống`, `Tất cả`
-            - **Nút mẫu 1 chạm (Quick Presets) trong công cụ:** thêm chip điền nhanh tên biến (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `DATABASE_URL`) trong **`.env` Vault** và chip URL mẫu (`:3000/api`, `:8000/api`, *Test mẫu JSON*) trong **Mini API Tester**
-            - **Bao gồm trọn bộ Vibe Coding & Dev Suite v3.8:** Live Web Preview + Console Catcher, Git Checkpoint & 1-Tap Rollback, Project Scaffolder, `.env` Vault, Mini API Tester, Android Crash/Logcat Catcher & Clipboard History
-            - **Daily Auto-Build:** tự động kiểm tra bản Core ARM64 mới từ Google mỗi ngày và phát hành thẳng khi toàn bộ 3 lớp test pass 100%
+            - **Mini File Explorer & Sửa Code nhanh:** duyệt cây thư mục dự án (`Documents/` & `scratch/`), tạo file mới, xem/sửa nhanh file code trong HyperOS Bottom Sheet và bấm 1 chạm **Hỏi AI về file này**
+            - **Dev Server Hub (Chạy Web Server 1 chạm):** tự động nhận diện loại dự án (`HTML`, `Node.js`, `Vite/React`, `Python FastAPI`), bật/dừng server nền kèm xem live log và mở **Live Web Preview** ngay trong cùng màn hình
+            - **Smart Project Context (Tiết kiệm Quota AI):** gom cây thư mục + `package.json` / `requirements.txt` / `README.md` thành 1 đoạn tóm tắt siêu gọn chèn vào đầu chat giúp AI hiểu toàn bộ dự án mà không tốn nhiều lượt đọc file
+            - **Sổ nháp nhanh (Quick Scratchpad):** ghi chú ý tưởng, danh sách bug cục bộ và đẩy thẳng vào ô chat chỉ với 1 chạm
+            - **Mã QR chia sẻ LAN (trong Port Radar):** tự sinh mã QR sắc nét ngay trong app cho địa chỉ `http://192.168.x.x:PORT` để máy tính / điện thoại khác quét là mở web ngay
+            - **Cài nhanh APK (Shizuku `pm install -r`):** quét các file `.apk` trong `Download/` & `Documents/` và cài 1 chạm qua Shizuku
+            - **Chế độ An toàn (Safe Mode / Auto-Heal):** đặt lại tùy biến UI, xóa cache WebView & khởi động lại Core sạch sẽ khi gặp xung đột mà không mất dự án hay lịch sử chat
+            - **Daily Auto-Build & Trang web giới thiệu tự cập nhật:** https://ngocnam2006.github.io/agy_mod/
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256

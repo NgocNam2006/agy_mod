@@ -424,6 +424,48 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public void openFileExplorer(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openFileExplorer();
+    }
+
+    @JavascriptInterface
+    public void openDevServerHub(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openDevServerHub();
+    }
+
+    @JavascriptInterface
+    public void openProjectContext(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openProjectContext();
+    }
+
+    @JavascriptInterface
+    public void openScratchpad(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openScratchpad();
+    }
+
+    @JavascriptInterface
+    public void openApkInstaller(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openApkInstaller();
+    }
+
+    @JavascriptInterface
+    public void openSafeMode(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openSafeMode();
+    }
+
+    @JavascriptInterface
     public boolean isDesktopLayoutModded() {
         final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);
