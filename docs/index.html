@@ -46,7 +46,7 @@
       <div class="container hero-inner">
         <div class="release-pill" id="releasePill">
           <span class="pulse-dot"></span>
-          <span id="pillText">v3.9 • Core 2.43.1 • Android ARM64</span>
+          <span id="pillText" data-i18n="pill_loading">Đang kiểm tra bản mới nhất • Android ARM64</span>
         </div>
 
         <h1 class="hero-title" data-i18n="hero_title">
@@ -60,7 +60,7 @@
         <div class="hero-actions">
           <a href="https://github.com/NgocNam2006/agy_mod/releases/latest" target="_blank" rel="noopener" class="btn-primary" id="heroDownloadBtn">
             <span data-i18n="cta_download">Tải APK mới nhất</span>
-            <span class="btn-meta" id="heroVersionMeta">v3.9</span>
+            <span class="btn-meta" id="heroVersionMeta">Latest</span>
           </a>
           <a href="https://github.com/NgocNam2006/agy_mod" target="_blank" rel="noopener" class="btn-secondary" data-i18n="cta_github">
             Xem mã nguồn GitHub
@@ -95,7 +95,7 @@
 
         <div class="feature-grid">
           <article class="card">
-            <div class="card-badge">v3.9</div>
+            <div class="card-badge" data-i18n="f1_badge">Người mới</div>
             <h3 data-i18n="f1_title">Thân thiện cho Người mới</h3>
             <p data-i18n="f1_desc">
               Tích hợp Hướng dẫn nhanh 4 bước kiểm tra trạng thái máy, từ điển giải thích dễ hiểu, ô tìm kiếm nhanh và Chế độ Cơ bản ↔ Đầy đủ (Pro) tránh rối mắt.
@@ -224,20 +224,29 @@
         </div>
 
         <div class="release-box" id="releaseBox">
-          <div class="release-box-info">
-            <div class="release-tag" id="releaseTag">v3.9-core-2.43.1</div>
-            <h3 id="releaseName">Antigravity Mod v3.9 (Core 2.43.1)</h3>
-            <p class="release-meta" id="releaseMeta" data-i18n="dl_meta_fallback">
-              APK ARM64 (~153 MB) • Ký Release Keystore cố định • Kèm SHA256SUMS.txt
-            </p>
+          <div class="release-box-top">
+            <div class="release-box-info">
+              <div class="release-tag" id="releaseTag">Latest Release</div>
+              <h3 id="releaseName">Antigravity Mod (Android ARM64)</h3>
+              <p class="release-meta" id="releaseMeta" data-i18n="dl_meta_fallback">
+                Tự động đồng bộ từ GitHub Releases • Ký Release Keystore cố định • Kèm SHA256SUMS.txt
+              </p>
+            </div>
+            <div class="release-box-actions">
+              <a href="https://github.com/NgocNam2006/agy_mod/releases/latest" target="_blank" rel="noopener" class="btn-primary" id="directApkBtn" data-i18n="dl_apk_btn">
+                Tải xuống APK
+              </a>
+              <a href="https://github.com/NgocNam2006/agy_mod/releases/latest" target="_blank" rel="noopener" class="btn-secondary" id="shaBtn" style="display:none">
+                SHA-256
+              </a>
+              <a href="https://github.com/NgocNam2006/agy_mod/releases" target="_blank" rel="noopener" class="btn-secondary" data-i18n="dl_all_btn">
+                Tất cả phiên bản
+              </a>
+            </div>
           </div>
-          <div class="release-box-actions">
-            <a href="https://github.com/NgocNam2006/agy_mod/releases/latest" target="_blank" rel="noopener" class="btn-primary" id="directApkBtn" data-i18n="dl_apk_btn">
-              Tải xuống APK
-            </a>
-            <a href="https://github.com/NgocNam2006/agy_mod/releases" target="_blank" rel="noopener" class="btn-secondary" data-i18n="dl_all_btn">
-              Tất cả phiên bản
-            </a>
+          <div class="release-notes" id="releaseNotes" style="display:none">
+            <div class="release-notes-title" data-i18n="dl_changelog_title">Điểm mới trong phiên bản này</div>
+            <ul class="release-notes-list" id="releaseNotesList"></ul>
           </div>
         </div>
       </div>

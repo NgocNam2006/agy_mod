@@ -14,6 +14,7 @@
       nav_showcase: 'Giao diện',
       nav_arch: 'Kiến trúc',
       nav_download: 'Tải về',
+      pill_loading: 'Đang kiểm tra bản mới nhất • Android ARM64',
       hero_title: 'Lập trình AI tự trị<br />ngay trên Android.',
       hero_sub: 'Bản nâng cấp toàn diện cho Android ARM64 — chạy native không cần PRoot, trọn bộ công cụ Vibe Coding, UI Studio và cập nhật OTA ngay trong ứng dụng.',
       cta_download: 'Tải APK mới nhất',
@@ -25,6 +26,7 @@
       tab_bench: 'Hiệu năng Native',
       feat_title: 'Thiết kế cho Vibe Coding & Người mới bắt đầu',
       feat_desc: 'Mọi công cụ mạnh mẽ nhất đều được đóng gói trong giao diện HyperOS Bottom Sheet gọn gàng, dễ tìm và dùng ngay chỉ với 1 chạm.',
+      f1_badge: 'Người mới',
       f1_title: 'Thân thiện cho Người mới',
       f1_desc: 'Tích hợp Hướng dẫn nhanh 4 bước kiểm tra trạng thái máy, từ điển giải thích dễ hiểu, ô tìm kiếm nhanh và Chế độ Cơ bản ↔ Đầy đủ (Pro) tránh rối mắt.',
       f2_title: 'Xem trước Web & Bắt lỗi JS',
@@ -58,9 +60,10 @@
       s2_desc: 'Đăng nhập tài khoản Google của bạn, sau đó vào Cài đặt → Hệ thống → Mod app để chạy Hướng dẫn 4 bước cho người mới.',
       s3_title: 'Bắt đầu Vibe Coding',
       s3_desc: 'Tạo dự án bằng Scaffolder, xem thử trực tiếp bằng Live Web Preview và lưu mốc an toàn với Git Checkpoint.',
-      dl_meta_fallback: 'APK ARM64 (~153 MB) • Ký Release Keystore cố định • Kèm SHA256SUMS.txt',
+      dl_meta_fallback: 'Tự động đồng bộ từ GitHub Releases • Ký Release Keystore cố định • Kèm SHA256SUMS.txt',
       dl_apk_btn: 'Tải xuống APK',
       dl_all_btn: 'Tất cả phiên bản',
+      dl_changelog_title: 'Điểm mới trong phiên bản này',
       footer_credits: 'Phát triển dựa trên dự án mã nguồn mở <a href="https://github.com/werdio325-png/antigravity-android" target="_blank" rel="noopener">werdio325-png/antigravity-android</a> (Apache-2.0) • Duy trì &amp; nâng cấp bởi <a href="https://github.com/NgocNam2006/agy_mod" target="_blank" rel="noopener">NgocNam2006</a>.'
     },
     en: {
@@ -68,6 +71,7 @@
       nav_showcase: 'Preview',
       nav_arch: 'Architecture',
       nav_download: 'Download',
+      pill_loading: 'Checking latest release • Android ARM64',
       hero_title: 'Autonomous AI coding<br />natively on Android.',
       hero_sub: 'Upgraded ARM64 build — bare-metal runtime with zero PRoot overhead, full Vibe Coding suite, UI Studio, and in-app OTA updates.',
       cta_download: 'Download Latest APK',
@@ -79,6 +83,7 @@
       tab_bench: 'Native Speed',
       feat_title: 'Built for Vibe Coding & Beginners Alike',
       feat_desc: 'Every modded tool lives inside clean HyperOS Bottom Sheets with instant search and 1-tap workflows.',
+      f1_badge: 'Beginner',
       f1_title: 'Beginner-Friendly Redesign',
       f1_desc: 'Includes a live 4-step Quick-Start Guide, plain-language glossary, instant search bar, and Simple ↔ Full (Pro) mode toggle.',
       f2_title: 'Live Web Preview & Console Catcher',
@@ -112,9 +117,10 @@
       s2_desc: 'Sign in with your Google account, then open Settings → System → Mod app to run the Beginner Quick-Start Guide.',
       s3_title: 'Start Vibe Coding',
       s3_desc: 'Scaffold a starter app, inspect it live in Web Preview, and protect every milestone with Git Checkpoints.',
-      dl_meta_fallback: 'ARM64 APK (~153 MB) • Permanent Release Keystore • SHA256SUMS.txt included',
+      dl_meta_fallback: 'Auto-synced from GitHub Releases • Permanent Release Keystore • SHA256SUMS.txt included',
       dl_apk_btn: 'Download APK',
       dl_all_btn: 'All Releases',
+      dl_changelog_title: "What's new in this release",
       footer_credits: 'Built on the open-source <a href="https://github.com/werdio325-png/antigravity-android" target="_blank" rel="noopener">werdio325-png/antigravity-android</a> (Apache-2.0) • Maintained &amp; upgraded by <a href="https://github.com/NgocNam2006/agy_mod" target="_blank" rel="noopener">NgocNam2006</a>.'
     }
   };
@@ -122,6 +128,7 @@
   let currentShot = 'hero';
   let currentLang = localStorage.getItem('agy_site_lang') || 'vi';
   let currentTheme = localStorage.getItem('agy_site_theme') || 'dark';
+  let latestReleaseData = null;
 
   const htmlEl = document.documentElement;
   const headerEl = document.getElementById('siteHeader');
@@ -161,6 +168,7 @@
         el.textContent = dict[key];
       }
     });
+    if (latestReleaseData) renderRelease(latestReleaseData);
   }
 
   document.querySelectorAll('.stage-tab').forEach(function (btn) {
@@ -190,43 +198,106 @@
   applyTheme(currentTheme);
   applyLang(currentLang);
 
-  // Hydrate latest release info dynamically from GitHub Releases API
+  // Hydrate latest release info dynamically from GitHub Releases API (with 5-min cache + fallback)
+  const CACHE_KEY = 'agy_latest_release_v1';
+  const CACHE_TTL_MS = 5 * 60 * 1000;
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function formatInlineMd(line) {
+    return escapeHtml(line)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+
+  function renderRelease(rel) {
+    if (!rel || !rel.tag_name) return;
+    latestReleaseData = rel;
+    const tag = rel.tag_name;
+    const verMatch = tag.match(/v([0-9.]+)/);
+    const coreMatch = tag.match(/core-([0-9.]+)/);
+    const ver = verMatch ? 'v' + verMatch[1] : tag;
+    const core = coreMatch ? coreMatch[1] : '2.43.1';
+    const assets = rel.assets || [];
+    const apk = assets.find(function (a) { return a.name && a.name.endsWith('.apk'); });
+    const sha = assets.find(function (a) { return a.name && a.name.toUpperCase().indexOf('SHA256') !== -1; });
+    const pubDate = rel.published_at ? new Date(rel.published_at).toLocaleDateString(currentLang === 'vi' ? 'vi-VN' : 'en-US') : '';
+
+    const pillText = document.getElementById('pillText');
+    const heroMeta = document.getElementById('heroVersionMeta');
+    const heroBtn = document.getElementById('heroDownloadBtn');
+    const relTag = document.getElementById('releaseTag');
+    const relName = document.getElementById('releaseName');
+    const relMeta = document.getElementById('releaseMeta');
+    const directBtn = document.getElementById('directApkBtn');
+    const shaBtn = document.getElementById('shaBtn');
+    const specCore = document.getElementById('specCore');
+    const notesWrap = document.getElementById('releaseNotes');
+    const notesList = document.getElementById('releaseNotesList');
+
+    if (pillText) pillText.textContent = ver + ' • Core ' + core + ' • Android ARM64';
+    if (heroMeta) heroMeta.textContent = ver;
+    if (specCore) specCore.textContent = core;
+    if (relTag) relTag.textContent = tag + (pubDate ? ' • ' + pubDate : '');
+    if (relName && rel.name) relName.textContent = rel.name;
+
+    if (apk && apk.browser_download_url) {
+      const mb = (apk.size / 1048576).toFixed(1);
+      if (heroBtn) heroBtn.href = apk.browser_download_url;
+      if (directBtn) directBtn.href = apk.browser_download_url;
+      if (relMeta) {
+        relMeta.textContent = apk.name + ' (' + mb + ' MB) • Release Keystore • Auto-synced';
+      }
+    }
+    if (sha && sha.browser_download_url && shaBtn) {
+      shaBtn.href = sha.browser_download_url;
+      shaBtn.style.display = 'inline-flex';
+    }
+
+    if (rel.body && notesWrap && notesList) {
+      const bullets = rel.body
+        .split(/\r?\n/)
+        .map(function (l) { return l.trim(); })
+        .filter(function (l) { return /^[-*]\s+/.test(l); })
+        .map(function (l) { return l.replace(/^[-*]\s+/, ''); })
+        .slice(0, 8);
+      if (bullets.length > 0) {
+        notesList.innerHTML = bullets
+          .map(function (b) { return '<li>' + formatInlineMd(b) + '</li>'; })
+          .join('');
+        notesWrap.style.display = 'block';
+      }
+    }
+  }
+
+  // Render cached release immediately for instant paint, then refresh in background
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if (cached && cached.data) {
+      renderRelease(cached.data);
+      if (Date.now() - cached.ts < CACHE_TTL_MS) {
+        return;
+      }
+    }
+  } catch (_) {}
+
   fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
     headers: { Accept: 'application/vnd.github+json' }
   })
-    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (r) {
+      if (r.ok) return r.json();
+      return fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=1', {
+        headers: { Accept: 'application/vnd.github+json' }
+      }).then(function (r2) { return r2.ok ? r2.json().then(function (arr) { return arr && arr[0]; }) : null; });
+    })
     .then(function (rel) {
       if (!rel || !rel.tag_name) return;
-      const tag = rel.tag_name;
-      const verMatch = tag.match(/v([0-9.]+)/);
-      const coreMatch = tag.match(/core-([0-9.]+)/);
-      const ver = verMatch ? 'v' + verMatch[1] : tag;
-      const core = coreMatch ? coreMatch[1] : '2.43.1';
-      const apk = (rel.assets || []).find(function (a) { return a.name && a.name.endsWith('.apk'); });
-
-      const pillText = document.getElementById('pillText');
-      const heroMeta = document.getElementById('heroVersionMeta');
-      const heroBtn = document.getElementById('heroDownloadBtn');
-      const relTag = document.getElementById('releaseTag');
-      const relName = document.getElementById('releaseName');
-      const relMeta = document.getElementById('releaseMeta');
-      const directBtn = document.getElementById('directApkBtn');
-      const specCore = document.getElementById('specCore');
-
-      if (pillText) pillText.textContent = ver + ' • Core ' + core + ' • Android ARM64';
-      if (heroMeta) heroMeta.textContent = ver;
-      if (specCore) specCore.textContent = core;
-      if (relTag) relTag.textContent = tag;
-      if (relName && rel.name) relName.textContent = rel.name;
-
-      if (apk && apk.browser_download_url) {
-        const mb = (apk.size / 1048576).toFixed(1);
-        if (heroBtn) heroBtn.href = apk.browser_download_url;
-        if (directBtn) directBtn.href = apk.browser_download_url;
-        if (relMeta) {
-          relMeta.textContent = apk.name + ' (' + mb + ' MB) • Release Keystore • SHA256SUMS.txt';
-        }
-      }
+      renderRelease(rel);
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: rel }));
+      } catch (_) {}
     })
     .catch(function () {});
 })();
