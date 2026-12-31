@@ -25,6 +25,12 @@ public final class DesktopModePrefs {
     private static final String DEFAULT_QUICK_DOT_ITEMS = "files,server,preview,optimizer,clip,git,pad";
     private static final String KEY_MOD_BEGINNER_MODE = "mod_beginner_mode";
     private static final String KEY_LEGAL_CONSENT = "legal_security_consent_v1";
+    private static final String KEY_DIFF_COUNTER = "diff_counter_enabled";
+    private static final String KEY_DIFF_COUNTER_X = "diff_counter_x_ratio";
+    private static final String KEY_DIFF_COUNTER_Y = "diff_counter_y_ratio";
+    private static final String KEY_NIGHT_SHIELD = "night_shield_enabled";
+    private static final String KEY_NIGHT_SHIELD_LEVEL = "night_shield_level";
+    private static final String KEY_SCREEN_ORIENTATION = "screen_orientation_mode";
 
     private DesktopModePrefs() {
     }
@@ -214,5 +220,63 @@ public final class DesktopModePrefs {
     public static void setLegalConsentAccepted(Context context, boolean accepted) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_LEGAL_CONSENT, accepted).apply();
+    }
+
+    public static boolean isDiffCounterEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_DIFF_COUNTER, true);
+    }
+
+    public static void setDiffCounterEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_DIFF_COUNTER, enabled).apply();
+    }
+
+    public static float getDiffCounterXRatio(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getFloat(KEY_DIFF_COUNTER_X, 0.02f);
+    }
+
+    public static float getDiffCounterYRatio(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getFloat(KEY_DIFF_COUNTER_Y, 0.14f);
+    }
+
+    public static void setDiffCounterPosition(Context context, float xRatio, float yRatio) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putFloat(KEY_DIFF_COUNTER_X, Math.max(0f, Math.min(1f, xRatio)))
+                .putFloat(KEY_DIFF_COUNTER_Y, Math.max(0.06f, Math.min(0.92f, yRatio)))
+                .apply();
+    }
+
+    public static boolean isNightShieldEnabled(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_NIGHT_SHIELD, false);
+    }
+
+    public static void setNightShieldEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_NIGHT_SHIELD, enabled).apply();
+    }
+
+    public static int getNightShieldLevel(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(KEY_NIGHT_SHIELD_LEVEL, 1);
+    }
+
+    public static void setNightShieldLevel(Context context, int level) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_NIGHT_SHIELD_LEVEL, Math.max(0, Math.min(2, level))).apply();
+    }
+
+    public static int getScreenOrientationMode(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(KEY_SCREEN_ORIENTATION, 0);
+    }
+
+    public static void setScreenOrientationMode(Context context, int mode) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_SCREEN_ORIENTATION, Math.max(0, Math.min(2, mode))).apply();
     }
 }

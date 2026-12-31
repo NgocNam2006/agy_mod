@@ -508,6 +508,116 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public boolean isDiffCounterEnabled() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act != null && com.agy.ui.webview.DesktopModePrefs.isDiffCounterEnabled(act);
+    }
+
+    @JavascriptInterface
+    public void setDiffCounterEnabled(String token, boolean enabled) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.setDiffCounterEnabled(enabled);
+    }
+
+    @JavascriptInterface
+    public boolean isNightShieldEnabled() {
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        return act != null && com.agy.ui.webview.DesktopModePrefs.isNightShieldEnabled(act);
+    }
+
+    @JavascriptInterface
+    public void setNightShieldEnabled(String token, boolean enabled) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.setNightShieldEnabled(enabled);
+    }
+
+    @JavascriptInterface
+    public void openGitDiffInspector(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openGitDiffInspector();
+    }
+
+    @JavascriptInterface
+    public void openProjectStarter(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openProjectStarter();
+    }
+
+    @JavascriptInterface
+    public void openPromptLibrary(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openPromptLibrary();
+    }
+
+    @JavascriptInterface
+    public void openAppManager(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openAppManager();
+    }
+
+    @JavascriptInterface
+    public void openDaemonPresets(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openDaemonPresets();
+    }
+
+    @JavascriptInterface
+    public void openLogcatViewer(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openLogcatViewer();
+    }
+
+    @JavascriptInterface
+    public void openWifiFileShare(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openWifiFileShare();
+    }
+
+    @JavascriptInterface
+    public void openToolchainManager(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openToolchainManager();
+    }
+
+    @JavascriptInterface
+    public void openStorageAnalyzer(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openStorageAnalyzer();
+    }
+
+    @JavascriptInterface
+    public void openConfigBackupRestore(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openConfigBackupRestore();
+    }
+
+    @JavascriptInterface
+    public void openScreenTweaks(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openScreenTweaks();
+    }
+
+    @JavascriptInterface
+    public void openNetworkDiagnostics(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openNetworkDiagnostics();
+    }
+
+    @JavascriptInterface
     public boolean isDesktopLayoutModded() {
         final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);

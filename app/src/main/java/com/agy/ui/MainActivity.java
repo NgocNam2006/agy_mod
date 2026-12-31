@@ -83,6 +83,17 @@ public class MainActivity extends Activity
     private final List<String> clipboardHistory = new ArrayList<>();
     private android.content.ClipboardManager.OnPrimaryClipChangedListener clipboardListener;
     private android.widget.TextView quickDotView;
+    private android.widget.TextView diffCounterView;
+    private View nightShieldOverlay;
+    private final Runnable pollDiffCounter = new Runnable() {
+        @Override
+        public void run() {
+            if (activityResumed && DesktopModePrefs.isDiffCounterEnabled(MainActivity.this)) {
+                refreshDiffCounterAsync();
+                handler.postDelayed(this, 4000);
+            }
+        }
+    };
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -167,6 +178,8 @@ public class MainActivity extends Activity
 
         rootLayout.addView(webViewHost.getWebView(), ViewParams.full());
         setupNativeQuickDot();
+        setupNativeDiffCounter();
+        setupNightShieldOverlay();
 
         splash = new SplashController(this, themeManager, rootLayout);
         splash.setRetryListener(this::retryCore);
@@ -181,6 +194,8 @@ public class MainActivity extends Activity
         startCoreService();
         applyKeepScreenOn(DesktopModePrefs.isKeepScreenOn(this));
         applyImmersiveMode(DesktopModePrefs.isImmersiveMode(this));
+        applyNightShield();
+        applyScreenOrientation();
         UpdateChecker.checkOnce(this);
         handleQuickActionIntent(getIntent());
         maybePromptAppLock(true);
@@ -305,6 +320,7 @@ public class MainActivity extends Activity
             activeActivity = null;
         }
         DevServerHubDialog.stopActiveServer();
+        LanAndToolchainDialog.stopShareServer();
         AppLifecycle.destroy(handler);
         if (androidBridge != null) {
             androidBridge.setActivity(null);
@@ -652,6 +668,264 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { DeviceOptimizerDialog.show(MainActivity.this); } });
     }
 
+    public void openGitDiffInspector() {
+        runOnUiThread(new Runnable() { public void run() { GitAndProjectDialog.showGitDiffInspector(MainActivity.this); } });
+    }
+
+    public void openProjectStarter() {
+        runOnUiThread(new Runnable() { public void run() { GitAndProjectDialog.showProjectStarter(MainActivity.this); } });
+    }
+
+    public void openPromptLibrary() {
+        runOnUiThread(new Runnable() { public void run() { GitAndProjectDialog.showPromptLibrary(MainActivity.this); } });
+    }
+
+    public void openAppManager() {
+        runOnUiThread(new Runnable() { public void run() { SystemShizukuDialog.showAppManager(MainActivity.this); } });
+    }
+
+    public void openDaemonPresets() {
+        runOnUiThread(new Runnable() { public void run() { SystemShizukuDialog.showDaemonPresets(MainActivity.this); } });
+    }
+
+    public void openLogcatViewer() {
+        runOnUiThread(new Runnable() { public void run() { SystemShizukuDialog.showLogcatViewer(MainActivity.this); } });
+    }
+
+    public void openWifiFileShare() {
+        runOnUiThread(new Runnable() { public void run() { LanAndToolchainDialog.showWifiFileShare(MainActivity.this); } });
+    }
+
+    public void openToolchainManager() {
+        runOnUiThread(new Runnable() { public void run() { LanAndToolchainDialog.showToolchainManager(MainActivity.this); } });
+    }
+
+    public void openStorageAnalyzer() {
+        runOnUiThread(new Runnable() { public void run() { LanAndToolchainDialog.showStorageAnalyzer(MainActivity.this); } });
+    }
+
+    public void openConfigBackupRestore() {
+        runOnUiThread(new Runnable() { public void run() { ModExtrasDialog.showConfigBackupRestore(MainActivity.this); } });
+    }
+
+    public void openScreenTweaks() {
+        runOnUiThread(new Runnable() { public void run() { ModExtrasDialog.showScreenTweaks(MainActivity.this); } });
+    }
+
+    public void openNetworkDiagnostics() {
+        runOnUiThread(new Runnable() { public void run() { ModExtrasDialog.showNetworkDiagnostics(MainActivity.this); } });
+    }
+
+    private void setupNightShieldOverlay() {
+        if (rootLayout == null) return;
+        View v = new View(this);
+        v.setClickable(false);
+        v.setFocusable(false);
+        v.setVisibility(View.GONE);
+        if (Build.VERSION.SDK_INT >= 21) {
+            v.setElevation(40f * getResources().getDisplayMetrics().density);
+        }
+        rootLayout.addView(v, ViewParams.full());
+        nightShieldOverlay = v;
+    }
+
+    public void setNightShieldEnabled(final boolean enabled) {
+        DesktopModePrefs.setNightShieldEnabled(this, enabled);
+        applyNightShield();
+    }
+
+    public void applyNightShield() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (nightShieldOverlay == null) setupNightShieldOverlay();
+                if (nightShieldOverlay == null) return;
+                boolean on = DesktopModePrefs.isNightShieldEnabled(MainActivity.this);
+                int lvl = DesktopModePrefs.getNightShieldLevel(MainActivity.this);
+                int alpha = lvl == 0 ? 0x1E : (lvl == 1 ? 0x34 : 0x4E);
+                nightShieldOverlay.setBackgroundColor((alpha << 24) | 0xFF9E3B);
+                nightShieldOverlay.setVisibility(on ? View.VISIBLE : View.GONE);
+                if (on) nightShieldOverlay.bringToFront();
+            }
+        });
+    }
+
+    public void applyScreenOrientation() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                int mode = DesktopModePrefs.getScreenOrientationMode(MainActivity.this);
+                if (mode == 1) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                else if (mode == 2) setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                else setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            }
+        });
+    }
+
+    private void setupNativeDiffCounter() {
+        if (rootLayout == null) return;
+        final float density = getResources().getDisplayMetrics().density;
+        final int margin = Math.round(10 * density);
+
+        final android.widget.TextView pill = new android.widget.TextView(this);
+        pill.setText("+0  -0");
+        pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f);
+        pill.setTypeface(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD);
+        pill.setGravity(android.view.Gravity.CENTER);
+        pill.setPadding(Math.round(11 * density), Math.round(6 * density), Math.round(11 * density), Math.round(6 * density));
+
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setCornerRadius(999 * density);
+        bg.setColor(android.graphics.Color.parseColor("#E6111827"));
+        bg.setStroke(Math.round(1.2f * density), android.graphics.Color.parseColor("#38BDF8"));
+        pill.setBackground(bg);
+        if (Build.VERSION.SDK_INT >= 21) {
+            pill.setElevation(14f * density);
+        }
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+        pill.setLayoutParams(lp);
+        rootLayout.addView(pill);
+
+        pill.post(new Runnable() {
+            @Override
+            public void run() {
+                int w = rootLayout.getWidth();
+                int h = rootLayout.getHeight();
+                if (w > 0 && h > 0) {
+                    float xr = DesktopModePrefs.getDiffCounterXRatio(MainActivity.this);
+                    float yr = DesktopModePrefs.getDiffCounterYRatio(MainActivity.this);
+                    float nx = Math.max(margin, Math.min(w - pill.getWidth() - margin, w * xr));
+                    float ny = Math.max(margin * 4, Math.min(h - pill.getHeight() - margin * 2, h * yr));
+                    pill.setX(nx);
+                    pill.setY(ny);
+                }
+            }
+        });
+
+        pill.setOnTouchListener(new View.OnTouchListener() {
+            float downRawX, downRawY, startX, startY;
+            boolean dragging = false;
+            final float touchSlop = 8 * density;
+
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent ev) {
+                switch (ev.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        downRawX = ev.getRawX();
+                        downRawY = ev.getRawY();
+                        startX = v.getX();
+                        startY = v.getY();
+                        dragging = false;
+                        return true;
+                    case android.view.MotionEvent.ACTION_MOVE:
+                        float dx = ev.getRawX() - downRawX;
+                        float dy = ev.getRawY() - downRawY;
+                        if (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop) dragging = true;
+                        if (dragging) {
+                            int pw = rootLayout.getWidth();
+                            int ph = rootLayout.getHeight();
+                            float nx = Math.max(margin, Math.min(pw - v.getWidth() - margin, startX + dx));
+                            float ny = Math.max(margin * 3, Math.min(ph - v.getHeight() - margin, startY + dy));
+                            v.setX(nx);
+                            v.setY(ny);
+                        }
+                        return true;
+                    case android.view.MotionEvent.ACTION_UP:
+                        if (!dragging) {
+                            openGitDiffInspector();
+                        } else {
+                            int pw = Math.max(1, rootLayout.getWidth());
+                            int ph = Math.max(1, rootLayout.getHeight());
+                            DesktopModePrefs.setDiffCounterPosition(MainActivity.this, v.getX() / pw, v.getY() / ph);
+                        }
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        boolean on = DesktopModePrefs.isDiffCounterEnabled(this);
+        pill.setVisibility(on ? View.VISIBLE : View.GONE);
+        diffCounterView = pill;
+        updateDiffPillText(0, 0);
+    }
+
+    public void setDiffCounterEnabled(final boolean enabled) {
+        DesktopModePrefs.setDiffCounterEnabled(this, enabled);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (diffCounterView == null) setupNativeDiffCounter();
+                if (diffCounterView != null) {
+                    diffCounterView.setVisibility(enabled ? View.VISIBLE : View.GONE);
+                    if (enabled) {
+                        diffCounterView.bringToFront();
+                        handler.removeCallbacks(pollDiffCounter);
+                        handler.post(pollDiffCounter);
+                    } else {
+                        handler.removeCallbacks(pollDiffCounter);
+                    }
+                }
+            }
+        });
+    }
+
+    private void updateDiffPillText(int added, int removed) {
+        if (diffCounterView == null) return;
+        android.text.SpannableStringBuilder ssb = new android.text.SpannableStringBuilder();
+        String addStr = "+" + added;
+        String sep = "  ";
+        String delStr = "-" + removed;
+        ssb.append(addStr);
+        ssb.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor("#4ADE80")),
+                0, addStr.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ssb.append(sep);
+        int delStart = ssb.length();
+        ssb.append(delStr);
+        ssb.setSpan(new android.text.style.ForegroundColorSpan(android.graphics.Color.parseColor("#F87171")),
+                delStart, ssb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        diffCounterView.setText(ssb);
+    }
+
+    private void refreshDiffCounterAsync() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final int[] gitStats = GitAndProjectDialog.computeActiveDiffStats(MainActivity.this);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing() || diffCounterView == null) return;
+                        if (gitStats[0] > 0 || gitStats[1] > 0 || webViewHost == null || webViewHost.getWebView() == null) {
+                            updateDiffPillText(gitStats[0], gitStats[1]);
+                            return;
+                        }
+                        // Fallback: sum visible +N / -M diff badges in current chat DOM
+                        String js = "(function(){try{var a=0,d=0;var els=document.querySelectorAll('span,div');for(var i=0;i<els.length;i++){var t=(els[i].childElementCount===0&&els[i].textContent)?els[i].textContent.trim():'';if(/^\\+[0-9]{1,5}$/.test(t))a+=parseInt(t.slice(1),10);else if(/^-[0-9]{1,5}$/.test(t))d+=parseInt(t.slice(1),10);}return a+','+d;}catch(e){return '0,0';}})();";
+                        webViewHost.getWebView().evaluateJavascript(js, new ValueCallback<String>() {
+                            @Override
+                            public void onReceiveValue(String value) {
+                                int a = 0, d = 0;
+                                if (value != null) {
+                                    String clean = value.replace("\"", "").trim();
+                                    String[] parts = clean.split(",");
+                                    if (parts.length == 2) {
+                                        try { a = Integer.parseInt(parts[0]); } catch (Exception ignored) {}
+                                        try { d = Integer.parseInt(parts[1]); } catch (Exception ignored) {}
+                                    }
+                                }
+                                updateDiffPillText(a, d);
+                            }
+                        });
+                    }
+                });
+            }
+        }, "agy-diff-counter").start();
+    }
+
     private void setupNativeQuickDot() {
         if (rootLayout == null) return;
         final float density = getResources().getDisplayMetrics().density;
@@ -778,7 +1052,8 @@ public class MainActivity extends Activity
             @Override
             public void run() {
                 final String[] allKeys = new String[]{
-                        "files", "server", "preview", "optimizer", "clip", "git", "pad",
+                        "files", "server", "preview", "optimizer", "git_diff", "clip", "git", "pad",
+                        "starter", "app_mgr", "wifi_share", "night_shield", "diff_counter",
                         "clone", "sqlite", "zip", "monitor", "shell", "snippets"
                 };
                 final String[] allLabels = new String[]{
@@ -786,9 +1061,15 @@ public class MainActivity extends Activity
                         ModLang.t(MainActivity.this, "Dev Server Hub (Chạy Web 1 chạm)", "Dev Server Hub (1-Tap Run)"),
                         ModLang.t(MainActivity.this, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console"),
                         ModLang.t(MainActivity.this, "Quét & Tối ưu hóa Thiết bị", "Device Scanner & Optimizer"),
+                        ModLang.t(MainActivity.this, "Xem Git Diff & AI Review", "Git Diff & AI Code Review"),
                         ModLang.t(MainActivity.this, "Lịch sử Clipboard (12 mục)", "Clipboard History"),
                         ModLang.t(MainActivity.this, "Git Checkpoint & Rollback", "Git Checkpoint & Rollback"),
                         ModLang.t(MainActivity.this, "Sổ nháp nhanh (Scratchpad)", "Quick Scratchpad"),
+                        ModLang.t(MainActivity.this, "Khởi tạo Dự án Nhanh (1 chạm)", "One-Tap Project Starter"),
+                        ModLang.t(MainActivity.this, "Quản lý Ứng dụng & Trích APK", "App Manager & APK Extractor"),
+                        ModLang.t(MainActivity.this, "Chia sẻ File Wi-Fi (+ Mã QR)", "Wi-Fi File Share (+ QR)"),
+                        ModLang.t(MainActivity.this, "Bảo vệ Mắt & Khóa Xoay", "Night Shield & Screen Controls"),
+                        ModLang.t(MainActivity.this, "Bật/Tắt Bộ đếm Code (+ / -)", "Toggle Floating Diff Counter (+ / -)"),
                         ModLang.t(MainActivity.this, "Clone Repo từ GitHub", "GitHub Repo Cloner"),
                         ModLang.t(MainActivity.this, "Trình xem SQLite (.db)", "Mini SQLite Viewer"),
                         ModLang.t(MainActivity.this, "Nén & Chia sẻ Dự án (.zip)", "Clean Project .zip & Share"),
@@ -837,6 +1118,12 @@ public class MainActivity extends Activity
                                 else if ("zip".equals(k)) RepoClonerDialog.showProjectZipShare(MainActivity.this);
                                 else if ("monitor".equals(k)) SqliteAndMonitorDialog.showLiveMonitor(MainActivity.this);
                                 else if ("optimizer".equals(k)) DeviceOptimizerDialog.show(MainActivity.this);
+                                else if ("git_diff".equals(k)) GitAndProjectDialog.showGitDiffInspector(MainActivity.this);
+                                else if ("starter".equals(k)) GitAndProjectDialog.showProjectStarter(MainActivity.this);
+                                else if ("app_mgr".equals(k)) SystemShizukuDialog.showAppManager(MainActivity.this);
+                                else if ("wifi_share".equals(k)) LanAndToolchainDialog.showWifiFileShare(MainActivity.this);
+                                else if ("night_shield".equals(k)) ModExtrasDialog.showScreenTweaks(MainActivity.this);
+                                else if ("diff_counter".equals(k)) setDiffCounterEnabled(!DesktopModePrefs.isDiffCounterEnabled(MainActivity.this));
                                 else if ("shell".equals(k)) QuickShellDialog.show(MainActivity.this);
                                 else if ("snippets".equals(k)) PromptSnippetsDialog.show(MainActivity.this);
                                 else if ("mod_tools".equals(k)) ModToolsDialog.show(MainActivity.this);
@@ -1168,6 +1455,10 @@ public class MainActivity extends Activity
         refreshTheme();
         handler.removeCallbacks(pollServer);
         handler.post(pollServer);
+        if (DesktopModePrefs.isDiffCounterEnabled(this)) {
+            handler.removeCallbacks(pollDiffCounter);
+            handler.post(pollDiffCounter);
+        }
         runDozeWatchdogIfNeeded();
         maybePromptAppLock(false);
         if (appLoaded && !DesktopModePrefs.isLegalConsentAccepted(this) && OAuthTokenStore.hasToken(this)) {

@@ -332,6 +332,35 @@ public final class ModToolsDialog {
                                 });
                     }
                 }));
+        catalog.add(new ToolEntry("±", "#4ADE80",
+                ModLang.t(activity, "Bộ đếm Code nổi (+ / -)", "Floating Code Diff Counter (+ / -)"),
+                ModLang.t(activity, "Hiện bong bóng kéo thả tổng số dòng code thêm/xóa (+ / -) như Quick Dot", "Draggable floating +added / -removed lines badge like Quick Dot"),
+                DesktopModePrefs.isDiffCounterEnabled(activity) ? "ON" : "OFF", CAT_VIBE, true, "diff counter code cong tru bong bong noi",
+                new Runnable() {
+                    public void run() {
+                        boolean next = !DesktopModePrefs.isDiffCounterEnabled(activity);
+                        activity.setDiffCounterEnabled(next);
+                        Toast.makeText(activity,
+                                ModLang.t(activity, "Bộ đếm Code (+ / -): " + (next ? "BẬT" : "TẮT"),
+                                        "Diff Counter (+ / -): " + (next ? "ON" : "OFF")),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }));
+        catalog.add(new ToolEntry("⇄", "#38BDF8",
+                ModLang.t(activity, "Xem Git Diff & AI Review", "Git Diff & AI Code Review"),
+                ModLang.t(activity, "Xem thay đổi code tô màu + / - & nhờ AI Review hoặc viết Commit", "Color-coded git diff viewer with 1-tap AI Review & Commit Msg"),
+                "Diff", CAT_VIBE, true, "git diff review commit message code",
+                new Runnable() { public void run() { GitAndProjectDialog.showGitDiffInspector(activity); } }));
+        catalog.add(new ToolEntry("🚀", "#A855F7",
+                ModLang.t(activity, "Khởi tạo Dự án Nhanh (1 chạm)", "One-Tap Project Starter"),
+                ModLang.t(activity, "Tạo nhanh mẫu HTML, React+Vite, Express, FastAPI, Telegram Bot", "Scaffold HTML, React+Vite, Express, FastAPI, Telegram Bot"),
+                "New", CAT_VIBE, true, "project starter template khoi tao du an moi",
+                new Runnable() { public void run() { GitAndProjectDialog.showProjectStarter(activity); } }));
+        catalog.add(new ToolEntry("📚", "#F59E0B",
+                ModLang.t(activity, "Thư viện Mẫu Lệnh Chuyên Sâu", "Tech-Stack Prompt Library"),
+                ModLang.t(activity, "8 mẫu lệnh Debug, Refactor, Unit Test, Security, Tối ưu UI...", "8 pro templates: Debug, Refactor, Tests, Security, Performance"),
+                "Pro", CAT_VIBE, true, "prompt library mau lenh debug refactor test",
+                new Runnable() { public void run() { GitAndProjectDialog.showPromptLibrary(activity); } }));
         catalog.add(new ToolEntry("🔌", "#8B5CF6",
                 "MCP Server Quick Manager",
                 ModLang.t(activity, "Bật/tắt nhanh kết nối MCP (Filesystem, GitHub, Context7, SQLite)", "Toggle Filesystem, GitHub, Context7, SQLite MCP servers"),
@@ -379,6 +408,16 @@ public final class ModToolsDialog {
                 ModLang.t(activity, "Đổi Tiếng Việt / English / Tự động cho các bảng Mod", "Switch Auto / Vietnamese / English for Mod Sheets"),
                 ModLang.label(activity), CAT_UI, false, "language ngon ngu vietnamese english",
                 new Runnable() { public void run() { ModLang.showPicker(activity); } }));
+        catalog.add(new ToolEntry("🌙", "#F59E0B",
+                ModLang.t(activity, "Bảo vệ Mắt (Night Shield) & Khóa Xoay", "Night Shield & Screen Controls"),
+                ModLang.t(activity, "Lọc ánh sáng xanh ban đêm dịu mắt + khóa xoay Dọc/Ngang nhanh", "Warm blue-light filter overlay + quick Portrait/Landscape lock"),
+                DesktopModePrefs.isNightShieldEnabled(activity) ? "ON" : "OFF", CAT_UI, true, "night shield blue light mat khoa xoay rotation",
+                new Runnable() { public void run() { ModExtrasDialog.showScreenTweaks(activity); } }));
+        catalog.add(new ToolEntry("💾", "#14B8A6",
+                ModLang.t(activity, "Sao lưu & Khôi phục Cấu hình Mod", "Backup & Restore Mod Config"),
+                ModLang.t(activity, "Xuất/nhập toàn bộ cài đặt Mod ra 1 file .json trong Download/", "Export/import all Mod settings to Download/.json"),
+                "JSON", CAT_UI, false, "backup restore sao luu khoi phuc cai dat json",
+                new Runnable() { public void run() { ModExtrasDialog.showConfigBackupRestore(activity); } }));
         catalog.add(new ToolEntry("☀", "#F59E0B",
                 ModLang.t(activity, "Giữ sáng màn hình & Pin", "Keep Screen On & Battery"),
                 ModLang.t(activity, "Chống tắt màn hình khi AI đang chạy tác vụ dài", "Prevent sleep during AI runs & battery settings"),
@@ -411,11 +450,41 @@ public final class ModToolsDialog {
                 ModLang.t(activity, "Xem CPU, RAM, bộ nhớ trống, cổng Core & dọn file tạm", "Hardware, RAM, storage, Core status & temp cleanup"),
                 "Info", CAT_SYS, false, "device info thong tin may ram cpu storage",
                 new Runnable() { public void run() { DeviceInfoDialog.show(activity); } }));
+        catalog.add(new ToolEntry("📱", "#EC4899",
+                ModLang.t(activity, "Quản lý Ứng dụng & Trích xuất APK", "App Manager & APK Extractor"),
+                ModLang.t(activity, "Tìm app, trích .apk ra Download/ & Force Stop/Đóng băng (Shizuku)", "Extract .apk to Download/ & Shizuku Force Stop/Freeze"),
+                "Apps", CAT_SYS, true, "app manager apk extractor trich xuat dong bang freeze",
+                new Runnable() { public void run() { SystemShizukuDialog.showAppManager(activity); } }));
+        catalog.add(new ToolEntry("📡", "#22C55E",
+                ModLang.t(activity, "Chia sẻ File qua Wi-Fi (+ Mã QR)", "Wi-Fi File Share Server (+ QR)"),
+                ModLang.t(activity, "Mở server HTTP cục bộ kèm mã QR tải file nhanh cho PC/điện thoại", "Share any folder over Wi-Fi with scannable QR code"),
+                "Wi-Fi", CAT_SYS, true, "wifi file share qr truyen file lan",
+                new Runnable() { public void run() { LanAndToolchainDialog.showWifiFileShare(activity); } }));
+        catalog.add(new ToolEntry("🧰", "#38BDF8",
+                ModLang.t(activity, "Quản lý Toolchain & Gói (pkg)", "Toolchain & Package Manager"),
+                ModLang.t(activity, "Kiểm tra python/node/git/ffmpeg, chạy pkg update & agy-fix-paths", "Inspect runtimes, pkg update, agy-fix-paths & 1-tap install"),
+                "pkg", CAT_SYS, false, "pkg toolchain python node npm git ffmpeg fix paths",
+                new Runnable() { public void run() { LanAndToolchainDialog.showToolchainManager(activity); } }));
+        catalog.add(new ToolEntry("💿", "#A855F7",
+                ModLang.t(activity, "Phân tích Bộ nhớ Chi tiết", "Smart Storage Analyzer"),
+                ModLang.t(activity, "Xếp hạng Top thư mục nặng nhất trong app & Documents/", "Rank heaviest folders in app & Documents/ with usage bars"),
+                "Disk", CAT_SYS, false, "storage analyzer phan tich bo nho dung luong",
+                new Runnable() { public void run() { LanAndToolchainDialog.showStorageAnalyzer(activity); } }));
+        catalog.add(new ToolEntry("🪲", "#EF4444",
+                ModLang.t(activity, "Live Logcat & Phân tích Crash", "Live Logcat & Crash Analyzer"),
+                ModLang.t(activity, "Lọc log Error/Warn (Shizuku/App) & gửi 1 chạm cho AI sửa lỗi", "Filter Android logcat & 1-tap send stacktrace to AI"),
+                "Logcat", CAT_SYS, false, "logcat crash analyzer bug log shizuku",
+                new Runnable() { public void run() { SystemShizukuDialog.showLogcatViewer(activity); } }));
+        catalog.add(new ToolEntry("📶", "#06B6D4",
+                ModLang.t(activity, "Chẩn đoán Mạng & LAN", "Network & LAN Diagnostics"),
+                ModLang.t(activity, "Xem IP Wi-Fi, đo ping GitHub/Gemini/Cloudflare & lệnh kết nối PC", "LAN IP, latency check & PC connect commands"),
+                "Net", CAT_SYS, false, "network lan ping latency dns ip",
+                new Runnable() { public void run() { ModExtrasDialog.showNetworkDiagnostics(activity); } }));
         catalog.add(new ToolEntry("⚙", "#14B8A6",
-                ModLang.t(activity, "Tác vụ nền (agy-daemon)", "Background Daemon (agy-daemon)"),
-                ModLang.t(activity, "Quản lý lịch chạy tự động, xem log & bật/tắt tác vụ nền", "Manage scheduled background tasks, logs & status"),
-                "Tasks", CAT_SYS, false, "daemon background task tac vu nen",
-                new Runnable() { public void run() { DaemonManagerDialog.show(activity); } }));
+                ModLang.t(activity, "Tác vụ nền & Mẫu tự động (agy-daemon)", "Background Daemon & Presets (agy-daemon)"),
+                ModLang.t(activity, "Quản lý lịch chạy tự động & tạo nhanh lịch dọn rác/pin yếu", "Manage scheduled tasks & 1-tap automation presets"),
+                "Tasks", CAT_SYS, false, "daemon background task tac vu nen auto",
+                new Runnable() { public void run() { SystemShizukuDialog.showDaemonPresets(activity); } }));
         catalog.add(new ToolEntry("🌐", "#22C55E",
                 "Proxy & Custom Env Vars",
                 ModLang.t(activity, "Cài đặt HTTP_PROXY / biến môi trường tùy chỉnh", "Configure HTTP_PROXY / HTTPS_PROXY in profile.d"),

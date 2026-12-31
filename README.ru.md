@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-4.3.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-4.4-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#5-идентификаторы-и-сетевые-порты)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,7 +46,15 @@
 
 ---
 
-## 2. Что нового в Antigravity Mod v4.3.3 (Core `2.43.1`)
+## 2. Что нового в Antigravity Mod v4.4 (Core `2.43.1`)
+
+### Крупное обновление v4.4 (13 новых функций):
+* **Плавающий счётчик изменений кода (`+added / -removed`):** перетаскиваемый виджет прямо на экране (как Quick Dot), показывающий общее число добавленных/удалённых строк, нажатие открывает **Git Diff Inspector** (включается/выключается в настройках и Quick Dot).
+* **Git Diff & AI Code Review Inspector:** цветной просмотр `git status` и `git diff` + отправка ИИ на ревью или генерация Commit Message в 1 клик.
+* **One-Tap Project Starter и Библиотека промптов:** создание 5 шаблонов проектов (*HTML, React+Vite, Express, FastAPI, Telegram Bot*) и 8 профессиональных промптов.
+* **Менеджер приложений и извлечение APK:** поиск приложений, сохранение `.apk` в `Download/`, Force Stop и заморозка через Shizuku.
+* **Wi-Fi File Share (+ QR-код), Менеджер Toolchain (`pkg`), Анализатор памяти, Live Logcat и пресеты `agy-daemon`.**
+* **Бэкап/Восстановление настроек мода (`.json`), Ночной фильтр экрана (Night Shield + блокировка поворота) и Диагностика сети/LAN.**
 
 ### Новое в v4.3.3:
 * **Оптимизация всего устройства (`Device Scanner & Optimizer` — обязательный Shizuku для Среднего и Глубокого режимов):**
@@ -200,7 +208,7 @@
 ## 4. Быстрый старт (Quick Start)
 
 1. **Скачайте актуальный APK** на странице [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
-   * `antigravity-mod-4.3.3.apk` (`com.agy.mod`, порт `45167`).
+   * `antigravity-mod-4.4.apk` (`com.agy.mod`, порт `45167`).
    * *Устанавливается параллельно с оригинальным `com.agy` и поддерживает обновление поверх предыдущих версий `com.agy.mod` без потери данных.*
 2. **Выдайте разрешение на доступ к памяти** (`All Files Access`). *(Опционально: включите **Shizuku** для доступа к `rish` уровня ADB).*
 3. **Установите необходимые рантаймы** в терминале или попросите агента выполнить:
@@ -220,7 +228,7 @@
 | :--- | :--- | :--- |
 | **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
 | **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
-| **App Version** | `4.3.3` (`versionCode 50`) | `4.3.3` (`versionCode 50`) |
+| **App Version** | `4.4` (`versionCode 51`) | `4.4` (`versionCode 51`) |
 | **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
 | **HTTPS Port** | `45167` | `45168` |
 | **Gateway Port** | `45170` | `45171` |
@@ -237,7 +245,7 @@ agy_mod/
 ├── .github/workflows/
 │   └── build-and-release.yml  # CI/CD: загрузка ядра ARM64, тесты, сборка и релиз
 ├── config/
-│   ├── app.env                # Package name (com.agy.mod), версия (4.3.3), порты
+│   ├── app.env                # Package name (com.agy.mod), версия (4.4), порты
 │   └── AGENTS.md              # Правила окружения Android для ИИ-агента
 ├── modules/                   # 6 независимых подсистем (оригинальная архитектура v2.4+)
 │   ├── core/                  # Распаковка ядра, glibc loader, шимы, SHA-256 манифест
@@ -263,7 +271,7 @@ agy_mod/
 ### Способ 1: Автоматическая сборка через GitHub Actions *(рекомендуется)*
 1. Сделайте fork или push репозитория на GitHub.
 2. Откройте вкладку **Actions** → выберите **Build and Release Antigravity APKs** → **Run workflow**.
-3. *(Опционально)* Укажите `core_version` (например, `2.43.1` или `latest`) и `tag_name` (например, `v4.3.3-core-2.43.1`).
+3. *(Опционально)* Укажите `core_version` (например, `2.43.1` или `latest`) и `tag_name` (например, `v4.4-core-2.43.1`).
 4. Примерно через ~3 минуты скачайте APK и `SHA256SUMS.txt` на странице **Releases**.
 
 ### Способ 2: Локальная сборка (Linux / Android ARM64)
@@ -295,7 +303,7 @@ bash build.sh --dev
   * Оригинальный репозиторий: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(оригинальная версия v2.4.1 / Core 2.11.0)*
   * Вся базовая архитектура нативного Bionic/ARM64-запуска, 6 модулей ядра (`modules/*`), эмулятор `liblse_compat.so`, микро-демон `agy-daemon`, мост Shizuku (`rish`), менеджер пакетов `pkg` и сборщик APK без Gradle являются работой оригинального автора.
 * **Автор модификации (Mod Author):** [**NgocNam2006**](https://github.com/NgocNam2006)
-  * Репозиторий мода: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(от v2.5.x → v4.3.3 / Core 2.43.1)*
+  * Репозиторий мода: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(от v2.5.x → v4.4 / Core 2.43.1)*
   * Обновление ядра `language_server` и Web UI до `2.43.1`, выделение пакета `com.agy.mod`, адаптация бинарных/ARMv8.0-патчей, HTTP/2 мультиплексирование и loopback TLS warmup, исправление локализации `/i18n/`, восстановление раздела **Customizations** в Настройках и настройка CI/CD в GitHub Actions.
 
 <div align="center">

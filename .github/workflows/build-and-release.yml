@@ -324,11 +324,22 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Nâng cấp `Quét & Tối ưu hóa Thiết bị` — Tối ưu hóa toàn bộ thiết bị (Bắt buộc Shizuku ở mức Trung bình & Chuyên sâu):**
-              - **🟢 Cơ bản (Không cần Shizuku):** dọn cache ứng dụng, `.gemini/tmp`, cắt gọn `core.log` lớn & giải phóng Java Heap GC.
-              - **🟡 Trung bình — Tối ưu toàn thiết bị (`🔒 Bắt buộc Shizuku`):** dọn bộ nhớ đệm toàn bộ ứng dụng trên máy (`pm trim-caches 4096M`), giải phóng RAM nền toàn hệ thống (`am kill-all` + thu hồi RAM các ứng dụng bên thứ 3) & dọn file ART thừa (`pm art cleanup`).
-              - **🔴 Chuyên sâu — Tối ưu toàn thiết bị tối đa (`🔒 Bắt buộc Shizuku`):** gồm mức Trung bình + dọn `pkg` cache + dọn sạch tối đa cache toàn bộ ứng dụng trên máy + biên dịch tối ưu **ART `speed-profile` cho TẤT CẢ ứng dụng** (`cmd package compile -m speed-profile -a`) + bảo trì lưu trữ toàn thiết bị (`sm idle-maint run` / `fstrim`), kèm báo cáo RAM & Storage Trước → Sau chi tiết.
-              - **Kiểm tra Shizuku bắt buộc:** nếu chưa bật Shizuku, app sẽ chặn chạy mức Trung bình/Chuyên sâu và hiển thị nút **Kết nối / Mở Shizuku** ngay lập tức.
-            - **Bao gồm toàn bộ bản vá v4.3.2:** sửa kích hoạt hộp thoại Điều khoản Bản quyền & Bảo mật bắt buộc sau khi đăng nhập (hỗ trợ `jetski-standalone-oauth-token-unified`) & đưa Tối ưu hóa Thiết bị vào menu mặc định `Quick Assistive Dot`.
+            - **Bộ đếm dòng code nổi (`+added / -removed`) hiển thị trực tiếp trên màn hình (như Quick Dot):** tự động hiện thẳng tổng số dòng code thêm/xóa (`+` xanh / `-` đỏ) ngay trên màn hình, kéo thả tự do, nhớ vị trí, chạm vào mở ngay **Git Diff Inspector** (có công tắc bật/tắt trong `Mod app`, `Mod Tools` & `Quick Dot`)
+            - **Bộ Công cụ AI & Vibe Coding v4.4:**
+              - **Git Diff & AI Code Review Inspector:** xem trực quan `git status` & `git diff` tô màu `+ / -`, kèm nút 1 chạm **Gửi AI Review Code** và **Tạo Commit Message chuẩn Conventional Commits**.
+              - **Khởi tạo Dự án Nhanh (One-Tap Project Starter):** tạo sẵn khung mẫu *HTML/CSS/JS*, *React + Vite*, *Node.js Express*, *Python FastAPI*, *Telegram Bot* trong `Documents/`.
+              - **Thư viện Mẫu Lệnh Chuyên Sâu:** 8 mẫu prompt chuyên biệt (*Debug Crash, Refactor, Unit Test, Security Audit, Hiệu năng, UI Mobile, REST API, README*).
+            - **Quản trị Hệ thống & Shizuku Android:**
+              - **App Manager & APK Extractor:** tìm kiếm ứng dụng, **trích xuất file `.apk` ra `Download/`**, mở App Settings, và (qua Shizuku) **Force Stop / Đóng băng & Mở lại app**.
+              - **Live Logcat Viewer & Crash Analyzer:** lọc log theo mức độ (`Error / Warn / Info`) và gửi 1 chạm sang AI phân tích nguyên nhân crash.
+              - **Tự động hóa `agy-daemon` 1 chạm:** tạo nhanh lịch dọn file tạm 6h, cảnh báo pin yếu `<15%`, kiểm tra dung lượng định kỳ.
+            - **Mobile IDE, Mạng LAN & Chất lượng Trải nghiệm:**
+              - **Wi-Fi File Share Server + Mã QR:** chia sẻ bất kỳ thư mục nào qua HTTP nội bộ kèm mã QR cho PC/điện thoại cùng Wi-Fi.
+              - **Toolchain & Package Manager UI (`pkg`):** xem trạng thái `python / node / npm / git / ffmpeg / sqlite3`, chạy 1 chạm `pkg update`, `agy-fix-paths` và cài nhanh gói.
+              - **Smart Storage Analyzer:** xếp hạng Top thư mục chiếm dung lượng cao nhất trong app & `Documents/` với thanh `%` trực quan.
+              - **Backup & Restore Cấu hình Mod (`.json`):** sao lưu/khôi phục toàn bộ cài đặt Mod sang 1 file trong `Download/`.
+              - **Code Night Shield & Screen Controls:** lớp phủ lọc ánh sáng xanh dịu mắt ban đêm (3 mức ấm) + khóa xoay Dọc/Ngang nhanh.
+              - **Network & LAN Diagnostics:** đo độ trễ thực tế GitHub / Gemini / Cloudflare + lệnh kết nối PC (`adb connect`, Dev Server LAN).
+            - **Bao gồm toàn bộ nâng cấp v4.3.3:** Tối ưu hóa toàn thiết bị (Bắt buộc Shizuku ở mức Trung bình & Chuyên sâu), Hộp thoại Điều khoản Bản quyền & Bảo mật sau khi đăng nhập
             - **Daily Auto-Build & Trang web giới thiệu tự cập nhật:** https://ngocnam2006.github.io/agy_mod/
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256
