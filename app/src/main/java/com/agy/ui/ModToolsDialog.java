@@ -396,6 +396,11 @@ public final class ModToolsDialog {
                 ModLang.t(activity, "Bảo vệ dự án & mã khóa khi mở ứng dụng", "Protect projects & tokens on launch"),
                 appLock ? "ON" : "OFF", CAT_SYS, false, "lock khoa van tay pin bao mat",
                 new Runnable() { public void run() { activity.setAppLockEnabled(!DesktopModePrefs.isAppLockEnabled(activity)); } }));
+        catalog.add(new ToolEntry("🧹", "#22C55E",
+                ModLang.t(activity, "Quét & Tối ưu hóa Thiết bị (3 cấp độ)", "Device Scanner & Optimizer (3-Tier)"),
+                ModLang.t(activity, "Chấm điểm sức khỏe máy & tối ưu Cơ bản / Trung bình / Chuyên sâu", "Health score & Basic / Balanced / Deep optimization"),
+                "Boost", CAT_SYS, true, "optimize boost toi uu quet rac ram cache shizuku",
+                new Runnable() { public void run() { DeviceOptimizerDialog.show(activity); } }));
         catalog.add(new ToolEntry("📊", "#06B6D4",
                 ModLang.t(activity, "Giám sát Tài nguyên (Live Monitor)", "Live System & Core Monitor"),
                 ModLang.t(activity, "Theo dõi RAM, Storage, Core RSS mỗi 2 giây & dọn rác 1 chạm", "Auto-refresh RAM, Storage, Core RSS & 1-tap Clean Cache"),

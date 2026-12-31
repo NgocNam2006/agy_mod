@@ -634,6 +634,10 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { SqliteAndMonitorDialog.showLiveMonitor(MainActivity.this); } });
     }
 
+    public void openDeviceOptimizer() {
+        runOnUiThread(new Runnable() { public void run() { DeviceOptimizerDialog.show(MainActivity.this); } });
+    }
+
     private void setupNativeQuickDot() {
         if (rootLayout == null) return;
         final float density = getResources().getDisplayMetrics().density;
@@ -761,7 +765,7 @@ public class MainActivity extends Activity
             public void run() {
                 final String[] allKeys = new String[]{
                         "files", "server", "preview", "clip", "git", "pad",
-                        "clone", "sqlite", "zip", "monitor", "shell", "snippets"
+                        "clone", "sqlite", "zip", "monitor", "optimizer", "shell", "snippets"
                 };
                 final String[] allLabels = new String[]{
                         ModLang.t(MainActivity.this, "Quản lý File & Sửa Code", "Mini File Explorer & Editor"),
@@ -774,6 +778,7 @@ public class MainActivity extends Activity
                         ModLang.t(MainActivity.this, "Trình xem SQLite (.db)", "Mini SQLite Viewer"),
                         ModLang.t(MainActivity.this, "Nén & Chia sẻ Dự án (.zip)", "Clean Project .zip & Share"),
                         ModLang.t(MainActivity.this, "Giám sát Tài nguyên (Live)", "Live Resource Monitor"),
+                        ModLang.t(MainActivity.this, "Quét & Tối ưu hóa Thiết bị", "Device Scanner & Optimizer"),
                         ModLang.t(MainActivity.this, "Quick Shell (Mini Terminal)", "Quick Shell"),
                         ModLang.t(MainActivity.this, "Prompt Snippets (Mẫu lệnh)", "Prompt Snippets")
                 };
@@ -817,6 +822,7 @@ public class MainActivity extends Activity
                                 else if ("sqlite".equals(k)) SqliteAndMonitorDialog.showSqliteViewer(MainActivity.this);
                                 else if ("zip".equals(k)) RepoClonerDialog.showProjectZipShare(MainActivity.this);
                                 else if ("monitor".equals(k)) SqliteAndMonitorDialog.showLiveMonitor(MainActivity.this);
+                                else if ("optimizer".equals(k)) DeviceOptimizerDialog.show(MainActivity.this);
                                 else if ("shell".equals(k)) QuickShellDialog.show(MainActivity.this);
                                 else if ("snippets".equals(k)) PromptSnippetsDialog.show(MainActivity.this);
                                 else if ("mod_tools".equals(k)) ModToolsDialog.show(MainActivity.this);

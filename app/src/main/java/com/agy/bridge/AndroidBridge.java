@@ -501,6 +501,13 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public void openDeviceOptimizer(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openDeviceOptimizer();
+    }
+
+    @JavascriptInterface
     public boolean isDesktopLayoutModded() {
         final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);
