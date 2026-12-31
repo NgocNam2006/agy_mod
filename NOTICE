@@ -1,0 +1,49 @@
+Antigravity Mod for Android (com.agy.mod)
+=========================================
+
+1. Attribution & Copyright
+--------------------------
+- Original Upstream Android Port:
+  Copyright 2025-2026 werdio325-png
+  Repository: https://github.com/werdio325-png/antigravity-android
+  License: Apache License, Version 2.0
+
+- Mod Author & Maintainer (v2.5.x -> current):
+  Copyright 2026 NgocNam2006
+  Repository: https://github.com/NgocNam2006/agy_mod
+  License: Apache License, Version 2.0
+
+2. Non-Affiliation & Trademark Disclaimer
+-----------------------------------------
+Antigravity Mod for Android is an independent, non-commercial, community-maintained
+modification. This project is NOT affiliated with, associated with, authorized by,
+endorsed by, or in any way officially connected with Google LLC, Alphabet Inc.,
+or any of their subsidiaries or affiliates.
+
+"Google", "Android", "Gemini", and "Antigravity" are trademarks or registered
+trademarks of Google LLC. All other trademarks and third-party names belong to
+their respective owners.
+
+3. Upstream Runtime & Third-Party Components
+--------------------------------------------
+This repository contains Android wrapper code, UI patches, build scripts, and
+mod utilities licensed under Apache-2.0. Official upstream ARM64 runtime binaries
+are NOT redistributed inside this Git source tree; during automated CI builds,
+upstream packages are fetched directly from their official distribution channels
+and remain subject to their respective original terms of service and licenses.
+
+4. Limitation of Liability (Mod Author Protection)
+--------------------------------------------------
+Under Sections 7 and 8 of the Apache License 2.0, this software and all mod
+features (including local shell execution, Git operations, Shizuku/ADB integration,
+API key storage, and in-app OTA updates) are provided "AS IS", WITHOUT WARRANTY
+OF ANY KIND.
+
+You assume full and sole responsibility for:
+- Reviewing and verifying commands executed in the local shell or via Shizuku/ADB.
+- Complying with Google's Terms of Service and applicable local laws.
+- Safeguarding your own API keys, SSH keys, tokens, and project data.
+
+In no event shall the Mod Author (NgocNam2006) or any contributor be held liable
+for any direct, indirect, incidental, consequential, or legal damages arising
+from the installation, use, modification, or redistribution of this software.

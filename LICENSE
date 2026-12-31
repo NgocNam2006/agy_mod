@@ -174,3 +174,35 @@
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
+
+   ---------------------------------------------------------------------------
+   COPYRIGHT & ATTRIBUTION NOTICE
+
+   Original Upstream Android Port:
+     Copyright 2025-2026 werdio325-png (werdio325-png/antigravity-android)
+
+   Antigravity Mod for Android (com.agy.mod) Modifications & Enhancements:
+     Copyright 2026 NgocNam2006 (NgocNam2006/agy_mod)
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+   INDEPENDENT PROJECT & LEGAL DISCLAIMER (SEE ALSO: NOTICE & SECURITY.md):
+   This project is an independent, community-maintained modification and is
+   NOT affiliated with, endorsed by, sponsored by, or officially connected
+   with Google LLC or any of its subsidiaries. All product names, logos,
+   trademarks, and upstream runtime binaries remain the property of their
+   respective owners. The Mod Author (NgocNam2006) provides these
+   modifications strictly for educational, research, and personal development
+   purposes on an "AS IS" basis and accepts zero liability for any direct or
+   indirect damages, data loss, account restrictions, or device issues
+   resulting from the use or misuse of this software.
