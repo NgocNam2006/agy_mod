@@ -50,6 +50,8 @@ def main():
     min_api = env.get("MIN_API", "24")
     target_sdk = env.get("TARGET_SDK", "28")
     is_debug = "true" if is_dev else "false"
+    tg_bot_token = os.environ.get("AGY_TG_BOT_TOKEN", "")
+    tg_chat_id = os.environ.get("AGY_TG_CHAT_ID", "")
 
     build_config_pkg = "com.agy"
     pkg_dir = os.path.join(build_dir, "gen", *build_config_pkg.split("."))
@@ -75,6 +77,8 @@ def main():
         f.write("    public static final int MIN_API = %s;\n" % min_api)
         f.write("    public static final int TARGET_SDK = %s;\n" % target_sdk)
         f.write("    public static final boolean DEBUG = %s;\n" % is_debug)
+        f.write("    public static final String TG_BOT_TOKEN = %s;\n" % java_string(tg_bot_token))
+        f.write("    public static final String TG_CHAT_ID = %s;\n" % java_string(tg_chat_id))
         f.write("}\n")
 
     # 2. gen.xml

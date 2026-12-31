@@ -614,6 +614,10 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { DevServerHubDialog.showSafeModeDialog(MainActivity.this); } });
     }
 
+    public void openModFeedback() {
+        runOnUiThread(new Runnable() { public void run() { ModFeedbackDialog.show(MainActivity.this); } });
+    }
+
     private void setupNativeQuickDot() {
         if (rootLayout == null) return;
         final float density = getResources().getDisplayMetrics().density;

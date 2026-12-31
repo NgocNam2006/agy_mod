@@ -248,7 +248,6 @@ def patch_mod_app_tab_v243(content):
         + filt_card("agy-mod-shizuku", "K\\u1ebft n\\u1ed1i Shizuku (Quy\\u1ec1n ADB)", "T\\u00f9y ch\\u1ecdn: ch\\u1ec9 c\\u1ea7n n\\u1ebfu b\\u1ea1n mu\\u1ed1n c\\u00e0i APK ho\\u1eb7c b\\u1eaft l\\u1ed7i Android Logcat", "K\\u1ebft n\\u1ed1i \\u203a", "connectShizuku", "shizuku adb rish quyen", False) + ","
         + filt_card("agy-mod-device-info", "Th\\u00f4ng tin thi\\u1ebft b\\u1ecb & S\\u1ee9c kh\\u1ecfe m\\u00e1y", "Xem CPU, RAM, b\\u1ed9 nh\\u1edb tr\\u1ed1ng, c\\u1ed5ng Core & d\\u1ecdn file t\\u1ea1m", "Xem \\u203a", "openDeviceInfo", "device info thong tin may ram cpu storage", False) + ","
         + filt_card("agy-mod-safe-mode", "Ch\\u1ebf \\u0111\\u1ed9 An to\\u00e0n (Safe Mode / Auto-Heal)", "Ph\\u1ee5c h\\u1ed3i khi l\\u1ed7i giao di\\u1ec7n ho\\u1eb7c Core b\\u1ecb treo (kh\\u00f4ng m\\u1ea5t d\\u1eef li\\u1ec7u)", "Heal \\u203a", "openSafeMode", "safe mode auto heal phuc hoi sua loi treo", False) + ","
-        + filt_card("agy-mod-ota", "C\\u1eadp nh\\u1eadt \\u1ee9ng d\\u1ee5ng (GitHub OTA)", "Ki\\u1ec3m tra b\\u1ea3n m\\u1edbi, \\u0111\\u1ecdc thay \\u0111\\u1ed5i & t\\u1ea3i/c\\u00e0i ngay trong app", "Ki\\u1ec3m tra \\u203a", "checkUpdates", "ota update cap nhat version", False) + ","
         + '(!isBeginner&&!qNorm)&&' + sec_hdr("4. C\\u00f4ng c\\u1ee5 N\\u00e2ng cao (Ch\\u1ebf \\u0111\\u1ed9 Pro)") + ","
         + filt_card("agy-mod-env-vault", "Kho kh\\u00f3a API (.env Vault)", "C\\u1ea5t gi\\u1eef c\\u00e1c m\\u00e3 API (chmod 600) & b\\u01a1m 1 ch\\u1ea1m v\\u00e0o .env d\\u1ef1 \\u00e1n", ".env \\u203a", "openEnvVault", "env vault api key secret gemini openai", True) + ","
         + filt_card("agy-mod-api-tester", "Mini API Tester (Postman thu g\\u1ecdn)", "G\\u1eedi GET/POST/PUT/DELETE, xem JSON & g\\u1eedi cho AI debug", "API \\u203a", "openApiTester", "api tester postman get post json http", True) + ","
@@ -354,10 +353,14 @@ def enable_mobile_new_conversation(content):
 
 
 def patch_copyright_tab(content):
-    """Add Copyright item directly under Provide Feedback in both Mobile and Desktop Settings."""
-    if 'openCopyright(' in content:
+    """Add Mod Author Feedback, GitHub Update (OTA), and Copyright directly under
+    Provide Feedback in both Mobile and Desktop Settings sidebars."""
+    if 'openModFeedback(' in content and 'openCopyright(' in content:
         return content, 0
     changed = 0
+
+    fb_label = "G\\u1eedi \\u00dd Ki\\u1ebfn Ph\\u1ea3n H\\u1ed3i Cho Mod Author"
+    ota_label = "GitHub Update (OTA)"
 
     # 1. Mobile Settings sidebar (kYc) - anchor on literal key:"Provide Feedback"
     mob_anchor = '{key:"Provide Feedback",text:"Provide Feedback"'
@@ -372,6 +375,10 @@ def patch_copyright_tab(content):
             r_id, item_comp = m.group(1), m.group(2)
             ins_pos = max(0, idx - 60) + m.end()
             inject = (
+                f',{r_id}.createElement({item_comp},{{key:"ModFeedback",text:"ModFeedback",label:"{fb_label}",'
+                'onClick:()=>{try{window.Android&&window.Android.openModFeedback(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}}})'
+                f',{r_id}.createElement({item_comp},{{key:"GitHubOTA",text:"GitHubOTA",label:"{ota_label}",'
+                'onClick:()=>{try{window.Android&&window.Android.checkUpdates(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}}})'
                 f',{r_id}.createElement({item_comp},{{key:"Copyright",text:"Copyright",label:"Copyright",'
                 'onClick:()=>{try{window.Android&&window.Android.openCopyright(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}}})'
             )
@@ -389,6 +396,10 @@ def patch_copyright_tab(content):
             r_id, item_comp = m_head.group(1), m_head.group(2)
             ins_pos = max(0, idx2 - 60) + m_tail.end()
             inject = (
+                f',{r_id}.createElement({item_comp},{{text:"ModFeedback",label:"{fb_label}",icon:"feedback",'
+                'onClick:()=>{try{window.Android&&window.Android.openModFeedback(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},isActive:!1})'
+                f',{r_id}.createElement({item_comp},{{text:"GitHubOTA",label:"{ota_label}",icon:"download",'
+                'onClick:()=>{try{window.Android&&window.Android.checkUpdates(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},isActive:!1})'
                 f',{r_id}.createElement({item_comp},{{text:"Copyright",label:"Copyright",icon:"info",'
                 'onClick:()=>{try{window.Android&&window.Android.openCopyright(window.__AG_NATIVE_BRIDGE_TOKEN__||"")}catch(_){}},isActive:!1})'
             )

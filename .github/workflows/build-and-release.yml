@@ -280,6 +280,9 @@ jobs:
           bash web/tests/selftest.sh
 
       - name: Build Antigravity Mod APK (com.agy.mod)
+        env:
+          AGY_TG_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          AGY_TG_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           bash build.sh
 
@@ -321,13 +324,8 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Sửa triệt để lỗi Nút bong bóng nổi mở nhanh (Quick Assistive Dot) không hiện khi đã bật:** viết lại hoàn toàn bằng **Native Android Overlay View** trên `rootLayout` thay vì DOM/CSS trong WebView — hiển thị tức thì 100% trên cả Mobile lẫn Desktop Mode, **kéo thả tự do** dọc hai mép màn hình và tự động hít gọn về mép gần nhất!
-            - **Mini File Explorer & Sửa Code nhanh:** duyệt cây thư mục dự án (`Documents/` & `scratch/`), tạo file mới, xem/sửa nhanh file code trong HyperOS Bottom Sheet và bấm 1 chạm **Hỏi AI về file này**
-            - **Dev Server Hub (Chạy Web Server 1 chạm):** tự động nhận diện loại dự án (`HTML`, `Node.js`, `Vite/React`, `Python FastAPI`), bật/dừng server nền kèm xem live log và mở **Live Web Preview** ngay trong cùng màn hình
-            - **Smart Project Context (Tiết kiệm Quota AI):** gom cây thư mục + `package.json` / `requirements.txt` / `README.md` thành 1 đoạn tóm tắt siêu gọn chèn vào đầu chat giúp AI hiểu toàn bộ dự án mà không tốn nhiều lượt đọc file
-            - **Sổ nháp nhanh (Quick Scratchpad):** ghi chú ý tưởng, danh sách bug cục bộ và đẩy thẳng vào ô chat chỉ với 1 chạm
-            - **Mã QR chia sẻ LAN (trong Port Radar):** tự sinh mã QR sắc nét ngay trong app cho địa chỉ `http://192.168.x.x:PORT` để máy tính / điện thoại khác quét là mở web ngay
-            - **Cài nhanh APK (Shizuku `pm install -r`):** quét các file `.apk` trong `Download/` & `Documents/` và cài 1 chạm qua Shizuku
-            - **Chế độ An toàn (Safe Mode / Auto-Heal):** đặt lại tùy biến UI, xóa cache WebView & khởi động lại Core sạch sẽ khi gặp xung đột mà không mất dự án hay lịch sử chat
+            - **Tab riêng `Gửi Ý Kiến Phản Hồi Cho Mod Author`:** đặt ngay dưới mục phản hồi gốc trong Cài đặt (giữ nguyên form gửi Google, không thay thế), giao diện form đầy đủ (loại phản hồi, mô tả chi tiết, các bước tái hiện, liên hệ tùy chọn, đính kèm thông số máy) và gửi trực tiếp về Telegram của Mod Author
+            - **Đưa `GitHub Update (OTA)` ra ngoài thanh Cài đặt chính:** truy cập kiểm tra & cập nhật bản mới nhanh hơn chỉ với 1 chạm
+            - **Bao gồm toàn bộ nâng cấp v4.0 – v4.0.1:** Nút bóng nổi mở nhanh (Native Android kéo thả tự do), Mini File Explorer & Sửa Code nhanh, Dev Server Hub 1 chạm, Smart Project Context, Quick Scratchpad, Mã QR chia sẻ LAN, Cài nhanh APK (Shizuku) & Safe Mode
             - **Daily Auto-Build & Trang web giới thiệu tự cập nhật:** https://ngocnam2006.github.io/agy_mod/
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256
