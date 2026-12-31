@@ -82,6 +82,7 @@ public class MainActivity extends Activity
     private boolean awaitingAppLock = false;
     private final List<String> clipboardHistory = new ArrayList<>();
     private android.content.ClipboardManager.OnPrimaryClipChangedListener clipboardListener;
+    private android.widget.TextView quickDotView;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -162,6 +163,7 @@ public class MainActivity extends Activity
         setContentView(rootLayout);
 
         rootLayout.addView(webViewHost.getWebView(), ViewParams.full());
+        setupNativeQuickDot();
 
         splash = new SplashController(this, themeManager, rootLayout);
         splash.setRetryListener(this::retryCore);
@@ -612,13 +614,116 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { DevServerHubDialog.showSafeModeDialog(MainActivity.this); } });
     }
 
+    private void setupNativeQuickDot() {
+        if (rootLayout == null) return;
+        final float density = getResources().getDisplayMetrics().density;
+        final int size = Math.round(44 * density);
+        final int margin = Math.round(10 * density);
+
+        android.widget.TextView dot = new android.widget.TextView(this);
+        dot.setText("⚡");
+        dot.setTextColor(android.graphics.Color.parseColor("#E0F2FE"));
+        dot.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18);
+        dot.setGravity(android.view.Gravity.CENTER);
+        dot.setAlpha(0.9f);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            dot.setElevation(10 * density);
+        }
+
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(android.graphics.Color.parseColor("#CC0F172A"));
+        bg.setStroke(Math.round(1.5f * density), android.graphics.Color.parseColor("#38BDF8"));
+        dot.setBackground(bg);
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size);
+        lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+        dot.setLayoutParams(lp);
+
+        // Position at right edge, ~65% down the screen
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        dot.setX(Math.max(margin, screenW - size - margin));
+        dot.setY(Math.max(margin * 6, (int) (screenH * 0.65f)));
+
+        final float touchSlop = Math.round(8 * density);
+        dot.setOnTouchListener(new View.OnTouchListener() {
+            private float downRawX, downRawY, startX, startY;
+            private boolean dragged;
+
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent ev) {
+                switch (ev.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        downRawX = ev.getRawX();
+                        downRawY = ev.getRawY();
+                        startX = v.getX();
+                        startY = v.getY();
+                        dragged = false;
+                        v.setAlpha(1.0f);
+                        return true;
+                    case android.view.MotionEvent.ACTION_MOVE:
+                        float dx = ev.getRawX() - downRawX;
+                        float dy = ev.getRawY() - downRawY;
+                        if (!dragged && (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop)) {
+                            dragged = true;
+                        }
+                        if (dragged) {
+                            int maxX = Math.max(margin, rootLayout.getWidth() - v.getWidth() - margin);
+                            int maxY = Math.max(margin, rootLayout.getHeight() - v.getHeight() - margin);
+                            float nx = Math.max(margin, Math.min(maxX, startX + dx));
+                            float ny = Math.max(margin * 4, Math.min(maxY, startY + dy));
+                            v.setX(nx);
+                            v.setY(ny);
+                        }
+                        return true;
+                    case android.view.MotionEvent.ACTION_UP:
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                        v.setAlpha(0.9f);
+                        if (!dragged && ev.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                            openQuickDotMenu();
+                        } else if (dragged) {
+                            int w = rootLayout.getWidth();
+                            float snapX = (v.getX() + v.getWidth() / 2f) < (w / 2f)
+                                    ? margin
+                                    : Math.max(margin, w - v.getWidth() - margin);
+                            v.animate().x(snapX).setDuration(180).start();
+                        }
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        dot.setVisibility(DesktopModePrefs.isQuickDotEnabled(this) ? View.VISIBLE : View.GONE);
+        quickDotView = dot;
+        rootLayout.addView(dot);
+    }
+
     public void setQuickDotEnabled(final boolean enabled) {
         DesktopModePrefs.setQuickDotEnabled(this, enabled);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (quickDotView == null) {
+                    setupNativeQuickDot();
+                }
+                if (quickDotView != null) {
+                    quickDotView.setVisibility(enabled ? View.VISIBLE : View.GONE);
+                    if (enabled) {
+                        quickDotView.bringToFront();
+                        if (splash != null && splash.view() != null && splash.view().getVisibility() == View.VISIBLE) {
+                            splash.view().bringToFront();
+                        }
+                    }
+                }
+            }
+        });
         if (webViewHost != null && webViewHost.getWebView() != null) {
             webViewHost.getWebView().post(new Runnable() {
                 public void run() {
                     webViewHost.getWebView().evaluateJavascript(
-                            "window.__agSetQuickDot && window.__agSetQuickDot(" + (enabled ? "true" : "false") + ");", null);
+                            "window.__agSetQuickDot && window.__agSetQuickDot(false);", null);
                 }
             });
         }

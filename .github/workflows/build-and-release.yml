@@ -321,6 +321,7 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
+            - **Sửa triệt để lỗi Nút bong bóng nổi mở nhanh (Quick Assistive Dot) không hiện khi đã bật:** viết lại hoàn toàn bằng **Native Android Overlay View** trên `rootLayout` thay vì DOM/CSS trong WebView — hiển thị tức thì 100% trên cả Mobile lẫn Desktop Mode, **kéo thả tự do** dọc hai mép màn hình và tự động hít gọn về mép gần nhất!
             - **Mini File Explorer & Sửa Code nhanh:** duyệt cây thư mục dự án (`Documents/` & `scratch/`), tạo file mới, xem/sửa nhanh file code trong HyperOS Bottom Sheet và bấm 1 chạm **Hỏi AI về file này**
             - **Dev Server Hub (Chạy Web Server 1 chạm):** tự động nhận diện loại dự án (`HTML`, `Node.js`, `Vite/React`, `Python FastAPI`), bật/dừng server nền kèm xem live log và mở **Live Web Preview** ngay trong cùng màn hình
             - **Smart Project Context (Tiết kiệm Quota AI):** gom cây thư mục + `package.json` / `requirements.txt` / `README.md` thành 1 đoạn tóm tắt siêu gọn chèn vào đầu chat giúp AI hiểu toàn bộ dự án mà không tốn nhiều lượt đọc file

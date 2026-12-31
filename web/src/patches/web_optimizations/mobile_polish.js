@@ -185,63 +185,14 @@ function installMobilePolish(doc) {
       applyUiCustom(cfg);
     };
 
-    // Optional Quick Assistive Dot (OFF by default, toggleable in System -> Mod app)
-    var syncQuickDot = function (enabled) {
+    // Quick Assistive Dot is now rendered natively in MainActivity (draggable Android overlay).
+    // Keep a no-op cleanup hook so any stale WebView DOM dot is always removed.
+    window.__agSetQuickDot = function () {
       try {
         var existing = doc.getElementById('agy-quick-dot');
-        if (!enabled) {
-          if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-          return;
-        }
-        if (existing || !doc.body) return;
-        if (!doc.querySelector('style[data-agy="quick-dot-css"]')) {
-          var qcss = doc.createElement('style');
-          qcss.setAttribute('data-agy', 'quick-dot-css');
-          qcss.textContent =
-            '#agy-quick-dot {' +
-            '  position: fixed; right: 10px; bottom: 130px; z-index: 9997;' +
-            '  width: 38px; height: 38px; border-radius: 50%;' +
-            '  border: 1px solid rgba(56, 189, 248, 0.55);' +
-            '  background: rgba(15, 23, 42, 0.72); color: #7dd3fc;' +
-            '  font-size: 16px; font-weight: 700; display: flex;' +
-            '  align-items: center; justify-content: center;' +
-            '  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);' +
-            '  box-shadow: 0 4px 14px rgba(0,0,0,0.35); cursor: pointer;' +
-            '  touch-action: manipulation; opacity: 0.85;' +
-            '}' +
-            '#agy-quick-dot:active { transform: scale(0.92); opacity: 1; }' +
-            'body:has([role="dialog"]) #agy-quick-dot { display: none !important; }';
-          (doc.head || doc.documentElement).appendChild(qcss);
-        }
-        var dot = doc.createElement('button');
-        dot.id = 'agy-quick-dot';
-        dot.type = 'button';
-        dot.setAttribute('aria-label', 'Quick Assistive Menu');
-        dot.textContent = '⚡';
-        dot.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          try {
-            if (window.Android && typeof window.Android.openQuickDotMenu === 'function') {
-              window.Android.openQuickDotMenu(window.__AG_NATIVE_BRIDGE_TOKEN__ || '');
-            }
-          } catch (_) {}
-        });
-        doc.body.appendChild(dot);
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
       } catch (_) {}
     };
-
-    window.__agSetQuickDot = syncQuickDot;
-    try {
-      if (window.Android && typeof window.Android.isQuickDotEnabled === 'function' && window.Android.isQuickDotEnabled()) {
-        if (doc.readyState === 'loading') {
-          doc.addEventListener('DOMContentLoaded', function () { syncQuickDot(true); }, { once: true });
-        } else {
-          syncQuickDot(true);
-        }
-        setTimeout(function () { syncQuickDot(true); }, 1500);
-      }
-    } catch (_) {}
 
     applyUiCustom(initialCfg);
   } catch (e) {}
