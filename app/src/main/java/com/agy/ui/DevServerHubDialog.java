@@ -225,9 +225,29 @@ public final class DevServerHubDialog {
 
     public static void stopActiveServer() {
         Process p = activeProcess;
+        final int portToKill = activePort;
         activeProcess = null;
+        activePort = 0;
+        activeProject = "";
         if (p != null) {
             try { p.destroy(); } catch (Exception ignored) {}
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    p.destroyForcibly();
+                }
+            } catch (Exception ignored) {}
+        }
+        if (portToKill > 0) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String cmd = "fuser -k " + portToKill + "/tcp 2>/dev/null || pkill -f ':" + portToKill + "' 2>/dev/null || true";
+                        new ProcessBuilder("/system/bin/sh", "-c", cmd).start().waitFor();
+                    } catch (Exception ignored) {
+                    }
+                }
+            }, "agy-stop-srv").start();
         }
     }
 

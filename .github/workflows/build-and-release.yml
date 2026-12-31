@@ -324,8 +324,10 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Tab riêng `Gửi Ý Kiến Phản Hồi Cho Mod Author`:** đặt ngay dưới mục phản hồi gốc trong Cài đặt (giữ nguyên form gửi Google, không thay thế), giao diện form đầy đủ (loại phản hồi, mô tả chi tiết, các bước tái hiện, liên hệ tùy chọn, đính kèm thông số máy) và gửi trực tiếp về Telegram của Mod Author
-            - **Đưa `GitHub Update (OTA)` ra ngoài thanh Cài đặt chính:** truy cập kiểm tra & cập nhật bản mới nhanh hơn chỉ với 1 chạm
-            - **Bao gồm toàn bộ nâng cấp v4.0 – v4.0.1:** Nút bóng nổi mở nhanh (Native Android kéo thả tự do), Mini File Explorer & Sửa Code nhanh, Dev Server Hub 1 chạm, Smart Project Context, Quick Scratchpad, Mã QR chia sẻ LAN, Cài nhanh APK (Shizuku) & Safe Mode
+            - **GitHub Repo Cloner (1 chạm, hỗ trợ cả Private):** dán URL `owner/repo` hoặc chọn thẳng từ danh sách repo của bạn (tự dùng `$GITHUB_TOKEN` & TLS cert cục bộ), clone vào `Documents/` và mở sẵn prompt vào chat
+            - **Mini SQLite Viewer (`.db` / `.sqlite`):** quét & mở file SQLite chỉ đọc ngay trong app, xem dữ liệu, chạy nhanh câu `SELECT` và bấm 1 chạm **Gửi Schema cho AI**
+            - **Nén & Chia sẻ Dự án sạch (`.zip` + Android Share):** tự động loại bỏ `.git/`, `node_modules/`, `__pycache__/`, `.env` (tránh lộ API Key) và mở ngay menu chia sẻ sang Telegram, Drive, Email
+            - **Live System & Core Monitor:** theo dõi thời gian thực (mỗi 2 giây) mức RAM máy, bộ nhớ trống, App RSS, trạng thái Core & dung lượng cache kèm nút **Dọn rác 1 chạm**
+            - **Nâng cấp Quick Assistive Dot v2 & Rà soát sửa lỗi:** tự **nhớ vị trí kéo thả** sau khi tắt mở lại app & xoay màn hình, cho phép **tùy chỉnh danh sách công cụ yêu thích** ngay trong bóng nổi, và vá triệt để tiến trình con còn sót khi dừng **Dev Server Hub**
             - **Daily Auto-Build & Trang web giới thiệu tự cập nhật:** https://ngocnam2006.github.io/agy_mod/
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256

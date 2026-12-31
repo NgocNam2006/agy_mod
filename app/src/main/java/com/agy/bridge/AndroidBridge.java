@@ -473,6 +473,34 @@ public final class AndroidBridge {
     }
 
     @JavascriptInterface
+    public void openRepoCloner(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openRepoCloner();
+    }
+
+    @JavascriptInterface
+    public void openProjectZipShare(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openProjectZipShare();
+    }
+
+    @JavascriptInterface
+    public void openSqliteViewer(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openSqliteViewer();
+    }
+
+    @JavascriptInterface
+    public void openLiveMonitor(String token) {
+        if (!matchesNativeBridgeToken(token)) return;
+        final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
+        if (act != null) act.openLiveMonitor();
+    }
+
+    @JavascriptInterface
     public boolean isDesktopLayoutModded() {
         final MainActivity act = activityRef != null ? activityRef.get() : MainActivity.activeActivity;
         return act == null || com.agy.ui.webview.DesktopModePrefs.isDesktopLayoutModded(act);

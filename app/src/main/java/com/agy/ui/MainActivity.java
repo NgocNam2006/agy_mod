@@ -618,6 +618,22 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() { public void run() { ModFeedbackDialog.show(MainActivity.this); } });
     }
 
+    public void openRepoCloner() {
+        runOnUiThread(new Runnable() { public void run() { RepoClonerDialog.showRepoCloner(MainActivity.this); } });
+    }
+
+    public void openProjectZipShare() {
+        runOnUiThread(new Runnable() { public void run() { RepoClonerDialog.showProjectZipShare(MainActivity.this); } });
+    }
+
+    public void openSqliteViewer() {
+        runOnUiThread(new Runnable() { public void run() { SqliteAndMonitorDialog.showSqliteViewer(MainActivity.this); } });
+    }
+
+    public void openLiveMonitor() {
+        runOnUiThread(new Runnable() { public void run() { SqliteAndMonitorDialog.showLiveMonitor(MainActivity.this); } });
+    }
+
     private void setupNativeQuickDot() {
         if (rootLayout == null) return;
         final float density = getResources().getDisplayMetrics().density;
@@ -644,11 +660,15 @@ public class MainActivity extends Activity
         lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
         dot.setLayoutParams(lp);
 
-        // Position at right edge, ~65% down the screen
+        // Restore saved position (ratio-based so rotation/screen changes stay inside bounds)
         int screenW = getResources().getDisplayMetrics().widthPixels;
         int screenH = getResources().getDisplayMetrics().heightPixels;
-        dot.setX(Math.max(margin, screenW - size - margin));
-        dot.setY(Math.max(margin * 6, (int) (screenH * 0.65f)));
+        float savedXRatio = DesktopModePrefs.getQuickDotXRatio(this);
+        float savedYRatio = DesktopModePrefs.getQuickDotYRatio(this);
+        float initX = savedXRatio < 0.5f ? margin : Math.max(margin, screenW - size - margin);
+        float initY = Math.max(margin * 5, Math.min(screenH - size - margin * 4, screenH * savedYRatio));
+        dot.setX(initX);
+        dot.setY(initY);
 
         final float touchSlop = Math.round(8 * density);
         dot.setOnTouchListener(new View.OnTouchListener() {
@@ -688,10 +708,12 @@ public class MainActivity extends Activity
                             openQuickDotMenu();
                         } else if (dragged) {
                             int w = rootLayout.getWidth();
-                            float snapX = (v.getX() + v.getWidth() / 2f) < (w / 2f)
-                                    ? margin
-                                    : Math.max(margin, w - v.getWidth() - margin);
+                            int h = Math.max(1, rootLayout.getHeight());
+                            boolean snapLeft = (v.getX() + v.getWidth() / 2f) < (w / 2f);
+                            float snapX = snapLeft ? margin : Math.max(margin, w - v.getWidth() - margin);
                             v.animate().x(snapX).setDuration(180).start();
+                            DesktopModePrefs.setQuickDotPosition(MainActivity.this,
+                                    snapLeft ? 0f : 1f, v.getY() / (float) h);
                         }
                         return true;
                 }
@@ -737,29 +759,96 @@ public class MainActivity extends Activity
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                final String[] allKeys = new String[]{
+                        "files", "server", "preview", "clip", "git", "pad",
+                        "clone", "sqlite", "zip", "monitor", "shell", "snippets"
+                };
+                final String[] allLabels = new String[]{
+                        ModLang.t(MainActivity.this, "Quản lý File & Sửa Code", "Mini File Explorer & Editor"),
+                        ModLang.t(MainActivity.this, "Dev Server Hub (Chạy Web 1 chạm)", "Dev Server Hub (1-Tap Run)"),
+                        ModLang.t(MainActivity.this, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console"),
+                        ModLang.t(MainActivity.this, "Lịch sử Clipboard (12 mục)", "Clipboard History"),
+                        ModLang.t(MainActivity.this, "Git Checkpoint & Rollback", "Git Checkpoint & Rollback"),
+                        ModLang.t(MainActivity.this, "Sổ nháp nhanh (Scratchpad)", "Quick Scratchpad"),
+                        ModLang.t(MainActivity.this, "Clone Repo từ GitHub", "GitHub Repo Cloner"),
+                        ModLang.t(MainActivity.this, "Trình xem SQLite (.db)", "Mini SQLite Viewer"),
+                        ModLang.t(MainActivity.this, "Nén & Chia sẻ Dự án (.zip)", "Clean Project .zip & Share"),
+                        ModLang.t(MainActivity.this, "Giám sát Tài nguyên (Live)", "Live Resource Monitor"),
+                        ModLang.t(MainActivity.this, "Quick Shell (Mini Terminal)", "Quick Shell"),
+                        ModLang.t(MainActivity.this, "Prompt Snippets (Mẫu lệnh)", "Prompt Snippets")
+                };
+
+                String savedCsv = DesktopModePrefs.getQuickDotItems(MainActivity.this);
+                final List<String> activeKeys = new ArrayList<>();
+                final List<String> activeLabels = new ArrayList<>();
+                for (int i = 0; i < allKeys.length; i++) {
+                    if (("," + savedCsv + ",").contains("," + allKeys[i] + ",")) {
+                        activeKeys.add(allKeys[i]);
+                        activeLabels.add(allLabels[i]);
+                    }
+                }
+                if (activeKeys.isEmpty()) {
+                    for (int i = 0; i < 6; i++) {
+                        activeKeys.add(allKeys[i]);
+                        activeLabels.add(allLabels[i]);
+                    }
+                }
+                activeKeys.add("mod_tools");
+                activeLabels.add(ModLang.t(MainActivity.this, "Mở toàn bộ Bảng Công cụ Mod", "Open All Mod Tools"));
+                activeKeys.add("customize");
+                activeLabels.add(ModLang.t(MainActivity.this, "⚙ Tùy chỉnh các nút Quick Dot", "⚙ Customize Quick Dot Items"));
+
                 AgySheet.showActionList(MainActivity.this,
                         ModLang.t(MainActivity.this, "Menu nhanh (Quick Dot)", "Quick Assistive Menu"),
                         "Antigravity Mod v" + com.agy.BuildConfig.APP_VERSION_NAME,
-                        new String[]{
-                                ModLang.t(MainActivity.this, "Trình quản lý File & Sửa Code", "Mini File Explorer & Editor"),
-                                ModLang.t(MainActivity.this, "Dev Server Hub (Chạy Web 1 chạm)", "Dev Server Hub (1-Tap Run)"),
-                                ModLang.t(MainActivity.this, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console"),
-                                ModLang.t(MainActivity.this, "Lịch sử Clipboard (12 mục)", "Clipboard History"),
-                                ModLang.t(MainActivity.this, "Git Checkpoint & Rollback", "Git Checkpoint & Rollback"),
-                                ModLang.t(MainActivity.this, "Sổ nháp nhanh (Scratchpad)", "Quick Scratchpad"),
-                                ModLang.t(MainActivity.this, "Mở toàn bộ Mod Tools", "Open All Mod Tools")
-                        },
+                        activeLabels.toArray(new String[0]),
                         null,
                         new AgySheet.OnIndexClick() {
                             @Override
                             public void onClick(int which) {
-                                if (which == 0) FileExplorerDialog.showFileExplorer(MainActivity.this);
-                                else if (which == 1) DevServerHubDialog.showDevServerHub(MainActivity.this);
-                                else if (which == 2) WebPreviewDialog.show(MainActivity.this);
-                                else if (which == 3) ApiTesterDialog.showClipboardHistory(MainActivity.this, clipboardHistory);
-                                else if (which == 4) VibeToolsDialog.showGitCheckpoint(MainActivity.this);
-                                else if (which == 5) FileExplorerDialog.showScratchpad(MainActivity.this);
-                                else ModToolsDialog.show(MainActivity.this);
+                                String k = activeKeys.get(which);
+                                if ("files".equals(k)) FileExplorerDialog.showFileExplorer(MainActivity.this);
+                                else if ("server".equals(k)) DevServerHubDialog.showDevServerHub(MainActivity.this);
+                                else if ("preview".equals(k)) WebPreviewDialog.show(MainActivity.this);
+                                else if ("clip".equals(k)) ApiTesterDialog.showClipboardHistory(MainActivity.this, clipboardHistory);
+                                else if ("git".equals(k)) VibeToolsDialog.showGitCheckpoint(MainActivity.this);
+                                else if ("pad".equals(k)) FileExplorerDialog.showScratchpad(MainActivity.this);
+                                else if ("clone".equals(k)) RepoClonerDialog.showRepoCloner(MainActivity.this);
+                                else if ("sqlite".equals(k)) SqliteAndMonitorDialog.showSqliteViewer(MainActivity.this);
+                                else if ("zip".equals(k)) RepoClonerDialog.showProjectZipShare(MainActivity.this);
+                                else if ("monitor".equals(k)) SqliteAndMonitorDialog.showLiveMonitor(MainActivity.this);
+                                else if ("shell".equals(k)) QuickShellDialog.show(MainActivity.this);
+                                else if ("snippets".equals(k)) PromptSnippetsDialog.show(MainActivity.this);
+                                else if ("mod_tools".equals(k)) ModToolsDialog.show(MainActivity.this);
+                                else if ("customize".equals(k)) {
+                                    boolean[] checked = new boolean[allKeys.length];
+                                    String cur = "," + DesktopModePrefs.getQuickDotItems(MainActivity.this) + ",";
+                                    for (int i = 0; i < allKeys.length; i++) {
+                                        checked[i] = cur.contains("," + allKeys[i] + ",");
+                                    }
+                                    AgySheet.showMultiChoice(MainActivity.this,
+                                            ModLang.t(MainActivity.this, "Tùy chỉnh nút Quick Dot", "Customize Quick Dot"),
+                                            ModLang.t(MainActivity.this, "Chọn các công cụ yêu thích hiện trong bóng nổi", "Pick your favorite quick-access tools"),
+                                            allLabels, checked,
+                                            ModLang.t(MainActivity.this, "Lưu lựa chọn", "Save"), false,
+                                            null, null,
+                                            new AgySheet.OnMultiConfirm() {
+                                                @Override
+                                                public void onConfirm(boolean[] res) {
+                                                    StringBuilder sb = new StringBuilder();
+                                                    for (int i = 0; i < allKeys.length; i++) {
+                                                        if (res[i]) {
+                                                            if (sb.length() > 0) sb.append(",");
+                                                            sb.append(allKeys[i]);
+                                                        }
+                                                    }
+                                                    DesktopModePrefs.setQuickDotItems(MainActivity.this, sb.toString());
+                                                    android.widget.Toast.makeText(MainActivity.this,
+                                                            ModLang.t(MainActivity.this, "Đã lưu danh sách Quick Dot!", "Saved Quick Dot items!"),
+                                                            android.widget.Toast.LENGTH_SHORT).show();
+                                                }
+                                            });
+                                }
                             }
                         });
             }
@@ -1012,6 +1101,23 @@ public class MainActivity extends Activity
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         refreshTheme();
+        if (quickDotView != null && rootLayout != null) {
+            rootLayout.post(new Runnable() {
+                @Override
+                public void run() {
+                    int w = rootLayout.getWidth();
+                    int h = rootLayout.getHeight();
+                    if (w <= 0 || h <= 0) return;
+                    int margin = Math.round(10 * getResources().getDisplayMetrics().density);
+                    float xr = DesktopModePrefs.getQuickDotXRatio(MainActivity.this);
+                    float yr = DesktopModePrefs.getQuickDotYRatio(MainActivity.this);
+                    float nx = xr < 0.5f ? margin : Math.max(margin, w - quickDotView.getWidth() - margin);
+                    float ny = Math.max(margin * 4, Math.min(h - quickDotView.getHeight() - margin * 2, h * yr));
+                    quickDotView.setX(nx);
+                    quickDotView.setY(ny);
+                }
+            });
+        }
     }
 
     @Override

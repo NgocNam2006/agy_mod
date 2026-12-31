@@ -185,6 +185,11 @@ public final class ModToolsDialog {
 
         // Build full tool catalog with plain-language descriptions
         final List<ToolEntry> catalog = new ArrayList<>();
+        catalog.add(new ToolEntry("📥", "#0EA5E9",
+                ModLang.t(activity, "Clone Repo từ GitHub (1 chạm)", "GitHub Repo Cloner (1-Tap)"),
+                ModLang.t(activity, "Clone repo công khai hoặc Private của bạn thẳng vào Documents/", "Clone public or private GitHub repos straight into Documents/"),
+                "Clone", CAT_VIBE, true, "clone repo github git tai ve private",
+                new Runnable() { public void run() { RepoClonerDialog.showRepoCloner(activity); } }));
         catalog.add(new ToolEntry("📁", "#38BDF8",
                 ModLang.t(activity, "Quản lý File & Sửa Code nhanh", "Mini File Explorer & Editor"),
                 ModLang.t(activity, "Duyệt thư mục dự án, sửa nhanh file code & bấm 1 chạm hỏi AI", "Browse project files, quick edit & 1-tap Ask AI"),
@@ -272,6 +277,16 @@ public final class ModToolsDialog {
                 new Runnable() { public void run() { UpdateChecker.checkNow(activity, true); } }));
 
         // Pro / Extended tools
+        catalog.add(new ToolEntry("🗄", "#6366F1",
+                ModLang.t(activity, "Trình xem SQLite (.db / .sqlite)", "Mini SQLite Viewer"),
+                ModLang.t(activity, "Xem bảng dữ liệu, chạy SELECT & bấm 1 chạm gửi Schema cho AI", "Browse tables, run SELECT & 1-tap Send Schema to AI"),
+                "SQL", CAT_VIBE, false, "sqlite db database sql schema table",
+                new Runnable() { public void run() { SqliteAndMonitorDialog.showSqliteViewer(activity); } }));
+        catalog.add(new ToolEntry("📤", "#10B981",
+                ModLang.t(activity, "Nén & Chia sẻ Dự án (.zip sạch)", "Clean Project .zip & Share"),
+                ModLang.t(activity, "Nén dự án (tự bỏ node_modules, .git, .env) & chia sẻ 1 chạm", "Zip project (excluding .git, node_modules, .env) & share"),
+                "Share", CAT_VIBE, true, "zip share chia se nen du an export",
+                new Runnable() { public void run() { RepoClonerDialog.showProjectZipShare(activity); } }));
         catalog.add(new ToolEntry("🗝", "#F59E0B",
                 ModLang.t(activity, "Kho khóa API (.env Vault)", ".env & API Keys Vault"),
                 ModLang.t(activity, "Cất giữ các mã API (Gemini, OpenAI...) & bơm 1 chạm vào file .env", "Store API keys privately (chmod 600) & inject into .env"),
@@ -381,6 +396,11 @@ public final class ModToolsDialog {
                 ModLang.t(activity, "Bảo vệ dự án & mã khóa khi mở ứng dụng", "Protect projects & tokens on launch"),
                 appLock ? "ON" : "OFF", CAT_SYS, false, "lock khoa van tay pin bao mat",
                 new Runnable() { public void run() { activity.setAppLockEnabled(!DesktopModePrefs.isAppLockEnabled(activity)); } }));
+        catalog.add(new ToolEntry("📊", "#06B6D4",
+                ModLang.t(activity, "Giám sát Tài nguyên (Live Monitor)", "Live System & Core Monitor"),
+                ModLang.t(activity, "Theo dõi RAM, Storage, Core RSS mỗi 2 giây & dọn rác 1 chạm", "Auto-refresh RAM, Storage, Core RSS & 1-tap Clean Cache"),
+                "Live", CAT_SYS, true, "monitor ram cpu storage live don rac cache",
+                new Runnable() { public void run() { SqliteAndMonitorDialog.showLiveMonitor(activity); } }));
         catalog.add(new ToolEntry("ℹ", "#38BDF8",
                 ModLang.t(activity, "Thông tin thiết bị & Sức khỏe máy", "Device Info & System Health"),
                 ModLang.t(activity, "Xem CPU, RAM, bộ nhớ trống, cổng Core & dọn file tạm", "Hardware, RAM, storage, Core status & temp cleanup"),

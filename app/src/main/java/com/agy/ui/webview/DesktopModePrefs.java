@@ -18,6 +18,9 @@ public final class DesktopModePrefs {
     private static final String KEY_PROMPT_SNIPPETS = "prompt_snippets_json";
     private static final String KEY_MOD_LANG = "mod_ui_lang";
     private static final String KEY_QUICK_DOT = "quick_dot_enabled";
+    private static final String KEY_QUICK_DOT_X = "quick_dot_x_ratio";
+    private static final String KEY_QUICK_DOT_Y = "quick_dot_y_ratio";
+    private static final String KEY_QUICK_DOT_ITEMS = "quick_dot_items";
     private static final String KEY_MOD_BEGINNER_MODE = "mod_beginner_mode";
 
     private DesktopModePrefs() {
@@ -143,6 +146,34 @@ public final class DesktopModePrefs {
     public static void setQuickDotEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_QUICK_DOT, enabled).apply();
+    }
+
+    public static float getQuickDotXRatio(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getFloat(KEY_QUICK_DOT_X, 1.0f);
+    }
+
+    public static float getQuickDotYRatio(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getFloat(KEY_QUICK_DOT_Y, 0.65f);
+    }
+
+    public static void setQuickDotPosition(Context context, float xRatio, float yRatio) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putFloat(KEY_QUICK_DOT_X, Math.max(0f, Math.min(1f, xRatio)))
+                .putFloat(KEY_QUICK_DOT_Y, Math.max(0.08f, Math.min(0.92f, yRatio)))
+                .apply();
+    }
+
+    public static String getQuickDotItems(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_QUICK_DOT_ITEMS, "files,server,preview,clip,git,pad");
+    }
+
+    public static void setQuickDotItems(Context context, String csv) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_QUICK_DOT_ITEMS, csv == null ? "" : csv).apply();
     }
 
     /** True = Simple / Beginner-friendly mode (default); False = Full Pro mode. */
