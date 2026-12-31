@@ -22,6 +22,7 @@ public final class DesktopModePrefs {
     private static final String KEY_QUICK_DOT_Y = "quick_dot_y_ratio";
     private static final String KEY_QUICK_DOT_ITEMS = "quick_dot_items";
     private static final String KEY_MOD_BEGINNER_MODE = "mod_beginner_mode";
+    private static final String KEY_LEGAL_CONSENT = "legal_security_consent_v1";
 
     private DesktopModePrefs() {
     }
@@ -185,5 +186,15 @@ public final class DesktopModePrefs {
     public static void setModBeginnerMode(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putBoolean(KEY_MOD_BEGINNER_MODE, enabled).apply();
+    }
+
+    public static boolean isLegalConsentAccepted(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_LEGAL_CONSENT, false);
+    }
+
+    public static void setLegalConsentAccepted(Context context, boolean accepted) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_LEGAL_CONSENT, accepted).apply();
     }
 }

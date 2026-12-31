@@ -324,6 +324,7 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
+            - **Màn hình xác nhận Điều khoản Bản quyền & Bảo mật bắt buộc sau khi đăng nhập:** tự động hiện cứng ngay khi đăng nhập xong (không có nút thoát, chặn chạm ngoài & chặn nút Back) — yêu cầu người dùng đọc và tích đồng ý **cả 2 mục** (*Bản quyền & Miễn trừ Pháp lý Apache-2.0* và *Chính sách Bảo mật & Quyền riêng tư*) rồi bấm **Tiếp tục sử dụng** mới vào app
             - **Quét & Tối ưu hóa Thiết bị 3 cấp độ (`Device Scanner & Optimizer`):** quét thực tế RAM, bộ nhớ trống, dung lượng cache/rác, trạng thái Shizuku, chấm **Điểm sức khỏe thiết bị (0–100)** và cung cấp 3 chế độ tối ưu an toàn (không bao giờ xóa dự án, lịch sử chat hay token):
               - **🟢 Cơ bản (Nhanh & An toàn):** dọn App Cache, `.gemini/tmp`, cắt gọn `core.log` lớn & giải phóng Java Heap GC.
               - **🟡 Trung bình (Cân bằng RAM & Cache):** gồm Cơ bản + dừng Dev Server nền rảnh + qua Shizuku chạy `pm trim-caches 1024M` & `am kill-all` giải phóng RAM.

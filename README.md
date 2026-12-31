@@ -14,7 +14,7 @@
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Version](https://img.shields.io/badge/Mod_Version-4.3-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
+  [![Version](https://img.shields.io/badge/Mod_Version-4.3.1-blueviolet?style=flat-square)](https://github.com/NgocNam2006/agy_mod/releases)
   [![Core](https://img.shields.io/badge/Core-2.43.1-0ea5e9?style=flat-square)](https://antigravity.google/download)
   [![Package](https://img.shields.io/badge/Package-com.agy.mod-22c55e?style=flat-square)](#thông-số-định-danh--cổng-mạng)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
@@ -46,9 +46,12 @@
 
 ---
 
-## 2. Điểm mới trong Antigravity Mod v4.3 (Core `2.43.1`)
+## 2. Điểm mới trong Antigravity Mod v4.3.1 (Core `2.43.1`)
 
-### Nâng cấp mới trong v4.3:
+### Nâng cấp trong v4.3.1:
+* **Xác nhận Điều khoản Bản quyền & Bảo mật bắt buộc sau khi đăng nhập:** hộp thoại bắt buộc (không có nút đóng, chặn chạm ngoài và nút Back) hiển thị ngay sau khi đăng nhập, yêu cầu tích đồng ý **cả 2 mục** (*Bản quyền & Miễn trừ Pháp lý Apache-2.0* và *Chính sách Bảo mật*) và bấm **Tiếp tục sử dụng**.
+
+### Nâng cấp trong v4.3:
 * **Quét & Tối ưu hóa Thiết bị 3 cấp độ (`Device Scanner & Optimizer`):** quét thực tế RAM, bộ nhớ trống, cache/file tạm, trạng thái Shizuku và chấm **Điểm sức khỏe thiết bị (0–100)** với 3 mức tối ưu (tuyệt đối không xóa dự án, chat hay token):
   * **🟢 Cơ bản:** dọn App Cache, `.gemini/tmp`, cắt gọn `core.log` lớn & giải phóng Java Heap GC.
   * **🟡 Trung bình:** gồm Cơ bản + dừng Dev Server nền rảnh + qua Shizuku chạy `pm trim-caches 1024M` & `am kill-all`.
@@ -196,7 +199,7 @@
 ## 4. Cài đặt & Bắt đầu nhanh (Quick Start)
 
 1. **Tải APK** mới nhất từ [NgocNam2006/agy_mod/releases](https://github.com/NgocNam2006/agy_mod/releases):
-   * `antigravity-mod-4.3.apk` (`com.agy.mod`, cổng `45167`).
+   * `antigravity-mod-4.3.1.apk` (`com.agy.mod`, cổng `45167`).
    * *Có thể cài song song với bản gốc `com.agy` và nâng cấp đè trực tiếp giữa các bản `com.agy.mod` mà không mất dữ liệu.*
 2. **Cấp quyền bộ nhớ** (`All Files Access`). *(Tùy chọn: bật **Shizuku** để dùng `rish` quyền ADB).*
 3. **Cài môi trường dòng lệnh** trong terminal hoặc nhờ agent chạy giúp:
@@ -216,7 +219,7 @@
 | :--- | :--- | :--- |
 | **Package Name** | `com.agy.mod` | `com.agy.mod.dev` |
 | **App Name** | `Antigravity Mod` | `Antigravity Mod Dev` |
-| **App Version** | `4.3` (`versionCode 47`) | `4.3` (`versionCode 47`) |
+| **App Version** | `4.3.1` (`versionCode 48`) | `4.3.1` (`versionCode 48`) |
 | **Upstream Core** | `2.43.1` (ARM64) | `2.43.1` (ARM64) |
 | **HTTPS Port** | `45167` | `45168` |
 | **Gateway Port** | `45170` | `45171` |
@@ -233,7 +236,7 @@ agy_mod/
 ├── .github/workflows/
 │   └── build-and-release.yml  # CI/CD tự động tải Core ARM64, test, build & publish Release
 ├── config/
-│   ├── app.env                # Package name (com.agy.mod), version (4.3), cổng mạng
+│   ├── app.env                # Package name (com.agy.mod), version (4.3.1), cổng mạng
 │   └── AGENTS.md              # Quy tắc môi trường Android cho AI agent
 ├── modules/                   # 6 subsystem độc lập (kiến trúc gốc v2.4+)
 │   ├── core/                  # Giải nén core, glibc loader, shims, SHA-256 manifest
@@ -259,7 +262,7 @@ agy_mod/
 ### Cách 1: Build tự động trên GitHub Actions *(Khuyến nghị)*
 1. Fork hoặc push repo lên GitHub.
 2. Vào tab **Actions** → chọn **Build and Release Antigravity APKs** → **Run workflow**.
-3. *(Tùy chọn)* Nhập `core_version` (ví dụ `2.43.1` hoặc `latest`) và `tag_name` (ví dụ `v4.3-core-2.43.1`).
+3. *(Tùy chọn)* Nhập `core_version` (ví dụ `2.43.1` hoặc `latest`) và `tag_name` (ví dụ `v4.3.1-core-2.43.1`).
 4. Sau khoảng ~3 phút, tải file APK & `SHA256SUMS.txt` tại mục **Releases** của repo.
 
 ### Cách 2: Build cục bộ (Linux / Android ARM64)
@@ -291,7 +294,7 @@ bash build.sh --dev
   * Repo gốc: [**werdio325-png/antigravity-android**](https://github.com/werdio325-png/antigravity-android) *(phiên bản gốc v2.4.1 / Core 2.11.0)*
   * Toàn bộ nền tảng kiến trúc native Bionic/ARM64, 6 module lõi (`modules/*`), trình giả lập `liblse_compat.so`, micro-daemon `agy-daemon`, cầu nối Shizuku (`rish`), `pkg` manager và bộ build APK không cần Gradle đều là công trình của tác giả gốc.
 * **Tác giả bản Mod (Mod Author):** [**NgocNam2006**](https://github.com/NgocNam2006)
-  * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v4.3 / Core 2.43.1)*
+  * Repo mod: [**NgocNam2006/agy_mod**](https://github.com/NgocNam2006/agy_mod) *(từ v2.5.x → v4.3.1 / Core 2.43.1)*
   * Phụ trách nâng cấp nhân `language_server` & giao diện Web UI lên `2.43.1`, tách package `com.agy.mod`, cập nhật các bản vá binary/ARMv8.0, sửa HTTP/2 multiplexing & TLS warmup, sửa hiển thị đa ngôn ngữ `/i18n/`, khôi phục mục **Trình bổ trợ (Customizations)** trong Cài đặt và xây dựng quy trình CI/CD trên GitHub Actions.
 
 <div align="center"> 

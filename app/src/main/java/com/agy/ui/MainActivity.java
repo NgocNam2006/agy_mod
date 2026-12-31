@@ -131,6 +131,9 @@ public class MainActivity extends Activity
                     }
                 }, 10000);
             }
+            if (appLoaded && !DesktopModePrefs.isLegalConsentAccepted(this) && OAuthTokenStore.hasToken(this)) {
+                LegalConsentDialog.showIfNeeded(this);
+            }
             return;
         }
         if (!appLoaded && CoreRuntimeState.serverUrl == null && !splash.isFatalShown()
@@ -261,6 +264,17 @@ public class MainActivity extends Activity
     public void dismissSplash() {
         Log.i(TAG, "dismissSplash: fading out splashView (280ms)");
         splash.dismiss();
+        if (!DesktopModePrefs.isLegalConsentAccepted(this) && OAuthTokenStore.hasToken(this)) {
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isFinishing() && !DesktopModePrefs.isLegalConsentAccepted(MainActivity.this)
+                            && OAuthTokenStore.hasToken(MainActivity.this)) {
+                        LegalConsentDialog.showIfNeeded(MainActivity.this);
+                    }
+                }
+            }, 400);
+        }
     }
 
     public boolean isDesktopMode() {
