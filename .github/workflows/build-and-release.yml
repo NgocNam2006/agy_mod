@@ -324,9 +324,11 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Sửa lỗi hiển thị Màn hình xác nhận Điều khoản Bản quyền & Bảo mật sau khi đăng nhập:** cập nhật `OAuthTokenStore` nhận diện tệp token mới `jetski-standalone-oauth-token-unified` của Core `2.43.1+` (tương thích ngược cả file cũ) và kích hoạt kiểm tra ngay trong `onResume()`, đảm bảo hộp thoại điều khoản bắt buộc (không nút thoát, chặn chạm ngoài & Back, bắt buộc tích cả 2 mục) luôn hiện cứng ngay khi đăng nhập xong
-            - **Đưa `Quét & Tối ưu hóa Thiết bị` vào menu mặc định của `Quick Assistive Dot`:** mở nhanh tính năng quét & tối ưu 3 cấp độ (Cơ bản / Trung bình / Chuyên sâu) ngay từ bóng nổi mà không cần tự thêm thủ công
-            - **Quét & Tối ưu hóa Thiết bị 3 cấp độ (`Device Scanner & Optimizer`):** quét thực tế RAM, bộ nhớ trống, dung lượng cache/rác, trạng thái Shizuku, chấm **Điểm sức khỏe thiết bị (0–100)** và cung cấp 3 chế độ tối ưu an toàn (không xóa dự án, lịch sử chat hay token)
-            - **Bao gồm toàn bộ nâng cấp v4.2:** GitHub Repo Cloner (hỗ trợ Private), Mini SQLite Viewer, Nén & Chia sẻ Dự án sạch (`.zip`), Live System & Core Monitor & Quick Assistive Dot v2
+            - **Nâng cấp `Quét & Tối ưu hóa Thiết bị` — Tối ưu hóa toàn bộ thiết bị (Bắt buộc Shizuku ở mức Trung bình & Chuyên sâu):**
+              - **🟢 Cơ bản (Không cần Shizuku):** dọn cache ứng dụng, `.gemini/tmp`, cắt gọn `core.log` lớn & giải phóng Java Heap GC.
+              - **🟡 Trung bình — Tối ưu toàn thiết bị (`🔒 Bắt buộc Shizuku`):** dọn bộ nhớ đệm toàn bộ ứng dụng trên máy (`pm trim-caches 4096M`), giải phóng RAM nền toàn hệ thống (`am kill-all` + thu hồi RAM các ứng dụng bên thứ 3) & dọn file ART thừa (`pm art cleanup`).
+              - **🔴 Chuyên sâu — Tối ưu toàn thiết bị tối đa (`🔒 Bắt buộc Shizuku`):** gồm mức Trung bình + dọn `pkg` cache + dọn sạch tối đa cache toàn bộ ứng dụng trên máy + biên dịch tối ưu **ART `speed-profile` cho TẤT CẢ ứng dụng** (`cmd package compile -m speed-profile -a`) + bảo trì lưu trữ toàn thiết bị (`sm idle-maint run` / `fstrim`), kèm báo cáo RAM & Storage Trước → Sau chi tiết.
+              - **Kiểm tra Shizuku bắt buộc:** nếu chưa bật Shizuku, app sẽ chặn chạy mức Trung bình/Chuyên sâu và hiển thị nút **Kết nối / Mở Shizuku** ngay lập tức.
+            - **Bao gồm toàn bộ bản vá v4.3.2:** sửa kích hoạt hộp thoại Điều khoản Bản quyền & Bảo mật bắt buộc sau khi đăng nhập (hỗ trợ `jetski-standalone-oauth-token-unified`) & đưa Tối ưu hóa Thiết bị vào menu mặc định `Quick Assistive Dot`.
             - **Daily Auto-Build & Trang web giới thiệu tự cập nhật:** https://ngocnam2006.github.io/agy_mod/
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256
