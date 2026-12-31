@@ -29,6 +29,7 @@
         <a href="#showcase" data-i18n="nav_showcase">Giao diện</a>
         <a href="#architecture" data-i18n="nav_arch">Kiến trúc</a>
         <a href="#download" data-i18n="nav_download">Tải về</a>
+        <a href="#security" data-i18n="nav_security">Bảo mật &amp; Pháp lý</a>
       </nav>
 
       <div class="nav-controls">
@@ -251,6 +252,49 @@
         </div>
       </div>
     </section>
+
+    <!-- SECURITY, LICENSE & LEGAL DISCLAIMER -->
+    <section class="section section-alt" id="security">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="sec_title">Bảo mật, Bản quyền &amp; Miễn trừ Pháp lý</h2>
+          <p class="section-desc" data-i18n="sec_desc">
+            Minh bạch mã nguồn mở theo giấy phép Apache License 2.0 — ưu tiên quyền riêng tư cục bộ và bảo vệ rõ ràng trách nhiệm pháp lý cho người dùng lẫn tác giả bản Mod.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-col">
+            <div class="card-badge" data-i18n="sec_badge_1">Bảo mật</div>
+            <h3 data-i18n="sec_c1_title">Bảo mật &amp; Quyền riêng tư</h3>
+            <ul class="clean-list">
+              <li data-i18n="sec_l1">Chạy cục bộ 100%, không thu thập hay gửi mã nguồn, prompt hoặc khóa bí mật về máy chủ của Mod Author.</li>
+              <li data-i18n="sec_l2">APK chính thức build tự động bằng GitHub Actions, ký Release Keystore cố định và kèm mã kiểm chứng SHA256SUMS.txt.</li>
+              <li data-i18n="sec_l3">Kho .env Vault &amp; GitHub Token lưu quyền riêng tư (chmod 600), hỗ trợ khóa app Vân tay/PIN và tự ẩn token khi xuất log.</li>
+              <li data-i18n="sec_l4">Báo cáo lỗ hổng bảo mật riêng tư qua GitHub Security Advisories hoặc form phản hồi trong ứng dụng.</li>
+            </ul>
+            <div class="doc-links">
+              <a href="https://github.com/NgocNam2006/agy_mod/blob/main/SECURITY.md" target="_blank" rel="noopener" class="btn-secondary btn-sm" data-i18n="sec_btn_policy">Xem Chính sách Bảo mật (SECURITY.md)</a>
+            </div>
+          </div>
+
+          <div class="arch-col">
+            <div class="card-badge" data-i18n="sec_badge_2">Pháp lý</div>
+            <h3 data-i18n="sec_c2_title">Bản quyền &amp; Miễn trừ Trách nhiệm</h3>
+            <ul class="clean-list">
+              <li data-i18n="sec_r1">Phát hành theo Apache License 2.0 (tác giả gốc werdio325-png, tác giả bản Mod NgocNam2006).</li>
+              <li data-i18n="sec_r2">Dự án cộng đồng độc lập, không liên kết, không được tài trợ hay xác nhận bởi Google LLC.</li>
+              <li data-i18n="sec_r3">Phần mềm cung cấp nguyên trạng ("AS IS") cho mục đích học tập và phát triển cá nhân, không kèm bảo hành.</li>
+              <li data-i18n="sec_r4">Người dùng tự chịu trách nhiệm khi chạy lệnh Terminal / Shizuku ADB; Mod Author miễn trừ mọi trách nhiệm pháp lý theo Điều 7 &amp; 8 Apache-2.0.</li>
+            </ul>
+            <div class="doc-links">
+              <a href="https://github.com/NgocNam2006/agy_mod/blob/main/LICENSE" target="_blank" rel="noopener" class="btn-secondary btn-sm" data-i18n="sec_btn_license">Giấy phép (LICENSE)</a>
+              <a href="https://github.com/NgocNam2006/agy_mod/blob/main/NOTICE" target="_blank" rel="noopener" class="btn-secondary btn-sm" data-i18n="sec_btn_notice">Thông báo Pháp lý (NOTICE)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -259,12 +303,17 @@
         <img src="assets/logo.png" alt="Antigravity Mod" width="24" height="24" />
         <span>Antigravity Mod for Android</span>
       </div>
+      <div class="footer-links">
+        <a href="https://github.com/NgocNam2006/agy_mod/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 License</a>
+        <a href="https://github.com/NgocNam2006/agy_mod/blob/main/NOTICE" target="_blank" rel="noopener">Notice</a>
+        <a href="https://github.com/NgocNam2006/agy_mod/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+      </div>
       <p class="footer-credits" data-i18n="footer_credits">
         Phát triển dựa trên dự án mã nguồn mở <a href="https://github.com/werdio325-png/antigravity-android" target="_blank" rel="noopener">werdio325-png/antigravity-android</a> (Apache-2.0) • Duy trì &amp; nâng cấp bởi <a href="https://github.com/NgocNam2006/agy_mod" target="_blank" rel="noopener">NgocNam2006</a>.
       </p>
     </div>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

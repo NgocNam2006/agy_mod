@@ -605,6 +605,31 @@ html[data-theme="light"] .hero-glow {
   border-radius: 6px;
 }
 
+.doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-sm {
+  padding: 9px 14px;
+  font-size: 0.875rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
 .footer-credits {
   margin: 0;
   font-size: 0.875rem;
