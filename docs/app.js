@@ -1,0 +1,232 @@
+(function () {
+  const REPO = 'NgocNam2006/agy_mod';
+  const SHOTS = {
+    hero: { dark: 'assets/hero_dark.png', light: 'assets/hero_light.png' },
+    workspace: { dark: 'assets/workspace_dark.png', light: 'assets/workspace_light.png' },
+    desktop: { dark: 'assets/settings_desktop_mode_dark.png', light: 'assets/settings_desktop_mode_light.png' },
+    exec: { dark: 'assets/demo_exec_dark.png', light: 'assets/demo_exec_light.png' },
+    bench: { dark: 'assets/demo_benchmark_dark.png', light: 'assets/demo_benchmark_light.png' }
+  };
+
+  const I18N = {
+    vi: {
+      nav_features: 'Tính năng',
+      nav_showcase: 'Giao diện',
+      nav_arch: 'Kiến trúc',
+      nav_download: 'Tải về',
+      hero_title: 'Lập trình AI tự trị<br />ngay trên Android.',
+      hero_sub: 'Bản nâng cấp toàn diện cho Android ARM64 — chạy native không cần PRoot, trọn bộ công cụ Vibe Coding, UI Studio và cập nhật OTA ngay trong ứng dụng.',
+      cta_download: 'Tải APK mới nhất',
+      cta_github: 'Xem mã nguồn GitHub',
+      tab_hero: 'Giao diện chính',
+      tab_workspace: 'Không gian dự án',
+      tab_desktop: 'Chế độ Desktop',
+      tab_exec: 'Thực thi cục bộ',
+      tab_bench: 'Hiệu năng Native',
+      feat_title: 'Thiết kế cho Vibe Coding & Người mới bắt đầu',
+      feat_desc: 'Mọi công cụ mạnh mẽ nhất đều được đóng gói trong giao diện HyperOS Bottom Sheet gọn gàng, dễ tìm và dùng ngay chỉ với 1 chạm.',
+      f1_title: 'Thân thiện cho Người mới',
+      f1_desc: 'Tích hợp Hướng dẫn nhanh 4 bước kiểm tra trạng thái máy, từ điển giải thích dễ hiểu, ô tìm kiếm nhanh và Chế độ Cơ bản ↔ Đầy đủ (Pro) tránh rối mắt.',
+      f2_title: 'Xem trước Web & Bắt lỗi JS',
+      f2_desc: 'Mở trực tiếp localhost (:3000, :5173, :8000, :8080) ngay trong ứng dụng, tự động bắt lỗi Console và bấm 1 chạm gửi thẳng cho AI sửa.',
+      f3_title: 'Git Checkpoint & Rollback 1 chạm',
+      f3_desc: 'Xem status/diff, lưu mốc an toàn trước khi nhờ AI chỉnh sửa lớn. Nếu có lỗi ngoài ý muốn, bấm Rollback 1 chạm để quay lại tức thì.',
+      f4_title: 'Project Scaffolder & Kho .env Vault',
+      f4_desc: 'Khởi tạo dự án HTML/Tailwind, React+Vite, Express, FastAPI kèm git init trong 1 chạm. Lưu khóa API bảo mật (chmod 600) và bơm vào .env tự động.',
+      f5_title: 'Tùy biến giao diện toàn diện',
+      f5_desc: 'Chuyển đổi Mobile / Desktop Mod / Desktop Classic, chọn gói giao diện có sẵn, ảnh nền từ Thư viện, nhập theme .zip, chỉnh kính mờ và cỡ chữ.',
+      f6_title: 'API Tester, pkg Store & Quick Skills',
+      f6_desc: 'Gửi thử GET/POST/PUT/DELETE, cài 1 chạm Node/Python/Git/Go/Rust qua pkg Store, cài kỹ năng AI, Port Radar LAN, Clipboard History và bắt Logcat qua Shizuku.',
+      arch_title: '100% Bare-Metal Native trên Android ARM64',
+      arch_desc: 'Không chạy PRoot, chroot hay máy ảo nặng nề. Lõi Antigravity 2.43.1 chạy trực tiếp trên nhân Linux của điện thoại với hiệu năng tối đa.',
+      arch_local_title: 'Chạy cục bộ trên máy',
+      arch_l1: 'Lõi language_server ARM64 + glibc loader và vá tương thích ARMv8.0-A+',
+      arch_l2: 'Giao diện WebView cục bộ trên cổng 45167 với độ trễ bằng 0',
+      arch_l3: 'Terminal thực (bash, git, python, node, pkg), agy-daemon & Shizuku (rish)',
+      arch_l4: 'Sao lưu & khôi phục .tar.gz, tự động sao lưu trước khi cập nhật OTA',
+      arch_spec_title: 'Thông số kỹ thuật',
+      spec_core: 'Phiên bản lõi (Core)',
+      spec_os: 'Yêu cầu hệ điều hành',
+      spec_port: 'Cổng cục bộ',
+      spec_sign: 'Chữ ký & Cập nhật',
+      spec_sign_val: 'Release Keystore cố định + OTA trong app',
+      dl_title: 'Cài đặt & Bắt đầu trong 3 bước',
+      dl_desc: 'Có thể cài song song với bản gốc (khác package name). Các bản cập nhật sau này chỉ cần tải trực tiếp trong app qua OTA.',
+      s1_title: 'Tải và cài đặt APK',
+      s1_desc: 'Tải bản phát hành mới nhất bên dưới, cấp quyền cài đặt nguồn ngoài và mở ứng dụng Antigravity Mod.',
+      s2_title: 'Đăng nhập & Mở Hướng dẫn 4 bước',
+      s2_desc: 'Đăng nhập tài khoản Google của bạn, sau đó vào Cài đặt → Hệ thống → Mod app để chạy Hướng dẫn 4 bước cho người mới.',
+      s3_title: 'Bắt đầu Vibe Coding',
+      s3_desc: 'Tạo dự án bằng Scaffolder, xem thử trực tiếp bằng Live Web Preview và lưu mốc an toàn với Git Checkpoint.',
+      dl_meta_fallback: 'APK ARM64 (~153 MB) • Ký Release Keystore cố định • Kèm SHA256SUMS.txt',
+      dl_apk_btn: 'Tải xuống APK',
+      dl_all_btn: 'Tất cả phiên bản',
+      footer_credits: 'Phát triển dựa trên dự án mã nguồn mở <a href="https://github.com/werdio325-png/antigravity-android" target="_blank" rel="noopener">werdio325-png/antigravity-android</a> (Apache-2.0) • Duy trì &amp; nâng cấp bởi <a href="https://github.com/NgocNam2006/agy_mod" target="_blank" rel="noopener">NgocNam2006</a>.'
+    },
+    en: {
+      nav_features: 'Features',
+      nav_showcase: 'Preview',
+      nav_arch: 'Architecture',
+      nav_download: 'Download',
+      hero_title: 'Autonomous AI coding<br />natively on Android.',
+      hero_sub: 'Upgraded ARM64 build — bare-metal runtime with zero PRoot overhead, full Vibe Coding suite, UI Studio, and in-app OTA updates.',
+      cta_download: 'Download Latest APK',
+      cta_github: 'View on GitHub',
+      tab_hero: 'Main Interface',
+      tab_workspace: 'Workspace',
+      tab_desktop: 'Desktop Mode',
+      tab_exec: 'Local Execution',
+      tab_bench: 'Native Speed',
+      feat_title: 'Built for Vibe Coding & Beginners Alike',
+      feat_desc: 'Every modded tool lives inside clean HyperOS Bottom Sheets with instant search and 1-tap workflows.',
+      f1_title: 'Beginner-Friendly Redesign',
+      f1_desc: 'Includes a live 4-step Quick-Start Guide, plain-language glossary, instant search bar, and Simple ↔ Full (Pro) mode toggle.',
+      f2_title: 'Live Web Preview & Console Catcher',
+      f2_desc: 'Preview localhost (:3000, :5173, :8000, :8080) right inside the app, capture JS console errors automatically, and send them to AI in 1 tap.',
+      f3_title: 'Git Checkpoint & 1-Tap Rollback',
+      f3_desc: 'Inspect status and diff, save checkpoints before major AI edits, and roll back cleanly in 1 tap whenever something breaks.',
+      f4_title: 'Project Scaffolder & .env Vault',
+      f4_desc: 'Scaffold HTML/Tailwind, React+Vite, Express, or FastAPI projects with git init in 1 tap. Store API keys privately (chmod 600) and inject into .env.',
+      f5_title: 'UI Studio Customization',
+      f5_desc: 'Switch Mobile / Desktop Mod / Desktop Classic, apply 1-tap presets, pick Gallery wallpapers, import .zip themes, and tune blur & font scale.',
+      f6_title: 'API Tester, pkg Store & Quick Skills',
+      f6_desc: 'Send GET/POST/PUT/DELETE requests, 1-tap install Node/Python/Git/Go/Rust via pkg Store, manage AI Skills, LAN Port Radar, Clipboard History & Shizuku Logcat.',
+      arch_title: '100% Bare-Metal Native on Android ARM64',
+      arch_desc: 'No PRoot, chroot, or VM overhead. Antigravity Core 2.43.1 runs directly on your device Linux kernel at full native speed.',
+      arch_local_title: 'Runs locally on device',
+      arch_l1: 'ARM64 language_server + glibc loader with ARMv8.0-A+ compatibility patch',
+      arch_l2: 'Local WebView UI served on port 45167 with zero network latency',
+      arch_l3: 'Real shell toolchain (bash, git, python, node, pkg), agy-daemon & Shizuku (rish)',
+      arch_l4: 'Compressed .tar.gz Backup/Restore with automatic pre-OTA backup',
+      arch_spec_title: 'Technical Specifications',
+      spec_core: 'Core Version',
+      spec_os: 'Operating System',
+      spec_port: 'Local Port',
+      spec_sign: 'Signing & Updates',
+      spec_sign_val: 'Permanent Release Keystore + In-App OTA',
+      dl_title: 'Install & Start Coding in 3 Steps',
+      dl_desc: 'Installs cleanly alongside the original app (separate package ID). Future updates download and install directly in-app via OTA.',
+      s1_title: 'Download & Install APK',
+      s1_desc: 'Grab the latest ARM64 APK below, allow installation, and launch Antigravity Mod.',
+      s2_title: 'Sign In & Run 4-Step Guide',
+      s2_desc: 'Sign in with your Google account, then open Settings → System → Mod app to run the Beginner Quick-Start Guide.',
+      s3_title: 'Start Vibe Coding',
+      s3_desc: 'Scaffold a starter app, inspect it live in Web Preview, and protect every milestone with Git Checkpoints.',
+      dl_meta_fallback: 'ARM64 APK (~153 MB) • Permanent Release Keystore • SHA256SUMS.txt included',
+      dl_apk_btn: 'Download APK',
+      dl_all_btn: 'All Releases',
+      footer_credits: 'Built on the open-source <a href="https://github.com/werdio325-png/antigravity-android" target="_blank" rel="noopener">werdio325-png/antigravity-android</a> (Apache-2.0) • Maintained &amp; upgraded by <a href="https://github.com/NgocNam2006/agy_mod" target="_blank" rel="noopener">NgocNam2006</a>.'
+    }
+  };
+
+  let currentShot = 'hero';
+  let currentLang = localStorage.getItem('agy_site_lang') || 'vi';
+  let currentTheme = localStorage.getItem('agy_site_theme') || 'dark';
+
+  const htmlEl = document.documentElement;
+  const headerEl = document.getElementById('siteHeader');
+  const stageImg = document.getElementById('stageImage');
+  const langBtn = document.getElementById('langToggle');
+  const themeBtn = document.getElementById('themeToggle');
+
+  function updateStageImage() {
+    const pair = SHOTS[currentShot] || SHOTS.hero;
+    stageImg.style.opacity = '0.45';
+    stageImg.src = currentTheme === 'light' ? pair.light : pair.dark;
+    stageImg.onload = function () {
+      stageImg.style.opacity = '1';
+    };
+  }
+
+  function applyTheme(theme) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    htmlEl.setAttribute('data-theme', currentTheme);
+    themeBtn.textContent = currentTheme === 'dark' ? '☀' : '☾';
+    localStorage.setItem('agy_site_theme', currentTheme);
+    updateStageImage();
+  }
+
+  function applyLang(lang) {
+    currentLang = lang === 'en' ? 'en' : 'vi';
+    htmlEl.lang = currentLang;
+    langBtn.textContent = currentLang === 'vi' ? 'EN' : 'VI';
+    localStorage.setItem('agy_site_lang', currentLang);
+    const dict = I18N[currentLang];
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n');
+      if (!dict[key]) return;
+      if (key === 'hero_title' || key === 'footer_credits') {
+        el.innerHTML = dict[key];
+      } else {
+        el.textContent = dict[key];
+      }
+    });
+  }
+
+  document.querySelectorAll('.stage-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentShot = btn.getAttribute('data-shot') || 'hero';
+      document.querySelectorAll('.stage-tab').forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      updateStageImage();
+    });
+  });
+
+  themeBtn.addEventListener('click', function () {
+    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+  });
+
+  langBtn.addEventListener('click', function () {
+    applyLang(currentLang === 'vi' ? 'en' : 'vi');
+  });
+
+  window.addEventListener('scroll', function () {
+    headerEl.classList.toggle('is-scrolled', window.scrollY > 12);
+  }, { passive: true });
+
+  applyTheme(currentTheme);
+  applyLang(currentLang);
+
+  // Hydrate latest release info dynamically from GitHub Releases API
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
+    headers: { Accept: 'application/vnd.github+json' }
+  })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel || !rel.tag_name) return;
+      const tag = rel.tag_name;
+      const verMatch = tag.match(/v([0-9.]+)/);
+      const coreMatch = tag.match(/core-([0-9.]+)/);
+      const ver = verMatch ? 'v' + verMatch[1] : tag;
+      const core = coreMatch ? coreMatch[1] : '2.43.1';
+      const apk = (rel.assets || []).find(function (a) { return a.name && a.name.endsWith('.apk'); });
+
+      const pillText = document.getElementById('pillText');
+      const heroMeta = document.getElementById('heroVersionMeta');
+      const heroBtn = document.getElementById('heroDownloadBtn');
+      const relTag = document.getElementById('releaseTag');
+      const relName = document.getElementById('releaseName');
+      const relMeta = document.getElementById('releaseMeta');
+      const directBtn = document.getElementById('directApkBtn');
+      const specCore = document.getElementById('specCore');
+
+      if (pillText) pillText.textContent = ver + ' • Core ' + core + ' • Android ARM64';
+      if (heroMeta) heroMeta.textContent = ver;
+      if (specCore) specCore.textContent = core;
+      if (relTag) relTag.textContent = tag;
+      if (relName && rel.name) relName.textContent = rel.name;
+
+      if (apk && apk.browser_download_url) {
+        const mb = (apk.size / 1048576).toFixed(1);
+        if (heroBtn) heroBtn.href = apk.browser_download_url;
+        if (directBtn) directBtn.href = apk.browser_download_url;
+        if (relMeta) {
+          relMeta.textContent = apk.name + ' (' + mb + ' MB) • Release Keystore • SHA256SUMS.txt';
+        }
+      }
+    })
+    .catch(function () {});
+})();
