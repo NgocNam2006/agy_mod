@@ -324,12 +324,9 @@ jobs:
           body: |
             ### Antigravity Mod (`com.agy.mod`) v${{ needs.check-upstream.outputs.app_version }} — Core `${{ needs.check-upstream.outputs.core_version }}`
             - **`${{ env.APK_NAME }}`** — Đã ký bằng Release Keystore cố định (`agyy-mod`), package `com.agy.mod`, cổng `45167`
-            - **Màn hình xác nhận Điều khoản Bản quyền & Bảo mật bắt buộc sau khi đăng nhập:** tự động hiện cứng ngay khi đăng nhập xong (không có nút thoát, chặn chạm ngoài & chặn nút Back) — yêu cầu người dùng đọc và tích đồng ý **cả 2 mục** (*Bản quyền & Miễn trừ Pháp lý Apache-2.0* và *Chính sách Bảo mật & Quyền riêng tư*) rồi bấm **Tiếp tục sử dụng** mới vào app
-            - **Quét & Tối ưu hóa Thiết bị 3 cấp độ (`Device Scanner & Optimizer`):** quét thực tế RAM, bộ nhớ trống, dung lượng cache/rác, trạng thái Shizuku, chấm **Điểm sức khỏe thiết bị (0–100)** và cung cấp 3 chế độ tối ưu an toàn (không bao giờ xóa dự án, lịch sử chat hay token):
-              - **🟢 Cơ bản (Nhanh & An toàn):** dọn App Cache, `.gemini/tmp`, cắt gọn `core.log` lớn & giải phóng Java Heap GC.
-              - **🟡 Trung bình (Cân bằng RAM & Cache):** gồm Cơ bản + dừng Dev Server nền rảnh + qua Shizuku chạy `pm trim-caches 1024M` & `am kill-all` giải phóng RAM.
-              - **🔴 Chuyên sâu (Hiệu năng tối đa):** gồm Trung bình + dọn `pkg` cache + qua Shizuku chạy `pm trim-caches 4096M` & tối ưu ART `speed-profile` cho `com.agy.mod`, kèm báo cáo so sánh Trước → Sau chi tiết.
-            - **Tích hợp đầy đủ trong `Hệ thống → Mod app`, `Mod Tools` và `Quick Assistive Dot v2`**
+            - **Sửa lỗi hiển thị Màn hình xác nhận Điều khoản Bản quyền & Bảo mật sau khi đăng nhập:** cập nhật `OAuthTokenStore` nhận diện tệp token mới `jetski-standalone-oauth-token-unified` của Core `2.43.1+` (tương thích ngược cả file cũ) và kích hoạt kiểm tra ngay trong `onResume()`, đảm bảo hộp thoại điều khoản bắt buộc (không nút thoát, chặn chạm ngoài & Back, bắt buộc tích cả 2 mục) luôn hiện cứng ngay khi đăng nhập xong
+            - **Đưa `Quét & Tối ưu hóa Thiết bị` vào menu mặc định của `Quick Assistive Dot`:** mở nhanh tính năng quét & tối ưu 3 cấp độ (Cơ bản / Trung bình / Chuyên sâu) ngay từ bóng nổi mà không cần tự thêm thủ công
+            - **Quét & Tối ưu hóa Thiết bị 3 cấp độ (`Device Scanner & Optimizer`):** quét thực tế RAM, bộ nhớ trống, dung lượng cache/rác, trạng thái Shizuku, chấm **Điểm sức khỏe thiết bị (0–100)** và cung cấp 3 chế độ tối ưu an toàn (không xóa dự án, lịch sử chat hay token)
             - **Bao gồm toàn bộ nâng cấp v4.2:** GitHub Repo Cloner (hỗ trợ Private), Mini SQLite Viewer, Nén & Chia sẻ Dự án sạch (`.zip`), Live System & Core Monitor & Quick Assistive Dot v2
             - **Daily Auto-Build & Trang web giới thiệu tự cập nhật:** https://ngocnam2006.github.io/agy_mod/
             - **`SHA256SUMS.txt`** — Mã kiểm tra toàn vẹn SHA-256

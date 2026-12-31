@@ -778,13 +778,14 @@ public class MainActivity extends Activity
             @Override
             public void run() {
                 final String[] allKeys = new String[]{
-                        "files", "server", "preview", "clip", "git", "pad",
-                        "clone", "sqlite", "zip", "monitor", "optimizer", "shell", "snippets"
+                        "files", "server", "preview", "optimizer", "clip", "git", "pad",
+                        "clone", "sqlite", "zip", "monitor", "shell", "snippets"
                 };
                 final String[] allLabels = new String[]{
                         ModLang.t(MainActivity.this, "Quản lý File & Sửa Code", "Mini File Explorer & Editor"),
                         ModLang.t(MainActivity.this, "Dev Server Hub (Chạy Web 1 chạm)", "Dev Server Hub (1-Tap Run)"),
                         ModLang.t(MainActivity.this, "Xem trước Web & Bắt lỗi Console", "Live Web Preview & Console"),
+                        ModLang.t(MainActivity.this, "Quét & Tối ưu hóa Thiết bị", "Device Scanner & Optimizer"),
                         ModLang.t(MainActivity.this, "Lịch sử Clipboard (12 mục)", "Clipboard History"),
                         ModLang.t(MainActivity.this, "Git Checkpoint & Rollback", "Git Checkpoint & Rollback"),
                         ModLang.t(MainActivity.this, "Sổ nháp nhanh (Scratchpad)", "Quick Scratchpad"),
@@ -792,7 +793,6 @@ public class MainActivity extends Activity
                         ModLang.t(MainActivity.this, "Trình xem SQLite (.db)", "Mini SQLite Viewer"),
                         ModLang.t(MainActivity.this, "Nén & Chia sẻ Dự án (.zip)", "Clean Project .zip & Share"),
                         ModLang.t(MainActivity.this, "Giám sát Tài nguyên (Live)", "Live Resource Monitor"),
-                        ModLang.t(MainActivity.this, "Quét & Tối ưu hóa Thiết bị", "Device Scanner & Optimizer"),
                         ModLang.t(MainActivity.this, "Quick Shell (Mini Terminal)", "Quick Shell"),
                         ModLang.t(MainActivity.this, "Prompt Snippets (Mẫu lệnh)", "Prompt Snippets")
                 };
@@ -807,7 +807,7 @@ public class MainActivity extends Activity
                     }
                 }
                 if (activeKeys.isEmpty()) {
-                    for (int i = 0; i < 6; i++) {
+                    for (int i = 0; i < 7; i++) {
                         activeKeys.add(allKeys[i]);
                         activeLabels.add(allLabels[i]);
                     }
@@ -1170,6 +1170,17 @@ public class MainActivity extends Activity
         handler.post(pollServer);
         runDozeWatchdogIfNeeded();
         maybePromptAppLock(false);
+        if (appLoaded && !DesktopModePrefs.isLegalConsentAccepted(this) && OAuthTokenStore.hasToken(this)) {
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isFinishing() && !DesktopModePrefs.isLegalConsentAccepted(MainActivity.this)
+                            && OAuthTokenStore.hasToken(MainActivity.this)) {
+                        LegalConsentDialog.showIfNeeded(MainActivity.this);
+                    }
+                }
+            }, 250);
+        }
     }
 
     private void runDozeWatchdogIfNeeded() {

@@ -19,19 +19,42 @@ public final class OAuthTokenStore {
         if (context == null) {
             return null;
         }
+        File unified = unifiedTokenFile(context);
+        if (unified != null && unified.isFile()) {
+            return unified;
+        }
+        return legacyTokenFile(context);
+    }
+
+    public static File unifiedTokenFile(Context context) {
+        if (context == null) {
+            return null;
+        }
+        return new File(new File(context.getFilesDir(), OAuthConstants.TOKEN_DIR),
+                OAuthConstants.TOKEN_NAME_UNIFIED);
+    }
+
+    public static File legacyTokenFile(Context context) {
+        if (context == null) {
+            return null;
+        }
         return new File(new File(context.getFilesDir(), OAuthConstants.TOKEN_DIR),
                 OAuthConstants.TOKEN_NAME);
     }
 
     /**
-     * True once the core has persisted a REAL token. The core first writes the
-     * placeholder {@code {"token":null}} while the login is in flight and only
-     * later overwrites it with the exchanged token, so a mere non-empty check
-     * would report success too early and the UI would reload back to login.
-     * Callers must poll this.
+     * True once the core has persisted a REAL token in either the unified
+     * ({@code jetski-standalone-oauth-token-unified}) or legacy
+     * ({@code jetski-standalone-oauth-token}) store. The core first writes a
+     * placeholder {@code {"token":null}} while login is in flight and only
+     * later overwrites it with the exchanged token.
      */
     public static boolean hasToken(Context context) {
-        File file = tokenFile(context);
+        return hasValidTokenFile(unifiedTokenFile(context))
+                || hasValidTokenFile(legacyTokenFile(context));
+    }
+
+    private static boolean hasValidTokenFile(File file) {
         if (file == null || !file.isFile() || file.length() == 0) {
             return false;
         }
@@ -50,7 +73,8 @@ public final class OAuthTokenStore {
 
     /**
      * True when {@code text} is missing a token or carries an explicit JSON
-     * {@code null} for it (the core's not-logged-in placeholder).
+     * {@code null}, empty string, or empty object for it (the core's
+     * not-logged-in placeholder).
      */
     private static boolean isNullOrBlankToken(String text) {
         if (text == null) {
@@ -72,6 +96,6 @@ public final class OAuthTokenStore {
         while (i < t.length() && Character.isWhitespace(t.charAt(i))) {
             i++;
         }
-        return t.startsWith("null", i);
+        return t.startsWith("null", i) || t.startsWith("\"\"", i) || t.startsWith("{}", i);
     }
 }

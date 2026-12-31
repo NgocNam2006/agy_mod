@@ -21,6 +21,8 @@ public final class DesktopModePrefs {
     private static final String KEY_QUICK_DOT_X = "quick_dot_x_ratio";
     private static final String KEY_QUICK_DOT_Y = "quick_dot_y_ratio";
     private static final String KEY_QUICK_DOT_ITEMS = "quick_dot_items";
+    private static final String KEY_QUICK_DOT_OPT_MIGRATED = "quick_dot_optimizer_v432";
+    private static final String DEFAULT_QUICK_DOT_ITEMS = "files,server,preview,optimizer,clip,git,pad";
     private static final String KEY_MOD_BEGINNER_MODE = "mod_beginner_mode";
     private static final String KEY_LEGAL_CONSENT = "legal_security_consent_v1";
 
@@ -168,13 +170,29 @@ public final class DesktopModePrefs {
     }
 
     public static String getQuickDotItems(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getString(KEY_QUICK_DOT_ITEMS, "files,server,preview,clip,git,pad");
+        android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String saved = prefs.getString(KEY_QUICK_DOT_ITEMS, null);
+        if (saved == null) {
+            return DEFAULT_QUICK_DOT_ITEMS;
+        }
+        if (!prefs.getBoolean(KEY_QUICK_DOT_OPT_MIGRATED, false)) {
+            if (!saved.isEmpty() && !("," + saved + ",").contains(",optimizer,")) {
+                saved = saved + ",optimizer";
+            }
+            prefs.edit()
+                    .putString(KEY_QUICK_DOT_ITEMS, saved)
+                    .putBoolean(KEY_QUICK_DOT_OPT_MIGRATED, true)
+                    .apply();
+        }
+        return saved;
     }
 
     public static void setQuickDotItems(Context context, String csv) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putString(KEY_QUICK_DOT_ITEMS, csv == null ? "" : csv).apply();
+                .edit()
+                .putString(KEY_QUICK_DOT_ITEMS, csv == null ? "" : csv)
+                .putBoolean(KEY_QUICK_DOT_OPT_MIGRATED, true)
+                .apply();
     }
 
     /** True = Simple / Beginner-friendly mode (default); False = Full Pro mode. */
