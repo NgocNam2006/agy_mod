@@ -198,9 +198,8 @@
   applyTheme(currentTheme);
   applyLang(currentLang);
 
-  // Hydrate latest release info dynamically from GitHub Releases API (with 5-min cache + fallback)
-  const CACHE_KEY = 'agy_latest_release_v1';
-  const CACHE_TTL_MS = 5 * 60 * 1000;
+  // Stale-while-revalidate: paint cached release instantly, then ALWAYS check GitHub for latest
+  const CACHE_KEY = 'agy_latest_release_v2';
 
   function escapeHtml(str) {
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -272,23 +271,22 @@
     }
   }
 
-  // Render cached release immediately for instant paint, then refresh in background
+  // Render cached release immediately for instant paint, then ALWAYS revalidate in background
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
     if (cached && cached.data) {
       renderRelease(cached.data);
-      if (Date.now() - cached.ts < CACHE_TTL_MS) {
-        return;
-      }
     }
   } catch (_) {}
 
   fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
+    cache: 'no-store',
     headers: { Accept: 'application/vnd.github+json' }
   })
     .then(function (r) {
       if (r.ok) return r.json();
       return fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=1', {
+        cache: 'no-store',
         headers: { Accept: 'application/vnd.github+json' }
       }).then(function (r2) { return r2.ok ? r2.json().then(function (arr) { return arr && arr[0]; }) : null; });
     })
